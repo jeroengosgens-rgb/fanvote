@@ -285,7 +285,7 @@ export async function seedMockData() {
 async function seedPartners() {
   console.log("Seeding partners...");
   
-  // Create global partners with local generated logos
+  // Create global partners with local generated logos (12 partners for clean 5-column layout)
   const partners = [
     { name: "Adidas", logo: "/attached_assets/generated_images/Adidas_brand_logo_d59d88d5.png", link: "https://adidas.com", displayOrder: 1 },
     { name: "Nike", logo: "/attached_assets/generated_images/Nike_swoosh_logo_c85f097e.png", link: "https://nike.com", displayOrder: 2 },
@@ -299,9 +299,6 @@ async function seedPartners() {
     { name: "Pepsi", logo: "/attached_assets/generated_images/Pepsi_globe_logo_d9489724.png", link: "https://pepsi.com", displayOrder: 10 },
     { name: "Sony", logo: "/attached_assets/generated_images/Sony_brand_logo_9d93dc83.png", link: "https://sony.com", displayOrder: 11 },
     { name: "Samsung", logo: "/attached_assets/generated_images/Samsung_brand_logo_5d5d4019.png", link: "https://samsung.com", displayOrder: 12 },
-    { name: "DHL", logo: "/attached_assets/generated_images/DHL_shipping_logo_8e1b1abd.png", link: "https://dhl.com", displayOrder: 13 },
-    { name: "FedEx", logo: "/attached_assets/generated_images/FedEx_brand_logo_6495cd87.png", link: "https://fedex.com", displayOrder: 14 },
-    { name: "Microsoft", logo: "/attached_assets/generated_images/Microsoft_logo_squares_fa5d4808.png", link: "https://microsoft.com", displayOrder: 15 },
   ];
 
   for (const partner of partners) {

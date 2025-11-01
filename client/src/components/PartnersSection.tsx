@@ -27,11 +27,11 @@ export default function PartnersSection() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8 items-center">
+        <div className="grid grid-cols-5 gap-12 items-center justify-items-center">
           {partners.map((partner) => (
             <div
               key={partner.id}
-              className="group relative"
+              className="group relative w-full"
               data-testid={`partner-item-${partner.id}`}
             >
               {partner.link ? (
@@ -39,24 +39,24 @@ export default function PartnersSection() {
                   href={partner.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="block p-6 rounded-lg bg-white/5 hover:bg-white/10 transition-all duration-300 hover:scale-105 border border-white/10 hover:border-white/20"
+                  className="block transition-all duration-300 hover:scale-110"
                   data-testid={`link-partner-${partner.id}`}
                 >
                   <img
                     src={partner.logo}
                     alt={partner.name}
-                    className="w-full h-auto object-contain opacity-90 group-hover:opacity-100 transition-opacity"
-                    style={{ maxHeight: '60px' }}
+                    className="w-full h-auto object-contain brightness-0 invert opacity-70 group-hover:opacity-100 transition-opacity"
+                    style={{ maxHeight: '70px' }}
                     data-testid={`img-partner-logo-${partner.id}`}
                   />
                 </a>
               ) : (
-                <div className="p-6 rounded-lg bg-white/5 border border-white/10">
+                <div>
                   <img
                     src={partner.logo}
                     alt={partner.name}
-                    className="w-full h-auto object-contain opacity-90"
-                    style={{ maxHeight: '60px' }}
+                    className="w-full h-auto object-contain brightness-0 invert opacity-70"
+                    style={{ maxHeight: '70px' }}
                     data-testid={`img-partner-logo-${partner.id}`}
                   />
                 </div>
