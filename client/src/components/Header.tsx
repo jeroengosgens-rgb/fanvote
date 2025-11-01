@@ -31,8 +31,8 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" data-testid="link-home">
             <div className="flex items-center gap-2 hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
-              <img src={appLogo} alt="RateMatch" className="h-8 w-8" />
-              <span className="text-xl font-bold hidden sm:inline">RateMatch</span>
+              <img src={appLogo} alt="BestPlayer" className="h-8 w-8" />
+              <span className="text-xl font-bold hidden sm:inline">BestPlayer</span>
             </div>
           </Link>
 

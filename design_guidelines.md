@@ -1,4 +1,4 @@
-# Design Guidelines: RateMatch - Football Player Rating App
+# Design Guidelines: BestPlayer - Football Player Rating App
 
 ## Design Approach
 **System-Based Approach**: Material Design principles adapted for sports content consumption and data management. Drawing inspiration from modern sports platforms like FotMob and ESPN for familiar, utility-focused patterns that prioritize quick access to match data and efficient voting workflows.

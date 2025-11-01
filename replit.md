@@ -1,8 +1,8 @@
-# RateMatch - Football Player Rating Platform
+# BestPlayer - Football Player Rating Platform
 
 ## Overview
 
-RateMatch is a football player rating application that allows users to vote for the best, second best, and third best players in matches. The platform displays real-time rankings, supports multiple languages, and integrates sponsor promotions. Built with a modern tech stack, it features a mobile-first design inspired by sports platforms like FotMob and ESPN.
+BestPlayer is a football player rating application that allows users to vote for the best, second best, and third best players in matches. The platform displays real-time rankings, supports multiple languages, and integrates sponsor promotions. Built with a modern tech stack, it features a mobile-first design inspired by sports platforms like FotMob and ESPN.
 
 ## User Preferences
 
