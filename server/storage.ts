@@ -10,11 +10,14 @@ import {
   type Partner,
   type InsertPartner,
   type UpdatePartner,
+  type User,
+  type UpsertUser,
   matches,
   players,
   sponsors,
   votes,
-  partners
+  partners,
+  users
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -22,6 +25,10 @@ import { neon } from "@neondatabase/serverless";
 import { eq, and, asc } from "drizzle-orm";
 
 export interface IStorage {
+  // Users (Replit Auth integration)
+  getUser(id: string): Promise<User | undefined>;
+  upsertUser(user: UpsertUser): Promise<User>;
+
   // Matches
   getAllMatches(): Promise<Match[]>;
   getMatch(id: string): Promise<Match | undefined>;
@@ -49,6 +56,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
+  private users: Map<string, User>;
   private matches: Map<string, Match>;
   private players: Map<string, Player>;
   private sponsors: Map<string, Sponsor>;
@@ -56,11 +64,32 @@ export class MemStorage implements IStorage {
   private partners: Map<string, Partner>;
 
   constructor() {
+    this.users = new Map();
     this.matches = new Map();
     this.players = new Map();
     this.sponsors = new Map();
     this.votes = new Map();
     this.partners = new Map();
+  }
+
+  // Users (Replit Auth integration)
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const existing = userData.id ? this.users.get(userData.id) : undefined;
+    const user: User = {
+      id: userData.id || randomUUID(),
+      email: userData.email ?? null,
+      firstName: userData.firstName ?? null,
+      lastName: userData.lastName ?? null,
+      profileImageUrl: userData.profileImageUrl ?? null,
+      createdAt: existing?.createdAt ?? new Date(),
+      updatedAt: new Date(),
+    };
+    this.users.set(user.id, user);
+    return user;
   }
 
   // Matches
@@ -185,6 +214,27 @@ export class DbStorage implements IStorage {
     }
     const sql = neon(process.env.DATABASE_URL);
     this.db = drizzle(sql);
+  }
+
+  // Users (Replit Auth integration)
+  async getUser(id: string): Promise<User | undefined> {
+    const results = await this.db.select().from(users).where(eq(users.id, id));
+    return results[0];
+  }
+
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const results = await this.db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
+    return results[0];
   }
 
   // Matches
