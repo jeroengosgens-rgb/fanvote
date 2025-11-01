@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/hooks/use-toast";
 import type { Player } from "@shared/schema";
 
 interface VoteModalProps {
@@ -32,6 +33,7 @@ export default function VoteModal({
   awayTeam,
   onSubmitVote,
 }: VoteModalProps) {
+  const { toast } = useToast();
   const [selectedPlayers, setSelectedPlayers] = useState<{
     best: string | null;
     secondBest: string | null;
@@ -88,10 +90,20 @@ export default function VoteModal({
           selectedPlayers.secondBest,
           selectedPlayers.thirdBest
         );
+        toast({
+          title: "Stem Succesvol!",
+          description: "Je stem is geregistreerd. Bedankt voor het stemmen!",
+        });
         handleReset();
         onClose();
       } catch (error) {
         console.error("Failed to submit vote:", error);
+        const errorMessage = error instanceof Error ? error.message : "Er is een fout opgetreden bij het stemmen";
+        toast({
+          variant: "destructive",
+          title: "Stemmen Mislukt",
+          description: errorMessage,
+        });
       }
     }
   };

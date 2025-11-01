@@ -60,17 +60,18 @@ Preferred communication style: Simple, everyday language.
 - Server-side rendering not implemented (SPA architecture)
 
 **Storage Layer**
-- In-memory storage implementation (MemStorage class) as the default
+- PostgreSQL database storage (DbStorage class) as the production implementation
 - Storage interface (IStorage) defines CRUD operations for extensibility
-- Designed to be swapped with persistent database implementation
-- Current implementation uses Map data structures for temporary data storage
+- Persistent data storage using Drizzle ORM with Neon PostgreSQL
+- Unique constraint on votes table (matchId, sessionId) prevents duplicate voting
 
 ### Data Storage Solutions
 
 **Database System**
-- PostgreSQL as the intended production database (via Drizzle config)
-- Neon Database Serverless driver (@neondatabase/serverless) configured
-- Connection via DATABASE_URL environment variable
+- PostgreSQL as the production database (via Drizzle config)
+- Neon Database Serverless driver (@neondatabase/serverless) actively used
+- Connection via DATABASE_URL environment variable (validated on startup)
+- Data persists across server restarts
 
 **ORM & Migrations**
 - Drizzle ORM for type-safe database queries
@@ -97,9 +98,10 @@ Preferred communication style: Simple, everyday language.
 - Sessions likely managed via cookies (connect-pg-simple package included for PostgreSQL session store)
 
 **Vote Constraints**
-- One vote per session per match (enforced by sessionId)
+- One vote per session per match (enforced by unique database index and pre-insert validation)
 - Three-tier voting system: best, second best, third best players
-- No visible JWT or OAuth implementation
+- Duplicate votes rejected with clear error message
+- No user authentication currently implemented
 
 ### External Dependencies
 
@@ -135,12 +137,15 @@ Preferred communication style: Simple, everyday language.
 - nanoid for unique ID generation
 ## Recent Changes
 
-- **2025-11-01**: Implemented complete backend with MemStorage and API routes for match creation and retrieval
+- **2025-11-01**: Migrated from MemStorage to PostgreSQL database for persistent data storage
+- **2025-11-01**: Added unique index on votes table (matchId, sessionId) to prevent duplicate voting
+- **2025-11-01**: Implemented DATABASE_URL validation on server startup
+- **2025-11-01**: Added duplicate vote detection with clear error messaging via toast notifications
+- **2025-11-01**: Implemented success/error toast notifications in VoteModal for better UX feedback
 - **2025-11-01**: Fully translated application to Dutch including all UI components
 - **2025-11-01**: Added bulk player import feature with textarea input and position editing via dropdowns after import
 - **2025-11-01**: Fixed match submission with automatic "Positie niet ingevuld" fallback for empty positions
 - **2025-11-01**: Enhanced hero section with unique gradient color schemes for feature cards (Top 3: amber, Live: red/pink, Global: emerald) with matching background images
-- **2025-11-01**: Implemented animated neon decorative elements in homepage hero section only (moving border lines and pulsing corner accents in cyan, blue, purple colors)
 
 ## Design Choices
 
