@@ -83,7 +83,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
         {topPlayers.length > 0 && (
           <div className="pt-2 border-t">
             <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
-              Current Top 3
+              Huidige Top 3
             </h4>
             <div className="space-y-1">
               {topPlayers.slice(0, 3).map((item, index) => (
@@ -95,7 +95,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
                     </span>
                   </div>
                   <span className="text-muted-foreground" data-testid={`text-top-player-points-${index}-${match.id}`}>
-                    {item.points} pts
+                    {item.points} ptn
                   </span>
                 </div>
               ))}
@@ -110,7 +110,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
           onClick={onVoteClick}
           data-testid={`button-vote-${match.id}`}
         >
-          Vote Now
+          Stem Nu
         </Button>
         <Link href={`/match/${match.id}`}>
           <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>

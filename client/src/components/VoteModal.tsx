@@ -132,7 +132,7 @@ export default function VoteModal({
               </Button>
             </div>
           ) : (
-            <div className="text-sm text-muted-foreground">Select a player</div>
+            <div className="text-sm text-muted-foreground">Selecteer een speler</div>
           )}
         </div>
       </div>
@@ -173,21 +173,21 @@ export default function VoteModal({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Vote for Your Top 3 Players</DialogTitle>
+          <DialogTitle>Stem op Jouw Top 3 Spelers</DialogTitle>
           <DialogDescription>
-            Select your best, second best, and third best players from either team
+            Selecteer je beste, tweede beste en derde beste speler van beide teams
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
           <div className="flex flex-wrap gap-2">
-            {renderSlot("best", <Trophy className="h-5 w-5 text-yellow-500" />, "Best Player", "text-best-player")}
-            {renderSlot("secondBest", <Medal className="h-5 w-5 text-gray-400" />, "Second Best", "text-second-best-player")}
-            {renderSlot("thirdBest", <Award className="h-5 w-5 text-amber-700" />, "Third Best", "text-third-best-player")}
+            {renderSlot("best", <Trophy className="h-5 w-5 text-yellow-500" />, "Beste Speler", "text-best-player")}
+            {renderSlot("secondBest", <Medal className="h-5 w-5 text-gray-400" />, "Tweede Beste", "text-second-best-player")}
+            {renderSlot("thirdBest", <Award className="h-5 w-5 text-amber-700" />, "Derde Beste", "text-third-best-player")}
           </div>
 
           <Input
-            placeholder="Search players..."
+            placeholder="Zoek spelers..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             data-testid="input-search-players"
@@ -212,7 +212,7 @@ export default function VoteModal({
 
           <div className="flex gap-2 pt-4 border-t">
             <Button variant="outline" onClick={handleReset} data-testid="button-reset">
-              Reset
+              Opnieuw
             </Button>
             <Button
               className="flex-1"
@@ -220,7 +220,7 @@ export default function VoteModal({
               disabled={!selectedPlayers.best || !selectedPlayers.secondBest || !selectedPlayers.thirdBest}
               data-testid="button-submit-vote"
             >
-              Submit Vote
+              Stem Bevestigen
             </Button>
           </div>
         </div>

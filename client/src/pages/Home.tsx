@@ -148,15 +148,15 @@ export default function Home() {
               </div>
               
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight" data-testid="text-hero-title">
-                <span className="block">Vote for the</span>
+                <span className="block">Stem op de</span>
                 <span className="block bg-gradient-to-r from-white to-[#00A8E8] bg-clip-text text-transparent">
-                  Best Players
+                  Beste Spelers
                 </span>
               </h1>
               
               <p className="text-lg md:text-xl opacity-90 max-w-3xl mx-auto leading-relaxed" data-testid="text-hero-description">
-                Share your opinion on the top performers in every match. Select your top 3 players and see
-                real-time rankings updated by fans worldwide.
+                Deel jouw mening over de beste spelers van elke wedstrijd. Kies je top 3 spelers en bekijk
+                real-time rankings bijgewerkt door fans wereldwijd.
               </p>
             </div>
 
@@ -190,16 +190,16 @@ export default function Home() {
           <Tabs value={filter} onValueChange={setFilter} className="w-full md:w-auto">
             <TabsList className="grid w-full grid-cols-4 md:w-auto md:inline-grid">
               <TabsTrigger value="all" data-testid="tab-all">
-                All
+                Alle
               </TabsTrigger>
               <TabsTrigger value="live" data-testid="tab-live">
                 Live
               </TabsTrigger>
               <TabsTrigger value="upcoming" data-testid="tab-upcoming">
-                Upcoming
+                Binnenkort
               </TabsTrigger>
               <TabsTrigger value="completed" data-testid="tab-completed">
-                Past
+                Afgelopen
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -207,14 +207,14 @@ export default function Home() {
           <Link href="/add-match">
             <Button className="gap-2 w-full md:w-auto" data-testid="button-add-match">
               <Plus className="h-4 w-4" />
-              Add Match
+              Wedstrijd Toevoegen
             </Button>
           </Link>
         </div>
 
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">Loading matches...</p>
+            <p className="text-muted-foreground">Wedstrijden laden...</p>
           </div>
         ) : (
           <>
@@ -233,7 +233,7 @@ export default function Home() {
             {filteredMatches.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-muted-foreground" data-testid="text-no-matches">
-                  No matches found for this filter.
+                  Geen wedstrijden gevonden voor dit filter.
                 </p>
               </div>
             )}

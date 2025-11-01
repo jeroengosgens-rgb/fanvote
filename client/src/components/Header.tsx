@@ -40,11 +40,11 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
             <Link href="/" data-testid="link-matches">
               <Button variant="ghost" className="gap-2">
                 <Trophy className="h-4 w-4" />
-                Matches
+                Wedstrijden
               </Button>
             </Link>
             <Link href="/add-match" data-testid="link-add-match">
-              <Button variant="ghost">Add Match</Button>
+              <Button variant="ghost">Wedstrijd Toevoegen</Button>
             </Link>
           </nav>
 
@@ -78,10 +78,10 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <Link href="/" data-testid="link-matches-mobile">
-                    <DropdownMenuItem>Matches</DropdownMenuItem>
+                    <DropdownMenuItem>Wedstrijden</DropdownMenuItem>
                   </Link>
                   <Link href="/add-match" data-testid="link-add-match-mobile">
-                    <DropdownMenuItem>Add Match</DropdownMenuItem>
+                    <DropdownMenuItem>Wedstrijd Toevoegen</DropdownMenuItem>
                   </Link>
                 </DropdownMenuContent>
               </DropdownMenu>
