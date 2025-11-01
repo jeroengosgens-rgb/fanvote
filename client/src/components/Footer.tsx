@@ -61,17 +61,17 @@ export default function Footer() {
               </button>
             </li>
             <li>
-              <span className="text-white/40 cursor-not-allowed" data-testid="link-footer-about">
+              <span className="text-white/80 hover:text-white cursor-not-allowed" data-testid="link-footer-about">
                 Over Ons
               </span>
             </li>
             <li>
-              <span className="text-white/40 cursor-not-allowed" data-testid="link-footer-privacy">
+              <span className="text-white/80 hover:text-white cursor-not-allowed" data-testid="link-footer-privacy">
                 Privacy
               </span>
             </li>
             <li>
-              <span className="text-white/40 cursor-not-allowed" data-testid="link-footer-contact">
+              <span className="text-white/80 hover:text-white cursor-not-allowed" data-testid="link-footer-contact">
                 Contact
               </span>
             </li>
