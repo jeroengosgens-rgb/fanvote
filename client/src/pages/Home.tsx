@@ -7,6 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MatchCard from "@/components/MatchCard";
 import VoteModal from "@/components/VoteModal";
 import PartnersSection from "@/components/PartnersSection";
+import Footer from "@/components/Footer";
 import type { Match } from "@shared/schema";
 import blueTeam from "@assets/generated_images/Blue_team_logo_ede428b7.png";
 import redTeam from "@assets/generated_images/Red_team_logo_2bcf0e63.png";
@@ -296,6 +297,7 @@ export default function Home() {
       )}
 
       <PartnersSection />
+      <Footer />
     </div>
   );
 }
