@@ -6,9 +6,16 @@ import {
   type Sponsor,
   type InsertSponsor,
   type Vote,
-  type InsertVote
+  type InsertVote,
+  matches,
+  players,
+  sponsors,
+  votes
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { drizzle } from "drizzle-orm/neon-http";
+import { neon } from "@neondatabase/serverless";
+import { eq, and } from "drizzle-orm";
 
 export interface IStorage {
   // Matches
@@ -122,4 +129,67 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Database storage implementation using PostgreSQL
+export class DbStorage implements IStorage {
+  private db;
+
+  constructor() {
+    const sql = neon(process.env.DATABASE_URL!);
+    this.db = drizzle(sql);
+  }
+
+  // Matches
+  async getAllMatches(): Promise<Match[]> {
+    return await this.db.select().from(matches);
+  }
+
+  async getMatch(id: string): Promise<Match | undefined> {
+    const results = await this.db.select().from(matches).where(eq(matches.id, id));
+    return results[0];
+  }
+
+  async createMatch(insertMatch: InsertMatch): Promise<Match> {
+    const results = await this.db.insert(matches).values(insertMatch).returning();
+    return results[0];
+  }
+
+  // Players
+  async getPlayersByMatch(matchId: string): Promise<Player[]> {
+    return await this.db.select().from(players).where(eq(players.matchId, matchId));
+  }
+
+  async createPlayer(insertPlayer: InsertPlayer): Promise<Player> {
+    const results = await this.db.insert(players).values(insertPlayer).returning();
+    return results[0];
+  }
+
+  // Sponsors
+  async getSponsorsByMatch(matchId: string): Promise<Sponsor[]> {
+    return await this.db.select().from(sponsors).where(eq(sponsors.matchId, matchId));
+  }
+
+  async createSponsor(insertSponsor: InsertSponsor): Promise<Sponsor> {
+    const results = await this.db.insert(sponsors).values(insertSponsor).returning();
+    return results[0];
+  }
+
+  // Votes
+  async getVotesByMatch(matchId: string): Promise<Vote[]> {
+    return await this.db.select().from(votes).where(eq(votes.matchId, matchId));
+  }
+
+  async getVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<Vote | undefined> {
+    const results = await this.db.select().from(votes).where(
+      and(eq(votes.sessionId, sessionId), eq(votes.matchId, matchId))
+    );
+    return results[0];
+  }
+
+  async createVote(insertVote: InsertVote): Promise<Vote> {
+    const results = await this.db.insert(votes).values(insertVote).returning();
+    return results[0];
+  }
+}
+
+// Use database storage instead of in-memory storage
+export const storage = new DbStorage();
