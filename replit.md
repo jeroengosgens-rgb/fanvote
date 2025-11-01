@@ -1,0 +1,135 @@
+# RateMatch - Football Player Rating Platform
+
+## Overview
+
+RateMatch is a football player rating application that allows users to vote for the best, second best, and third best players in matches. The platform displays real-time rankings, supports multiple languages, and integrates sponsor promotions. Built with a modern tech stack, it features a mobile-first design inspired by sports platforms like FotMob and ESPN.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+
+**Framework & Build System**
+- React 18 with TypeScript for type-safe component development
+- Vite as the build tool and development server for fast HMR (Hot Module Replacement)
+- Wouter for lightweight client-side routing instead of React Router
+- Mobile-first responsive design with breakpoints at 768px (tablet) and 1024px (desktop)
+
+**UI Component System**
+- Radix UI primitives for accessible, unstyled components (dialogs, dropdowns, tabs, etc.)
+- shadcn/ui component library with "new-york" style configuration
+- Tailwind CSS for utility-first styling with custom design tokens
+- Material Design principles adapted for sports content consumption
+- Custom CSS variables for theming (light/dark mode support)
+
+**State Management & Data Fetching**
+- TanStack Query (React Query) for server state management and caching
+- Session-based voting system (tracks votes by session ID to prevent duplicate voting)
+- Optimistic UI updates disabled (refetchOnWindowFocus and staleTime set to Infinity)
+
+**Form Handling**
+- React Hook Form for form state management
+- Zod for schema validation via @hookform/resolvers
+- Drizzle-Zod integration for type-safe form schemas derived from database models
+
+**Typography & Design System**
+- Roboto as primary font, Inter for numerical data (loaded via Google Fonts CDN)
+- Material Icons for iconography
+- Hierarchical typography scale (text-xs to text-4xl)
+- Consistent spacing units (2, 4, 6, 8, 12, 16) using Tailwind's spacing system
+
+### Backend Architecture
+
+**Server Framework**
+- Express.js as the HTTP server framework
+- Node.js runtime with ES modules (type: "module")
+- HTTP server creation via native Node.js http module
+
+**API Design**
+- RESTful API pattern with all routes prefixed with `/api`
+- JSON request/response format
+- Request logging middleware for API routes (excludes static assets)
+- Body parsing with express.json() and express.urlencoded()
+
+**Development vs Production**
+- Development: Vite middleware mode for HMR and asset serving
+- Production: Pre-built static assets served from dist/public
+- Server-side rendering not implemented (SPA architecture)
+
+**Storage Layer**
+- In-memory storage implementation (MemStorage class) as the default
+- Storage interface (IStorage) defines CRUD operations for extensibility
+- Designed to be swapped with persistent database implementation
+- Current implementation uses Map data structures for temporary data storage
+
+### Data Storage Solutions
+
+**Database System**
+- PostgreSQL as the intended production database (via Drizzle config)
+- Neon Database Serverless driver (@neondatabase/serverless) configured
+- Connection via DATABASE_URL environment variable
+
+**ORM & Migrations**
+- Drizzle ORM for type-safe database queries
+- Schema-first design with TypeScript definitions in shared/schema.ts
+- Drizzle Kit for schema migrations (output to ./migrations directory)
+- UUID primary keys using PostgreSQL's gen_random_uuid() function
+
+**Data Models**
+- **Matches**: Core entity storing team info, logos, date, venue, and status
+- **Players**: Linked to matches, stores name, position, team, and photo
+- **Sponsors**: Match-specific sponsors with logo and optional link
+- **Votes**: Session-based voting records with three player selections (best, second, third)
+
+**Schema Validation**
+- Zod schemas auto-generated from Drizzle tables via drizzle-zod
+- Type inference for Insert types (omits auto-generated id fields)
+- Shared schema definitions used by both frontend and backend
+
+### Authentication and Authorization
+
+**Session Management**
+- Session-based voting system using sessionId stored in votes table
+- No user authentication currently implemented
+- Sessions likely managed via cookies (connect-pg-simple package included for PostgreSQL session store)
+
+**Vote Constraints**
+- One vote per session per match (enforced by sessionId)
+- Three-tier voting system: best, second best, third best players
+- No visible JWT or OAuth implementation
+
+### External Dependencies
+
+**Third-Party Services**
+- Google Maps JavaScript API via @vis.gl/react-google-maps
+- Google Places Autocomplete for venue selection
+- Google Fonts CDN for Roboto and Inter typefaces
+- Material Icons via Google Fonts
+
+**Asset Management**
+- Static assets stored in attached_assets/generated_images/
+- Team logos, player photos, and sponsor images
+- Images referenced via Vite's asset import system
+
+**UI Component Libraries**
+- Radix UI component primitives (19+ packages)
+- cmdk for command palette functionality
+- react-day-picker for calendar/date selection
+- Lucide React for additional icons
+- embla-carousel-react for carousel components
+- recharts for potential data visualization
+
+**Development Tools**
+- Replit-specific plugins: vite-plugin-runtime-error-modal, vite-plugin-cartographer, vite-plugin-dev-banner
+- PostCSS with Tailwind CSS and Autoprefixer
+- esbuild for server-side bundling in production
+- tsx for TypeScript execution in development
+
+**Utilities**
+- date-fns for date manipulation
+- clsx and tailwind-merge for className management
+- class-variance-authority for variant-based component styling
+- nanoid for unique ID generation

@@ -75,6 +75,11 @@ export function PlacesAutocomplete({
       placeholder={placeholder}
       id={id}
       data-testid={dataTestId}
+      onFocus={(e) => {
+        if (e.target.hasAttribute('disabled')) {
+          e.target.removeAttribute('disabled');
+        }
+      }}
     />
   );
 }
