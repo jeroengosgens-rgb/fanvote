@@ -26,25 +26,46 @@ export default function AddMatch() {
 
   const [homePlayers, setHomePlayers] = useState<Array<{ name: string; position: string }>>([]);
   const [awayPlayers, setAwayPlayers] = useState<Array<{ name: string; position: string }>>([]);
-  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "Forward" });
-  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "Forward" });
+  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper" });
+  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper" });
 
   const [sponsors, setSponsors] = useState<Array<{ name: string; logo: string }>>([]);
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
 
-  const positions = ["Forward", "Midfielder", "Defender", "Goalkeeper"];
+  const positions = [
+    "GK - Keeper",
+    "RB - Rechtsback",
+    "RCB - Rechtse centrale verdediger",
+    "LCB - Linkse centrale verdediger",
+    "LB - Linksback",
+    "RWB - Rechtse wingback",
+    "LWB - Linkse wingback",
+    "CDM - Verdedigende middenvelder",
+    "CM - Centrale middenvelder",
+    "CAM - Aanvallende middenvelder",
+    "RM - Rechtshalf",
+    "LM - Linkshalf",
+    "Regista",
+    "Box-to-box middenvelder",
+    "RW - Rechtsbuiten",
+    "LW - Linksbuiten",
+    "SS - Schaduwspits",
+    "ST - Spits",
+    "Valse 9",
+    "Sweeper / Libero",
+  ];
 
   const handleAddHomePlayer = () => {
     if (newHomePlayer.name) {
       setHomePlayers([...homePlayers, newHomePlayer]);
-      setNewHomePlayer({ name: "", position: "Forward" });
+      setNewHomePlayer({ name: "", position: "GK - Keeper" });
     }
   };
 
   const handleAddAwayPlayer = () => {
     if (newAwayPlayer.name) {
       setAwayPlayers([...awayPlayers, newAwayPlayer]);
-      setNewAwayPlayer({ name: "", position: "Forward" });
+      setNewAwayPlayer({ name: "", position: "GK - Keeper" });
     }
   };
 
