@@ -15,8 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { APIProvider } from "@vis.gl/react-google-maps";
-import { PlacesAutocomplete } from "@/components/PlacesAutocomplete";
 
 export default function AddMatch() {
   const [, setLocation] = useLocation();
@@ -164,11 +162,8 @@ export default function AddMatch() {
     }
   };
 
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-
   return (
-    <APIProvider apiKey={apiKey}>
-      <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background">
       <div className="border-b">
         <div className="max-w-4xl mx-auto px-4 md:px-6 py-6">
           <Link href="/">
@@ -426,20 +421,15 @@ export default function AddMatch() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="venue">Locatie</Label>
-                <PlacesAutocomplete
+                <Input
                   id="venue"
                   value={matchData.venue}
-                  onChange={(value) => setMatchData(prev => ({ ...prev, venue: value }))}
-                  onPlaceSelect={(place) => {
-                    if (place?.formatted_address) {
-                      setMatchData(prev => ({ ...prev, venue: place.formatted_address }));
-                    }
-                  }}
-                  placeholder="Begin te typen voor suggesties..."
+                  onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
+                  placeholder="Bijv. Sportpark De Toekomst, Amsterdam"
                   data-testid="input-venue"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Typ een adres of locatienaam om suggesties te krijgen
+                  Voer de locatienaam of adres in
                 </p>
               </div>
               <Button
@@ -786,6 +776,5 @@ export default function AddMatch() {
         )}
       </div>
     </div>
-    </APIProvider>
   );
 }
