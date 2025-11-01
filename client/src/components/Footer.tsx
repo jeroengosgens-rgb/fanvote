@@ -6,7 +6,7 @@ export default function Footer() {
     <footer className="bg-[#15151e] border-t-4 border-primary">
       <div className="max-w-7xl mx-auto">
         {/* Download App Section */}
-        <div className="px-4 md:px-6 py-8 md:py-12 flex flex-col md:flex-row items-center justify-between gap-6 border-b border-white/10">
+        <div className="px-4 md:px-6 py-8 md:py-12 flex flex-col md:flex-row items-center justify-between gap-6 border-b border-primary/30">
           <h2 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide" data-testid="text-download-app">
             Download de Officiële BestPlayer App
           </h2>
@@ -43,7 +43,7 @@ export default function Footer() {
         </div>
 
         {/* Navigation Links */}
-        <nav className="px-4 md:px-6 py-6 border-b border-white/10">
+        <nav className="px-4 md:px-6 py-6 border-b border-primary/30">
           <ul className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-sm md:text-base">
             <li>
               <Link href="/" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-home">
