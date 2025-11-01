@@ -285,7 +285,7 @@ export async function seedMockData() {
 async function seedPartners() {
   console.log("Seeding partners...");
   
-  // Create global partners with local generated logos (12 partners for clean 5-column layout)
+  // Create global partners with local generated logos (8 partners: 2 rows of 4)
   const partners = [
     { name: "Adidas", logo: "/attached_assets/generated_images/Adidas_brand_logo_d59d88d5.png", link: "https://adidas.com", displayOrder: 1 },
     { name: "Nike", logo: "/attached_assets/generated_images/Nike_swoosh_logo_c85f097e.png", link: "https://nike.com", displayOrder: 2 },
@@ -295,10 +295,6 @@ async function seedPartners() {
     { name: "Emirates", logo: "/attached_assets/generated_images/Emirates_airline_logo_32304f63.png", link: "https://emirates.com", displayOrder: 6 },
     { name: "Mastercard", logo: "/attached_assets/generated_images/Mastercard_circles_logo_49029688.png", link: "https://mastercard.com", displayOrder: 7 },
     { name: "Visa", logo: "/attached_assets/generated_images/Visa_brand_logo_bc78e24d.png", link: "https://visa.com", displayOrder: 8 },
-    { name: "McDonald's", logo: "/attached_assets/generated_images/McDonald's_golden_arches_0002e2a6.png", link: "https://mcdonalds.com", displayOrder: 9 },
-    { name: "Pepsi", logo: "/attached_assets/generated_images/Pepsi_globe_logo_d9489724.png", link: "https://pepsi.com", displayOrder: 10 },
-    { name: "Sony", logo: "/attached_assets/generated_images/Sony_brand_logo_9d93dc83.png", link: "https://sony.com", displayOrder: 11 },
-    { name: "Samsung", logo: "/attached_assets/generated_images/Samsung_brand_logo_5d5d4019.png", link: "https://samsung.com", displayOrder: 12 },
   ];
 
   for (const partner of partners) {

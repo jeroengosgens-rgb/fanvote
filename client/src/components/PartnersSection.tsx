@@ -27,7 +27,7 @@ export default function PartnersSection() {
           </button>
         </div>
 
-        <div className="grid grid-cols-6 gap-12 items-center justify-items-center">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-16 md:gap-20 items-center justify-items-center max-w-5xl mx-auto">
           {partners.map((partner) => (
             <div
               key={partner.id}
@@ -45,8 +45,8 @@ export default function PartnersSection() {
                   <img
                     src={partner.logo}
                     alt={partner.name}
-                    className="w-full h-auto object-contain brightness-0 invert opacity-70 group-hover:opacity-100 transition-opacity"
-                    style={{ maxHeight: '70px' }}
+                    className="w-full h-auto object-contain brightness-0 invert opacity-80 group-hover:opacity-100 transition-opacity"
+                    style={{ maxHeight: '80px' }}
                     data-testid={`img-partner-logo-${partner.id}`}
                   />
                 </a>
@@ -55,8 +55,8 @@ export default function PartnersSection() {
                   <img
                     src={partner.logo}
                     alt={partner.name}
-                    className="w-full h-auto object-contain brightness-0 invert opacity-70"
-                    style={{ maxHeight: '70px' }}
+                    className="w-full h-auto object-contain brightness-0 invert opacity-80"
+                    style={{ maxHeight: '80px' }}
                     data-testid={`img-partner-logo-${partner.id}`}
                   />
                 </div>
