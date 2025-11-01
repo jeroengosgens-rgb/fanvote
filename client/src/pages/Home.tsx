@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Plus, Trophy, Users, TrendingUp } from "lucide-react";
+import { Plus, Trophy, Users, TrendingUp, Search } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MatchCard from "@/components/MatchCard";
 import VoteModal from "@/components/VoteModal";
@@ -21,6 +22,7 @@ import globalBackground from "@assets/stock_images/global_world_communi_c0948fde
 
 export default function Home() {
   const [filter, setFilter] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
 
@@ -80,8 +82,15 @@ export default function Home() {
   const allMatches = matches;
 
   const filteredMatches = allMatches.filter((match) => {
-    if (filter === "all") return true;
-    return match.status === filter;
+    // Filter by status
+    const matchesStatus = filter === "all" || match.status === filter;
+    
+    // Filter by search query (homeTeam or awayTeam)
+    const matchesSearch = searchQuery === "" || 
+      match.homeTeam.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      match.awayTeam.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    return matchesStatus && matchesSearch;
   });
 
   const handleVoteClick = (matchId: string) => {
@@ -230,6 +239,21 @@ export default function Home() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative max-w-md">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Zoek op teamnaam..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+              data-testid="input-search-matches"
+            />
+          </div>
+        </div>
+
         <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
           <Tabs value={filter} onValueChange={setFilter} className="w-full md:w-auto">
             <TabsList className="grid w-full grid-cols-4 md:w-auto md:inline-grid">

@@ -152,6 +152,8 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Enhanced match cards with light blue border (border-primary/30) and subtle shadow effect (rgba(0,168,232,0.15))
 - **2025-11-01**: Added 3 additional dummy matches (6 total) for fuller homepage appearance
 - **2025-11-01**: Implemented match clustering on "Alle" tab: groups matches by Live Wedstrijden (with pulsing red dot), Binnenkort, and Afgelopen Wedstrijden sections
+- **2025-11-01**: Fixed match card button alignment - all "Stem Nu" and "Bekijk Winnaar" buttons now align at equal height using flexbox layout
+- **2025-11-01**: Implemented real-time search functionality with search bar that filters matches by team name (homeTeam or awayTeam), case-insensitive, works in combination with status filters
 
 ## Design Choices
 
@@ -160,5 +162,7 @@ Preferred communication style: Simple, everyday language.
 - **Neon Effects**: Animated decorative elements only in hero section on homepage (not in modals or other components)
 - **Bulk Import**: Textarea-based player import with positions filled later via dropdown selectors
 - **Empty Positions**: Automatically filled with "Positie niet ingevuld" to prevent validation errors
-- **Partners Section**: Dark gradient background (from-[#1a1a2e] to-[#16213e]) with white inverted logos, responsive grid layout (2-5 columns), hover effects with scale and opacity transitions
-- **Footer**: F1-inspired design with dark background (#15151e), blue top border, app download badges, functional navigation (Home, Wedstrijd Toevoegen, Partners), social media icons, and copyright text
+- **Partners Section**: Dark gradient background (from-[#1a1a2e] to-[#16213e]) with locally generated partner logos, responsive grid layout (2-5 columns), hover effects with scale and opacity transitions
+- **Footer**: F1-inspired design with dark background (#15151e), blue top border, app download badges (40px × 135px), pure white navigation links, smooth scroll to partners section, social media icons, and copyright text
+- **Match Cards**: Light blue border and shadow for visual impact, flexbox layout ensures action buttons align at equal height regardless of content variation
+- **Search Functionality**: Real-time team name search with Search icon, filters homeTeam and awayTeam fields case-insensitively, combines with status filters for precise results
