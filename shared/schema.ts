@@ -55,6 +55,7 @@ export const insertPlayerSchema = createInsertSchema(players).omit({ id: true })
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
 export const insertPartnerSchema = createInsertSchema(partners).omit({ id: true });
+export const updatePartnerSchema = insertPartnerSchema.partial();
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type Match = typeof matches.$inferSelect;
@@ -65,4 +66,5 @@ export type Sponsor = typeof sponsors.$inferSelect;
 export type InsertVote = z.infer<typeof insertVoteSchema>;
 export type Vote = typeof votes.$inferSelect;
 export type InsertPartner = z.infer<typeof insertPartnerSchema>;
+export type UpdatePartner = z.infer<typeof updatePartnerSchema>;
 export type Partner = typeof partners.$inferSelect;

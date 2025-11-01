@@ -9,6 +9,7 @@ import {
   type InsertVote,
   type Partner,
   type InsertPartner,
+  type UpdatePartner,
   matches,
   players,
   sponsors,
@@ -41,7 +42,10 @@ export interface IStorage {
   
   // Partners
   getAllPartners(): Promise<Partner[]>;
+  getPartner(id: string): Promise<Partner | undefined>;
   createPartner(partner: InsertPartner): Promise<Partner>;
+  updatePartner(id: string, partner: UpdatePartner): Promise<Partner | undefined>;
+  deletePartner(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -142,6 +146,10 @@ export class MemStorage implements IStorage {
     return Array.from(this.partners.values()).sort((a, b) => a.displayOrder - b.displayOrder);
   }
 
+  async getPartner(id: string): Promise<Partner | undefined> {
+    return this.partners.get(id);
+  }
+
   async createPartner(insertPartner: InsertPartner): Promise<Partner> {
     const id = randomUUID();
     const partner: Partner = { 
@@ -151,6 +159,19 @@ export class MemStorage implements IStorage {
     };
     this.partners.set(id, partner);
     return partner;
+  }
+
+  async updatePartner(id: string, updatePartner: UpdatePartner): Promise<Partner | undefined> {
+    const existing = this.partners.get(id);
+    if (!existing) return undefined;
+    
+    const updated: Partner = { ...existing, ...updatePartner };
+    this.partners.set(id, updated);
+    return updated;
+  }
+
+  async deletePartner(id: string): Promise<boolean> {
+    return this.partners.delete(id);
   }
 }
 
@@ -229,9 +250,28 @@ export class DbStorage implements IStorage {
     return await this.db.select().from(partners).orderBy(asc(partners.displayOrder));
   }
 
+  async getPartner(id: string): Promise<Partner | undefined> {
+    const results = await this.db.select().from(partners).where(eq(partners.id, id));
+    return results[0];
+  }
+
   async createPartner(insertPartner: InsertPartner): Promise<Partner> {
     const results = await this.db.insert(partners).values(insertPartner).returning();
     return results[0];
+  }
+
+  async updatePartner(id: string, updatePartner: UpdatePartner): Promise<Partner | undefined> {
+    const results = await this.db
+      .update(partners)
+      .set(updatePartner)
+      .where(eq(partners.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deletePartner(id: string): Promise<boolean> {
+    const results = await this.db.delete(partners).where(eq(partners.id, id)).returning();
+    return results.length > 0;
   }
 }
 

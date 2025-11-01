@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema } from "@shared/schema";
+import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all matches
@@ -164,15 +164,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get single partner
+  app.get("/api/partners/:id", async (req, res) => {
+    try {
+      const partner = await storage.getPartner(req.params.id);
+      if (!partner) {
+        return res.status(404).json({ error: "Partner not found" });
+      }
+      res.json(partner);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch partner" });
+    }
+  });
+
   // Create partner
   app.post("/api/partners", async (req, res) => {
     try {
       const validatedPartner = insertPartnerSchema.parse(req.body);
       const partner = await storage.createPartner(validatedPartner);
       res.status(201).json(partner);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating partner:", error);
-      res.status(400).json({ error: "Failed to create partner" });
+      // Distinguish validation errors from server errors
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid partner data" });
+      }
+      res.status(500).json({ error: "Failed to create partner" });
+    }
+  });
+
+  // Update partner
+  app.patch("/api/partners/:id", async (req, res) => {
+    try {
+      const validatedPartner = updatePartnerSchema.parse(req.body);
+      
+      // Ensure at least one field is being updated
+      if (Object.keys(validatedPartner).length === 0) {
+        return res.status(400).json({ error: "At least one field must be provided for update" });
+      }
+      
+      const partner = await storage.updatePartner(req.params.id, validatedPartner);
+      if (!partner) {
+        return res.status(404).json({ error: "Partner not found" });
+      }
+      res.json(partner);
+    } catch (error: any) {
+      console.error("Error updating partner:", error);
+      // Distinguish validation errors from server errors
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid partner data" });
+      }
+      res.status(500).json({ error: "Failed to update partner" });
+    }
+  });
+
+  // Delete partner
+  app.delete("/api/partners/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deletePartner(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Partner not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting partner:", error);
+      res.status(500).json({ error: "Failed to delete partner" });
     }
   });
 
