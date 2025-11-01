@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trophy, Users, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import redTeam from "@assets/generated_images/Red_team_logo_2bcf0e63.png";
 import greenTeam from "@assets/generated_images/Green_team_logo_7c0043a9.png";
 import orangeTeam from "@assets/generated_images/Orange_team_logo_bf9bb0d1.png";
 import playerPhoto from "@assets/generated_images/Football_player_headshot_96b8b310.png";
+import heroBackground from "@assets/stock_images/football_players_cel_f4971be5.jpg";
 
 export default function Home() {
   const [filter, setFilter] = useState("all");
@@ -124,16 +125,64 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="bg-primary text-primary-foreground">
-        <div className="max-w-7xl mx-auto px-4 md:px-6 py-12 md:py-16">
-          <h1 className="text-4xl font-bold mb-4" data-testid="text-hero-title">
-            Vote for the Best Players
-          </h1>
-          <p className="text-lg opacity-90 max-w-2xl" data-testid="text-hero-description">
-            Share your opinion on the top performers in every match. Select your top 3 players and see
-            real-time rankings updated by fans worldwide.
-          </p>
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#003566] via-[#005a9c] to-[#00A8E8] text-white">
+        <div 
+          className="absolute inset-0 opacity-20"
+          style={{
+            backgroundImage: `url(${heroBackground})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#003566]/80 via-[#003566]/50 to-[#003566]/80" />
+        
+        <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
+          <div className="flex flex-col items-center text-center space-y-8">
+            <div className="space-y-4">
+              <div className="inline-block">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="h-1 w-12 bg-[#00A8E8] rounded-full" />
+                  <span className="text-sm font-semibold tracking-wider text-[#00A8E8] uppercase">BestPlayer Platform</span>
+                  <div className="h-1 w-12 bg-[#00A8E8] rounded-full" />
+                </div>
+              </div>
+              
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight" data-testid="text-hero-title">
+                <span className="block">Vote for the</span>
+                <span className="block bg-gradient-to-r from-white to-[#00A8E8] bg-clip-text text-transparent">
+                  Best Players
+                </span>
+              </h1>
+              
+              <p className="text-lg md:text-xl opacity-90 max-w-3xl mx-auto leading-relaxed" data-testid="text-hero-description">
+                Share your opinion on the top performers in every match. Select your top 3 players and see
+                real-time rankings updated by fans worldwide.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl mt-8">
+              <div className="backdrop-blur-md bg-white/10 rounded-lg p-6 border border-white/20 hover-elevate">
+                <Trophy className="h-8 w-8 text-[#00A8E8] mb-3 mx-auto" />
+                <div className="text-2xl font-bold mb-1">Top 3</div>
+                <div className="text-sm opacity-80">Vote voor je favorieten</div>
+              </div>
+              
+              <div className="backdrop-blur-md bg-white/10 rounded-lg p-6 border border-white/20 hover-elevate">
+                <Users className="h-8 w-8 text-[#00A8E8] mb-3 mx-auto" />
+                <div className="text-2xl font-bold mb-1">Live</div>
+                <div className="text-sm opacity-80">Real-time rankings</div>
+              </div>
+              
+              <div className="backdrop-blur-md bg-white/10 rounded-lg p-6 border border-white/20 hover-elevate">
+                <TrendingUp className="h-8 w-8 text-[#00A8E8] mb-3 mx-auto" />
+                <div className="text-2xl font-bold mb-1">Global</div>
+                <div className="text-sm opacity-80">Wereldwijde community</div>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
