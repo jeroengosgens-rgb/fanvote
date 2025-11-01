@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema } from "@shared/schema";
+import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get all matches
@@ -151,6 +151,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching match results:", error);
       res.status(500).json({ error: "Failed to fetch match results" });
+    }
+  });
+
+  // Get all partners
+  app.get("/api/partners", async (_req, res) => {
+    try {
+      const partners = await storage.getAllPartners();
+      res.json(partners);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to fetch partners" });
+    }
+  });
+
+  // Create partner
+  app.post("/api/partners", async (req, res) => {
+    try {
+      const validatedPartner = insertPartnerSchema.parse(req.body);
+      const partner = await storage.createPartner(validatedPartner);
+      res.status(201).json(partner);
+    } catch (error) {
+      console.error("Error creating partner:", error);
+      res.status(400).json({ error: "Failed to create partner" });
     }
   });
 
