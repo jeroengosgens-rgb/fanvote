@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, uniqueIndex } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -38,7 +38,9 @@ export const votes = pgTable("votes", {
   bestPlayerId: varchar("best_player_id").notNull(),
   secondBestPlayerId: varchar("second_best_player_id").notNull(),
   thirdBestPlayerId: varchar("third_best_player_id").notNull(),
-});
+}, (table) => ({
+  uniqueSessionMatch: uniqueIndex("unique_session_match").on(table.matchId, table.sessionId),
+}));
 
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true });
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });

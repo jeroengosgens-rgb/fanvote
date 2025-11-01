@@ -134,7 +134,10 @@ export class DbStorage implements IStorage {
   private db;
 
   constructor() {
-    const sql = neon(process.env.DATABASE_URL!);
+    if (!process.env.DATABASE_URL) {
+      throw new Error("DATABASE_URL environment variable is not set. Please configure your database connection.");
+    }
+    const sql = neon(process.env.DATABASE_URL);
     this.db = drizzle(sql);
   }
 
@@ -186,6 +189,12 @@ export class DbStorage implements IStorage {
   }
 
   async createVote(insertVote: InsertVote): Promise<Vote> {
+    // Check if vote already exists for this session and match
+    const existing = await this.getVoteBySessionAndMatch(insertVote.sessionId, insertVote.matchId);
+    if (existing) {
+      throw new Error("You have already voted for this match");
+    }
+    
     const results = await this.db.insert(votes).values(insertVote).returning();
     return results[0];
   }
