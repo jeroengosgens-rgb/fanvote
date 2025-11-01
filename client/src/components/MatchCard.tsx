@@ -1,0 +1,123 @@
+import { Link } from "wouter";
+import { Calendar, MapPin, Users } from "lucide-react";
+import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import type { Match, Player } from "@shared/schema";
+
+interface MatchCardProps {
+  match: Match;
+  playerCount: number;
+  topPlayers?: Array<{ player: Player; points: number }>;
+  onVoteClick: () => void;
+}
+
+export default function MatchCard({ match, playerCount, topPlayers = [], onVoteClick }: MatchCardProps) {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case "live":
+        return "bg-destructive text-destructive-foreground";
+      case "upcoming":
+        return "bg-primary text-primary-foreground";
+      case "completed":
+        return "bg-muted text-muted-foreground";
+      default:
+        return "bg-secondary text-secondary-foreground";
+    }
+  };
+
+  return (
+    <Card className="hover-elevate overflow-visible" data-testid={`card-match-${match.id}`}>
+      <CardHeader className="space-y-0 pb-4">
+        <div className="flex items-start justify-between gap-2 mb-3">
+          <Badge className={getStatusColor(match.status)} data-testid={`status-${match.id}`}>
+            {match.status.toUpperCase()}
+          </Badge>
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
+            <Users className="h-4 w-4" />
+            <span data-testid={`text-player-count-${match.id}`}>{playerCount}</span>
+          </div>
+        </div>
+        
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex flex-col items-center flex-1">
+            {match.homeTeamLogo && (
+              <img 
+                src={match.homeTeamLogo} 
+                alt={match.homeTeam} 
+                className="h-12 w-12 rounded-md mb-2"
+              />
+            )}
+            <h3 className="text-lg font-medium text-center" data-testid={`text-home-team-${match.id}`}>
+              {match.homeTeam}
+            </h3>
+          </div>
+          
+          <div className="text-2xl font-bold text-muted-foreground">vs</div>
+          
+          <div className="flex flex-col items-center flex-1">
+            {match.awayTeamLogo && (
+              <img 
+                src={match.awayTeamLogo} 
+                alt={match.awayTeam} 
+                className="h-12 w-12 rounded-md mb-2"
+              />
+            )}
+            <h3 className="text-lg font-medium text-center" data-testid={`text-away-team-${match.id}`}>
+              {match.awayTeam}
+            </h3>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-3">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Calendar className="h-4 w-4" />
+          <span data-testid={`text-date-${match.id}`}>{match.date}</span>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <MapPin className="h-4 w-4" />
+          <span data-testid={`text-venue-${match.id}`}>{match.venue}</span>
+        </div>
+
+        {topPlayers.length > 0 && (
+          <div className="pt-2 border-t">
+            <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
+              Current Top 3
+            </h4>
+            <div className="space-y-1">
+              {topPlayers.slice(0, 3).map((item, index) => (
+                <div key={item.player.id} className="flex items-center justify-between text-sm">
+                  <div className="flex items-center gap-2">
+                    <span className="font-medium text-muted-foreground w-4">{index + 1}.</span>
+                    <span data-testid={`text-top-player-${index}-${match.id}`}>
+                      {item.player.name}
+                    </span>
+                  </div>
+                  <span className="text-muted-foreground" data-testid={`text-top-player-points-${index}-${match.id}`}>
+                    {item.points} pts
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </CardContent>
+
+      <CardFooter className="flex gap-2">
+        <Button 
+          className="flex-1" 
+          onClick={onVoteClick}
+          data-testid={`button-vote-${match.id}`}
+        >
+          Vote Now
+        </Button>
+        <Link href={`/match/${match.id}`}>
+          <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>
+            Rankings
+          </Button>
+        </Link>
+      </CardFooter>
+    </Card>
+  );
+}
