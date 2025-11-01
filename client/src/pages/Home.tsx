@@ -139,26 +139,93 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#003566]/80 via-[#003566]/50 to-[#003566]/80" />
         
-        {/* Animated Neon Lines */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-neon-line-horizontal" 
-               style={{ boxShadow: '0 0 20px rgba(34, 211, 238, 0.6)' }} />
-          <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent animate-neon-line-horizontal-reverse" 
-               style={{ boxShadow: '0 0 20px rgba(59, 130, 246, 0.6)' }} />
-          <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-purple-500 to-transparent animate-neon-line-vertical" 
-               style={{ boxShadow: '0 0 20px rgba(168, 85, 247, 0.6)' }} />
-          <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-cyan-500 to-transparent animate-neon-line-vertical-reverse" 
-               style={{ boxShadow: '0 0 20px rgba(6, 182, 212, 0.6)' }} />
-          
-          {/* Corner decorative elements */}
-          <div className="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-cyan-400 animate-neon-pulse" 
-               style={{ boxShadow: '0 0 15px rgba(34, 211, 238, 0.5)' }} />
-          <div className="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-purple-400 animate-neon-pulse" 
-               style={{ boxShadow: '0 0 15px rgba(168, 85, 247, 0.5)', animationDelay: '0.5s' }} />
-          <div className="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-blue-400 animate-neon-pulse" 
-               style={{ boxShadow: '0 0 15px rgba(59, 130, 246, 0.5)', animationDelay: '1s' }} />
-          <div className="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-cyan-500 animate-neon-pulse" 
-               style={{ boxShadow: '0 0 15px rgba(6, 182, 212, 0.5)', animationDelay: '1.5s' }} />
+        {/* Animated Neon Player Silhouette */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
+          <svg 
+            viewBox="0 0 400 600" 
+            className="w-full h-full max-w-md opacity-40"
+            style={{ filter: 'drop-shadow(0 0 8px rgba(34, 211, 238, 0.6))' }}
+          >
+            <defs>
+              <linearGradient id="neonGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style={{ stopColor: '#22d3ee', stopOpacity: 1 }}>
+                  <animate attributeName="stop-color" values="#22d3ee; #3b82f6; #a855f7; #22d3ee" dur="4s" repeatCount="indefinite" />
+                </stop>
+                <stop offset="50%" style={{ stopColor: '#3b82f6', stopOpacity: 1 }}>
+                  <animate attributeName="stop-color" values="#3b82f6; #a855f7; #22d3ee; #3b82f6" dur="4s" repeatCount="indefinite" />
+                </stop>
+                <stop offset="100%" style={{ stopColor: '#a855f7', stopOpacity: 1 }}>
+                  <animate attributeName="stop-color" values="#a855f7; #22d3ee; #3b82f6; #a855f7" dur="4s" repeatCount="indefinite" />
+                </stop>
+              </linearGradient>
+            </defs>
+            
+            {/* Player silhouette outline - head, body, arms, legs */}
+            <path
+              d="M 200 50 
+                 Q 220 50 230 70
+                 L 240 100
+                 Q 245 120 240 140
+                 L 250 180
+                 Q 280 200 290 240
+                 L 300 320
+                 Q 305 360 310 400
+                 L 320 500
+                 Q 322 540 315 580
+                 M 200 50
+                 Q 180 50 170 70
+                 L 160 100
+                 Q 155 120 160 140
+                 L 150 180
+                 Q 120 200 110 240
+                 L 100 320
+                 Q 95 360 90 400
+                 L 80 500
+                 Q 78 540 85 580
+                 M 240 140
+                 Q 260 150 280 160
+                 L 320 180
+                 Q 340 190 350 200
+                 M 160 140
+                 Q 140 150 120 160
+                 L 80 180
+                 Q 60 190 50 200
+                 M 200 80
+                 Q 215 80 220 95
+                 Q 220 110 200 110
+                 Q 180 110 180 95
+                 Q 180 80 200 80"
+              fill="none"
+              stroke="url(#neonGradient1)"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <animate
+                attributeName="stroke-dasharray"
+                values="0 2000; 2000 0; 0 2000"
+                dur="8s"
+                repeatCount="indefinite"
+              />
+            </path>
+            
+            {/* Additional animated accent lines */}
+            <path
+              d="M 180 140 L 180 240 M 220 140 L 220 240"
+              fill="none"
+              stroke="#06b6d4"
+              strokeWidth="2"
+              strokeLinecap="round"
+              opacity="0.6"
+            >
+              <animate
+                attributeName="opacity"
+                values="0.3; 0.8; 0.3"
+                dur="2s"
+                repeatCount="indefinite"
+              />
+            </path>
+          </svg>
         </div>
         
         <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
