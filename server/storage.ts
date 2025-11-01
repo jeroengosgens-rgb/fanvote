@@ -7,15 +7,18 @@ import {
   type InsertSponsor,
   type Vote,
   type InsertVote,
+  type Partner,
+  type InsertPartner,
   matches,
   players,
   sponsors,
-  votes
+  votes,
+  partners
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
 import { neon } from "@neondatabase/serverless";
-import { eq, and } from "drizzle-orm";
+import { eq, and, asc } from "drizzle-orm";
 
 export interface IStorage {
   // Matches
@@ -35,6 +38,10 @@ export interface IStorage {
   getVotesByMatch(matchId: string): Promise<Vote[]>;
   getVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<Vote | undefined>;
   createVote(vote: InsertVote): Promise<Vote>;
+  
+  // Partners
+  getAllPartners(): Promise<Partner[]>;
+  createPartner(partner: InsertPartner): Promise<Partner>;
 }
 
 export class MemStorage implements IStorage {
@@ -42,12 +49,14 @@ export class MemStorage implements IStorage {
   private players: Map<string, Player>;
   private sponsors: Map<string, Sponsor>;
   private votes: Map<string, Vote>;
+  private partners: Map<string, Partner>;
 
   constructor() {
     this.matches = new Map();
     this.players = new Map();
     this.sponsors = new Map();
     this.votes = new Map();
+    this.partners = new Map();
   }
 
   // Matches
@@ -127,6 +136,22 @@ export class MemStorage implements IStorage {
     this.votes.set(id, vote);
     return vote;
   }
+
+  // Partners
+  async getAllPartners(): Promise<Partner[]> {
+    return Array.from(this.partners.values()).sort((a, b) => a.displayOrder - b.displayOrder);
+  }
+
+  async createPartner(insertPartner: InsertPartner): Promise<Partner> {
+    const id = randomUUID();
+    const partner: Partner = { 
+      ...insertPartner,
+      id,
+      link: insertPartner.link ?? null
+    };
+    this.partners.set(id, partner);
+    return partner;
+  }
 }
 
 // Database storage implementation using PostgreSQL
@@ -196,6 +221,16 @@ export class DbStorage implements IStorage {
     }
     
     const results = await this.db.insert(votes).values(insertVote).returning();
+    return results[0];
+  }
+
+  // Partners
+  async getAllPartners(): Promise<Partner[]> {
+    return await this.db.select().from(partners).orderBy(asc(partners.displayOrder));
+  }
+
+  async createPartner(insertPartner: InsertPartner): Promise<Partner> {
+    const results = await this.db.insert(partners).values(insertPartner).returning();
     return results[0];
   }
 }
