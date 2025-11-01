@@ -27,7 +27,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
   };
 
   return (
-    <Card className="hover-elevate overflow-visible border-primary/30 shadow-[0_0_12px_rgba(0,168,232,0.15)]" data-testid={`card-match-${match.id}`}>
+    <Card className="hover-elevate overflow-visible border-primary/30 shadow-[0_0_12px_rgba(0,168,232,0.15)] flex flex-col h-full" data-testid={`card-match-${match.id}`}>
       <CardHeader className="space-y-0 pb-4">
         <div className="flex items-start justify-between gap-2 mb-3">
           <Badge className={getStatusColor(match.status)} data-testid={`status-${match.id}`}>
@@ -70,7 +70,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-3">
+      <CardContent className="space-y-3 flex-1">
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Calendar className="h-4 w-4" />
           <span data-testid={`text-date-${match.id}`}>{match.date}</span>

@@ -56,7 +56,16 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <button onClick={() => window.location.hash = 'partners'} className="text-white hover:text-white/80 transition-colors" data-testid="link-footer-partners">
+              <button 
+                onClick={() => {
+                  const partnersSection = document.getElementById('partners');
+                  if (partnersSection) {
+                    partnersSection.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }} 
+                className="text-white hover:text-white/80 transition-colors" 
+                data-testid="link-footer-partners"
+              >
                 Partners
               </button>
             </li>
