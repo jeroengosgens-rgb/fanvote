@@ -27,44 +27,56 @@ export function PlacesAutocomplete({
   const handlePlaceChanged = useCallback(() => {
     if (!placeAutocomplete) return;
     
-    const place = placeAutocomplete.getPlace();
-    if (place.formatted_address) {
-      onChange(place.formatted_address);
-      onPlaceSelect?.(place);
+    try {
+      const place = placeAutocomplete.getPlace();
+      if (place.formatted_address) {
+        onChange(place.formatted_address);
+        onPlaceSelect?.(place);
+      }
+    } catch (error) {
+      console.error("Error getting place:", error);
     }
   }, [placeAutocomplete, onChange, onPlaceSelect]);
 
   useEffect(() => {
     if (!places || !inputRef.current) return;
 
-    const options = {
-      fields: ["formatted_address", "geometry", "name"],
-    };
+    try {
+      const options = {
+        fields: ["formatted_address", "geometry", "name"],
+      };
 
-    const autocomplete = new (places as any).Autocomplete(inputRef.current, options);
-    setPlaceAutocomplete(autocomplete);
+      const autocomplete = new (places as any).Autocomplete(inputRef.current, options);
+      setPlaceAutocomplete(autocomplete);
 
-    return () => {
-      if (autocomplete && (window as any).google) {
-        (window as any).google.maps.event.clearInstanceListeners(autocomplete);
-      }
-    };
+      return () => {
+        if (autocomplete && (window as any).google) {
+          (window as any).google.maps.event.clearInstanceListeners(autocomplete);
+        }
+      };
+    } catch (error) {
+      console.error("Error initializing autocomplete:", error);
+    }
   }, [places]);
 
   useEffect(() => {
     if (!placeAutocomplete) return;
 
-    if (listenerRef.current && (window as any).google) {
-      (window as any).google.maps.event.removeListener(listenerRef.current);
-    }
-
-    listenerRef.current = placeAutocomplete.addListener("place_changed", handlePlaceChanged);
-
-    return () => {
+    try {
       if (listenerRef.current && (window as any).google) {
         (window as any).google.maps.event.removeListener(listenerRef.current);
       }
-    };
+
+      listenerRef.current = placeAutocomplete.addListener("place_changed", handlePlaceChanged);
+
+      return () => {
+        if (listenerRef.current && (window as any).google) {
+          (window as any).google.maps.event.removeListener(listenerRef.current);
+        }
+      };
+    } catch (error) {
+      console.error("Error setting up place listener:", error);
+    }
   }, [placeAutocomplete, handlePlaceChanged]);
 
   return (
@@ -75,11 +87,6 @@ export function PlacesAutocomplete({
       placeholder={placeholder}
       id={id}
       data-testid={dataTestId}
-      onFocus={(e) => {
-        if (e.target.hasAttribute('disabled')) {
-          e.target.removeAttribute('disabled');
-        }
-      }}
     />
   );
 }

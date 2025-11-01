@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MatchCard from "@/components/MatchCard";
 import VoteModal from "@/components/VoteModal";
+import type { Match } from "@shared/schema";
 import blueTeam from "@assets/generated_images/Blue_team_logo_ede428b7.png";
 import redTeam from "@assets/generated_images/Red_team_logo_2bcf0e63.png";
 import greenTeam from "@assets/generated_images/Green_team_logo_7c0043a9.png";
@@ -15,6 +17,10 @@ export default function Home() {
   const [filter, setFilter] = useState("all");
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+
+  const { data: matches = [], isLoading } = useQuery<Match[]>({
+    queryKey: ["/api/matches"]
+  });
 
   const mockMatches = [
     {
@@ -96,7 +102,10 @@ export default function Home() {
     ],
   };
 
-  const filteredMatches = mockMatches.filter((match) => {
+  // Combine real matches with mock matches for now
+  const allMatches = [...matches, ...mockMatches];
+
+  const filteredMatches = allMatches.filter((match) => {
     if (filter === "all") return true;
     return match.status === filter;
   });
@@ -110,7 +119,7 @@ export default function Home() {
     console.log("Vote submitted:", { bestId, secondBestId, thirdBestId });
   };
 
-  const selectedMatch = mockMatches.find((m) => m.id === selectedMatchId);
+  const selectedMatch = allMatches.find((m) => m.id === selectedMatchId);
   const selectedPlayers = selectedMatchId ? mockPlayers[selectedMatchId as keyof typeof mockPlayers] : null;
 
   return (
@@ -154,24 +163,32 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredMatches.map((match) => (
-            <MatchCard
-              key={match.id}
-              match={match}
-              playerCount={match.id === "1" ? 7 : match.id === "2" ? 18 : 22}
-              topPlayers={mockTopPlayers[match.id]}
-              onVoteClick={() => handleVoteClick(match.id)}
-            />
-          ))}
-        </div>
-
-        {filteredMatches.length === 0 && (
+        {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-muted-foreground" data-testid="text-no-matches">
-              No matches found for this filter.
-            </p>
+            <p className="text-muted-foreground">Loading matches...</p>
           </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredMatches.map((match) => (
+                <MatchCard
+                  key={match.id}
+                  match={match}
+                  playerCount={match.id === "1" ? 7 : match.id === "2" ? 18 : 22}
+                  topPlayers={mockTopPlayers[match.id]}
+                  onVoteClick={() => handleVoteClick(match.id)}
+                />
+              ))}
+            </div>
+
+            {filteredMatches.length === 0 && (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground" data-testid="text-no-matches">
+                  No matches found for this filter.
+                </p>
+              </div>
+            )}
+          </>
         )}
       </div>
 

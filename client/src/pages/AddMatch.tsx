@@ -111,18 +111,42 @@ export default function AddMatch() {
     }
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const homeFullName = `${matchData.homeTeam} ${matchData.homeAgeCategory}-${matchData.homeTeamNumber}`;
     const awayFullName = `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}`;
-    console.log("Match created:", { 
-      ...matchData, 
-      homeFullName, 
-      awayFullName, 
-      homePlayers, 
-      awayPlayers, 
-      sponsors 
-    });
-    setLocation("/");
+    
+    const players = [
+      ...homePlayers.map(p => ({ ...p, team: "home", photo: null })),
+      ...awayPlayers.map(p => ({ ...p, team: "away", photo: null }))
+    ];
+
+    const matchPayload = {
+      homeTeam: homeFullName,
+      awayTeam: awayFullName,
+      homeTeamLogo: matchData.homeTeamLogo || null,
+      awayTeamLogo: matchData.awayTeamLogo || null,
+      date: `${matchData.date} ${matchData.time}`,
+      venue: matchData.venue,
+      status: "upcoming",
+      players,
+      sponsors: sponsors.map(s => ({ ...s, link: null }))
+    };
+
+    try {
+      const response = await fetch("/api/matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(matchPayload)
+      });
+
+      if (response.ok) {
+        setLocation("/");
+      } else {
+        console.error("Failed to create match");
+      }
+    } catch (error) {
+      console.error("Error creating match:", error);
+    }
   };
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
