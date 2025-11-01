@@ -44,16 +44,16 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
 
           <nav className="hidden md:flex items-center gap-1">
             <Link href="/" data-testid="link-matches">
-              <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10">
+              <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
                 Wedstrijden
               </Button>
             </Link>
             <Link href="/add-match" data-testid="link-add-match">
-              <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10">
+              <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
                 Wedstrijd Toevoegen
               </Button>
             </Link>
-            <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 gap-2" data-testid="link-blog">
+            <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 gap-2 uppercase tracking-wide" data-testid="link-blog">
               <Newspaper className="h-4 w-4" />
               Blog
             </Button>
