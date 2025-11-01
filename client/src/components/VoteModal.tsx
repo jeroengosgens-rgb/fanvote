@@ -10,7 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { NeonAvatar } from "@/components/NeonAvatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { Player } from "@shared/schema";
 
 interface VoteModalProps {
@@ -110,12 +110,10 @@ export default function VoteModal({
           {player ? (
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <NeonAvatar 
-                  src={player.photo}
-                  fallback={player.name[0]}
-                  alt={player.name}
-                  className="h-8 w-8"
-                />
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={player.photo || undefined} />
+                  <AvatarFallback>{player.name[0]}</AvatarFallback>
+                </Avatar>
                 <div>
                   <div className="font-medium text-sm" data-testid={testId}>
                     {player.name}
@@ -156,12 +154,10 @@ export default function VoteModal({
             data-testid={`button-select-player-${player.id}`}
           >
             <div className="flex flex-col items-center gap-2">
-              <NeonAvatar 
-                src={player.photo}
-                fallback={player.name[0]}
-                alt={player.name}
-                className="h-16 w-16"
-              />
+              <Avatar className="h-16 w-16">
+                <AvatarImage src={player.photo || undefined} />
+                <AvatarFallback>{player.name[0]}</AvatarFallback>
+              </Avatar>
               <div className="text-center">
                 <div className="font-medium text-sm">{player.name}</div>
                 <div className="text-xs text-muted-foreground">{player.position}</div>

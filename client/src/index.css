@@ -458,3 +458,78 @@
 .animate-neon-dot-3 {
   animation: neon-dot-3 3.5s linear infinite;
 }
+
+/* Hero Section Neon Lines */
+@keyframes neon-line-horizontal {
+  0% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes neon-line-horizontal-reverse {
+  0% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+}
+
+@keyframes neon-line-vertical {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+@keyframes neon-line-vertical-reverse {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+}
+
+.animate-neon-line-horizontal {
+  animation: neon-line-horizontal 4s ease-in-out infinite;
+}
+
+.animate-neon-line-horizontal-reverse {
+  animation: neon-line-horizontal-reverse 5s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+
+.animate-neon-line-vertical {
+  animation: neon-line-vertical 6s ease-in-out infinite;
+}
+
+.animate-neon-line-vertical-reverse {
+  animation: neon-line-vertical-reverse 5.5s ease-in-out infinite;
+  animation-delay: 1s;
+}

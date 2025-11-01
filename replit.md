@@ -133,3 +133,19 @@ Preferred communication style: Simple, everyday language.
 - clsx and tailwind-merge for className management
 - class-variance-authority for variant-based component styling
 - nanoid for unique ID generation
+## Recent Changes
+
+- **2025-11-01**: Implemented complete backend with MemStorage and API routes for match creation and retrieval
+- **2025-11-01**: Fully translated application to Dutch including all UI components
+- **2025-11-01**: Added bulk player import feature with textarea input and position editing via dropdowns after import
+- **2025-11-01**: Fixed match submission with automatic "Positie niet ingevuld" fallback for empty positions
+- **2025-11-01**: Enhanced hero section with unique gradient color schemes for feature cards (Top 3: amber, Live: red/pink, Global: emerald) with matching background images
+- **2025-11-01**: Implemented animated neon decorative elements in homepage hero section only (moving border lines and pulsing corner accents in cyan, blue, purple colors)
+
+## Design Choices
+
+- **Color Palette**: TokenSports style with primary (#00A8E8) and secondary (#003566) colors
+- **Feature Cards**: Differentiated color themes - Top 3 (amber/gold), Live (red/pink), Global (emerald/teal)
+- **Neon Effects**: Animated decorative elements only in hero section on homepage (not in modals or other components)
+- **Bulk Import**: Textarea-based player import with positions filled later via dropdown selectors
+- **Empty Positions**: Automatically filled with "Positie niet ingevuld" to prevent validation errors

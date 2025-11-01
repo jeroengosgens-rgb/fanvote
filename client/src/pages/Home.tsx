@@ -139,6 +139,28 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#003566]/80 via-[#003566]/50 to-[#003566]/80" />
         
+        {/* Animated Neon Lines */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-neon-line-horizontal" 
+               style={{ boxShadow: '0 0 20px rgba(34, 211, 238, 0.6)' }} />
+          <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent animate-neon-line-horizontal-reverse" 
+               style={{ boxShadow: '0 0 20px rgba(59, 130, 246, 0.6)' }} />
+          <div className="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-transparent via-purple-500 to-transparent animate-neon-line-vertical" 
+               style={{ boxShadow: '0 0 20px rgba(168, 85, 247, 0.6)' }} />
+          <div className="absolute top-0 right-0 w-1 h-full bg-gradient-to-b from-transparent via-cyan-500 to-transparent animate-neon-line-vertical-reverse" 
+               style={{ boxShadow: '0 0 20px rgba(6, 182, 212, 0.6)' }} />
+          
+          {/* Corner decorative elements */}
+          <div className="absolute top-4 left-4 w-16 h-16 border-t-2 border-l-2 border-cyan-400 animate-neon-pulse" 
+               style={{ boxShadow: '0 0 15px rgba(34, 211, 238, 0.5)' }} />
+          <div className="absolute top-4 right-4 w-16 h-16 border-t-2 border-r-2 border-purple-400 animate-neon-pulse" 
+               style={{ boxShadow: '0 0 15px rgba(168, 85, 247, 0.5)', animationDelay: '0.5s' }} />
+          <div className="absolute bottom-4 left-4 w-16 h-16 border-b-2 border-l-2 border-blue-400 animate-neon-pulse" 
+               style={{ boxShadow: '0 0 15px rgba(59, 130, 246, 0.5)', animationDelay: '1s' }} />
+          <div className="absolute bottom-4 right-4 w-16 h-16 border-b-2 border-r-2 border-cyan-500 animate-neon-pulse" 
+               style={{ boxShadow: '0 0 15px rgba(6, 182, 212, 0.5)', animationDelay: '1.5s' }} />
+        </div>
+        
         <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
           <div className="flex flex-col items-center text-center space-y-8">
             <div className="space-y-4">
