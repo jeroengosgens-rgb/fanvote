@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, Plus, X, Upload } from "lucide-react";
+import { ArrowLeft, Plus, X, Upload, MapPin } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,10 +19,15 @@ export default function AddMatch() {
   const [step, setStep] = useState(1);
   const [matchData, setMatchData] = useState({
     homeTeam: "",
+    homeAgeCategory: "U17",
+    homeTeamNumber: "1",
     awayTeam: "",
+    awayAgeCategory: "U17",
+    awayTeamNumber: "1",
     date: "",
     time: "",
     venue: "",
+    venueUrl: "",
   });
 
   const [homePlayers, setHomePlayers] = useState<Array<{ name: string; position: string }>>([]);
@@ -32,6 +37,14 @@ export default function AddMatch() {
 
   const [sponsors, setSponsors] = useState<Array<{ name: string; logo: string }>>([]);
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
+
+  const ageCategories = [
+    "U6", "U7", "U8", "U9", "U10", "U11", "U12", "U13", "U14", "U15",
+    "U16", "U17", "U18", "U19", "U20", "U21", "U23",
+    "Senioren", "Veteranen"
+  ];
+
+  const teamNumbers = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"];
 
   const positions = [
     "GK - Keeper",
@@ -78,7 +91,16 @@ export default function AddMatch() {
   };
 
   const handleSubmit = () => {
-    console.log("Match created:", { matchData, homePlayers, awayPlayers, sponsors });
+    const homeFullName = `${matchData.homeTeam} ${matchData.homeAgeCategory}-${matchData.homeTeamNumber}`;
+    const awayFullName = `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}`;
+    console.log("Match created:", { 
+      ...matchData, 
+      homeFullName, 
+      awayFullName, 
+      homePlayers, 
+      awayPlayers, 
+      sponsors 
+    });
     setLocation("/");
   };
 
@@ -115,26 +137,115 @@ export default function AddMatch() {
             <CardHeader>
               <CardTitle data-testid="text-step-title">Wedstrijd Details</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="homeTeam">Thuisploeg</Label>
-                <Input
-                  id="homeTeam"
-                  value={matchData.homeTeam}
-                  onChange={(e) => setMatchData({ ...matchData, homeTeam: e.target.value })}
-                  placeholder="Naam thuisploeg"
-                  data-testid="input-home-team"
-                />
+            <CardContent className="space-y-6">
+              <div className="space-y-4">
+                <h3 className="font-semibold">Thuisploeg</h3>
+                <div className="space-y-2">
+                  <Label htmlFor="homeTeam">Team Naam</Label>
+                  <Input
+                    id="homeTeam"
+                    value={matchData.homeTeam}
+                    onChange={(e) => setMatchData({ ...matchData, homeTeam: e.target.value })}
+                    placeholder="Bijv. Ajax, Feyenoord"
+                    data-testid="input-home-team"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="homeAgeCategory">Leeftijdscategorie</Label>
+                    <Select
+                      value={matchData.homeAgeCategory}
+                      onValueChange={(value) => setMatchData({ ...matchData, homeAgeCategory: value })}
+                    >
+                      <SelectTrigger id="homeAgeCategory" data-testid="select-home-age">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ageCategories.map((age) => (
+                          <SelectItem key={age} value={age}>
+                            {age}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="homeTeamNumber">Team Nummer</Label>
+                    <Select
+                      value={matchData.homeTeamNumber}
+                      onValueChange={(value) => setMatchData({ ...matchData, homeTeamNumber: value })}
+                    >
+                      <SelectTrigger id="homeTeamNumber" data-testid="select-home-number">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {teamNumbers.map((num) => (
+                          <SelectItem key={num} value={num}>
+                            {num}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  Voorbeeld: {matchData.homeTeam || "Teamnaam"} {matchData.homeAgeCategory}-{matchData.homeTeamNumber}
+                </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="awayTeam">Uitploeg</Label>
-                <Input
-                  id="awayTeam"
-                  value={matchData.awayTeam}
-                  onChange={(e) => setMatchData({ ...matchData, awayTeam: e.target.value })}
-                  placeholder="Naam uitploeg"
-                  data-testid="input-away-team"
-                />
+
+              <div className="space-y-4">
+                <h3 className="font-semibold">Uitploeg</h3>
+                <div className="space-y-2">
+                  <Label htmlFor="awayTeam">Team Naam</Label>
+                  <Input
+                    id="awayTeam"
+                    value={matchData.awayTeam}
+                    onChange={(e) => setMatchData({ ...matchData, awayTeam: e.target.value })}
+                    placeholder="Bijv. PSV, AZ"
+                    data-testid="input-away-team"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="awayAgeCategory">Leeftijdscategorie</Label>
+                    <Select
+                      value={matchData.awayAgeCategory}
+                      onValueChange={(value) => setMatchData({ ...matchData, awayAgeCategory: value })}
+                    >
+                      <SelectTrigger id="awayAgeCategory" data-testid="select-away-age">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ageCategories.map((age) => (
+                          <SelectItem key={age} value={age}>
+                            {age}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="awayTeamNumber">Team Nummer</Label>
+                    <Select
+                      value={matchData.awayTeamNumber}
+                      onValueChange={(value) => setMatchData({ ...matchData, awayTeamNumber: value })}
+                    >
+                      <SelectTrigger id="awayTeamNumber" data-testid="select-away-number">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {teamNumbers.map((num) => (
+                          <SelectItem key={num} value={num}>
+                            {num}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  Voorbeeld: {matchData.awayTeam || "Teamnaam"} {matchData.awayAgeCategory}-{matchData.awayTeamNumber}
+                </div>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -160,13 +271,33 @@ export default function AddMatch() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="venue">Locatie</Label>
-                <Input
-                  id="venue"
-                  value={matchData.venue}
-                  onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
-                  placeholder="Naam stadion/locatie"
-                  data-testid="input-venue"
-                />
+                <div className="flex gap-2">
+                  <Input
+                    id="venue"
+                    value={matchData.venue}
+                    onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
+                    placeholder="Naam stadion/locatie"
+                    data-testid="input-venue"
+                    className="flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      if (matchData.venue) {
+                        const searchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(matchData.venue)}`;
+                        window.open(searchUrl, '_blank');
+                      }
+                    }}
+                    disabled={!matchData.venue}
+                    data-testid="button-search-location"
+                  >
+                    <MapPin className="h-4 w-4" />
+                  </Button>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Klik op de kaart-knop om de locatie op Google Maps te zoeken
+                </p>
               </div>
               <Button
                 onClick={() => setStep(2)}
@@ -186,7 +317,7 @@ export default function AddMatch() {
               <Card>
                 <CardHeader>
                   <CardTitle data-testid="text-home-team-players">
-                    {matchData.homeTeam} Players
+                    {matchData.homeTeam ? `${matchData.homeTeam} ${matchData.homeAgeCategory}-${matchData.homeTeamNumber}` : "Thuisploeg"} Spelers
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
@@ -250,7 +381,7 @@ export default function AddMatch() {
               <Card>
                 <CardHeader>
                   <CardTitle data-testid="text-away-team-players">
-                    {matchData.awayTeam} Players
+                    {matchData.awayTeam ? `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}` : "Uitploeg"} Spelers
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
