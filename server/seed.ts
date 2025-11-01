@@ -190,23 +190,23 @@ export async function seedMockData() {
 async function seedPartners() {
   console.log("Seeding partners...");
   
-  // Create global partners
+  // Create global partners with Brandfetch Logo API (free, no auth required)
   const partners = [
-    { name: "Adidas", logo: "https://logo.clearbit.com/adidas.com", link: "https://adidas.com", displayOrder: 1 },
-    { name: "Nike", logo: "https://logo.clearbit.com/nike.com", link: "https://nike.com", displayOrder: 2 },
-    { name: "Puma", logo: "https://logo.clearbit.com/puma.com", link: "https://puma.com", displayOrder: 3 },
-    { name: "Coca-Cola", logo: "https://logo.clearbit.com/coca-cola.com", link: "https://coca-cola.com", displayOrder: 4 },
-    { name: "Heineken", logo: "https://logo.clearbit.com/heineken.com", link: "https://heineken.com", displayOrder: 5 },
-    { name: "Emirates", logo: "https://logo.clearbit.com/emirates.com", link: "https://emirates.com", displayOrder: 6 },
-    { name: "Qatar Airways", logo: "https://logo.clearbit.com/qatarairways.com", link: "https://qatarairways.com", displayOrder: 7 },
-    { name: "Mastercard", logo: "https://logo.clearbit.com/mastercard.com", link: "https://mastercard.com", displayOrder: 8 },
-    { name: "Visa", logo: "https://logo.clearbit.com/visa.com", link: "https://visa.com", displayOrder: 9 },
-    { name: "McDonald's", logo: "https://logo.clearbit.com/mcdonalds.com", link: "https://mcdonalds.com", displayOrder: 10 },
-    { name: "Pepsi", logo: "https://logo.clearbit.com/pepsi.com", link: "https://pepsi.com", displayOrder: 11 },
-    { name: "Sony", logo: "https://logo.clearbit.com/sony.com", link: "https://sony.com", displayOrder: 12 },
-    { name: "Samsung", logo: "https://logo.clearbit.com/samsung.com", link: "https://samsung.com", displayOrder: 13 },
-    { name: "DHL", logo: "https://logo.clearbit.com/dhl.com", link: "https://dhl.com", displayOrder: 14 },
-    { name: "FedEx", logo: "https://logo.clearbit.com/fedex.com", link: "https://fedex.com", displayOrder: 15 },
+    { name: "Adidas", logo: "https://logo.brandfetch.com/adidas.com", link: "https://adidas.com", displayOrder: 1 },
+    { name: "Nike", logo: "https://logo.brandfetch.com/nike.com", link: "https://nike.com", displayOrder: 2 },
+    { name: "Puma", logo: "https://logo.brandfetch.com/puma.com", link: "https://puma.com", displayOrder: 3 },
+    { name: "Coca-Cola", logo: "https://logo.brandfetch.com/coca-cola.com", link: "https://coca-cola.com", displayOrder: 4 },
+    { name: "Heineken", logo: "https://logo.brandfetch.com/heineken.com", link: "https://heineken.com", displayOrder: 5 },
+    { name: "Emirates", logo: "https://logo.brandfetch.com/emirates.com", link: "https://emirates.com", displayOrder: 6 },
+    { name: "Mastercard", logo: "https://logo.brandfetch.com/mastercard.com", link: "https://mastercard.com", displayOrder: 7 },
+    { name: "Visa", logo: "https://logo.brandfetch.com/visa.com", link: "https://visa.com", displayOrder: 8 },
+    { name: "McDonald's", logo: "https://logo.brandfetch.com/mcdonalds.com", link: "https://mcdonalds.com", displayOrder: 9 },
+    { name: "Pepsi", logo: "https://logo.brandfetch.com/pepsi.com", link: "https://pepsi.com", displayOrder: 10 },
+    { name: "Sony", logo: "https://logo.brandfetch.com/sony.com", link: "https://sony.com", displayOrder: 11 },
+    { name: "Samsung", logo: "https://logo.brandfetch.com/samsung.com", link: "https://samsung.com", displayOrder: 12 },
+    { name: "DHL", logo: "https://logo.brandfetch.com/dhl.com", link: "https://dhl.com", displayOrder: 13 },
+    { name: "FedEx", logo: "https://logo.brandfetch.com/fedex.com", link: "https://fedex.com", displayOrder: 14 },
+    { name: "Microsoft", logo: "https://logo.brandfetch.com/microsoft.com", link: "https://microsoft.com", displayOrder: 15 },
   ];
 
   for (const partner of partners) {
