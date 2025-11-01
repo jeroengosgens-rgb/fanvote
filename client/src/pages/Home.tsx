@@ -240,15 +240,15 @@ export default function Home() {
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         {/* Search Bar */}
-        <div className="mb-6">
-          <div className="relative max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <div className="mb-8">
+          <div className="relative max-w-2xl mx-auto">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"
-              placeholder="Zoek op teamnaam..."
+              placeholder="Zoek wedstrijden op teamnaam..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10"
+              className="pl-12 pr-4 h-14 text-lg border-2 border-primary/30 focus:border-primary shadow-lg shadow-primary/10 rounded-xl"
               data-testid="input-search-matches"
             />
           </div>
