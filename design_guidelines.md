@@ -8,6 +8,28 @@
 - Clear information hierarchy for match data and rankings
 - Streamlined voting flow with minimal friction
 - Prominent sponsor integration without disrupting UX
+- Brand colors derived from TokenSports logo (light blue & dark blue)
+
+---
+
+## Color Palette
+
+**Primary Brand Colors** (from TokenSports logo):
+- **Light Blue/Cyan**: `#00A8E8` (HSL: 193, 100%, 45%) - Primary action color, CTAs, links
+- **Dark Blue**: `#003566` (HSL: 210, 100%, 20%) - Secondary actions, headers, emphasis
+- **White**: `#FFFFFF` - Backgrounds, primary foreground on colored buttons
+
+**Semantic Colors**:
+- **Success/Positive**: Green variants for confirmations
+- **Warning**: Orange/yellow for alerts
+- **Destructive**: Red for delete/cancel actions
+- **Neutral Grays**: For borders, backgrounds, and secondary text
+
+**Usage Guidelines**:
+- Use Light Blue for primary buttons, active states, and important CTAs
+- Use Dark Blue for secondary buttons, navigation highlights, and headers
+- Maintain WCAG AA contrast ratios (4.5:1 minimum for text)
+- Reserve pure white for text on colored backgrounds
 
 ---
 
