@@ -26,88 +26,56 @@ export default function Home() {
     queryKey: ["/api/matches"]
   });
 
-  const mockMatches = [
-    {
-      id: "1",
-      homeTeam: "Blue Tigers",
-      awayTeam: "Red Dragons",
-      homeTeamLogo: blueTeam,
-      awayTeamLogo: redTeam,
-      date: "December 15, 2024 - 19:00",
-      venue: "National Stadium",
-      status: "upcoming",
-    },
-    {
-      id: "2",
-      homeTeam: "Green Eagles",
-      awayTeam: "Orange Lions",
-      homeTeamLogo: greenTeam,
-      awayTeamLogo: orangeTeam,
-      date: "December 14, 2024 - 20:30",
-      venue: "City Arena",
-      status: "live",
-    },
-    {
-      id: "3",
-      homeTeam: "Red Dragons",
-      awayTeam: "Green Eagles",
-      homeTeamLogo: redTeam,
-      awayTeamLogo: greenTeam,
-      date: "December 10, 2024 - 18:00",
-      venue: "Central Stadium",
-      status: "completed",
-    },
-  ];
+  const [matchPlayers, setMatchPlayers] = useState<Record<string, { home: any[]; away: any[] }>>({});
+  const [matchTopPlayers, setMatchTopPlayers] = useState<Record<string, Array<{ player: any; points: number }>>>({});
 
-  const mockPlayers = {
-    "1": {
-      home: [
-        { id: "h1", matchId: "1", name: "John Smith", position: "Forward", team: "home", photo: playerPhoto },
-        { id: "h2", matchId: "1", name: "Mike Johnson", position: "Midfielder", team: "home", photo: null },
-        { id: "h3", matchId: "1", name: "David Lee", position: "Defender", team: "home", photo: playerPhoto },
-        { id: "h4", matchId: "1", name: "Chris Brown", position: "Goalkeeper", team: "home", photo: null },
-      ],
-      away: [
-        { id: "a1", matchId: "1", name: "Alex Martinez", position: "Forward", team: "away", photo: playerPhoto },
-        { id: "a2", matchId: "1", name: "Carlos Garcia", position: "Midfielder", team: "away", photo: null },
-        { id: "a3", matchId: "1", name: "Luis Rodriguez", position: "Defender", team: "away", photo: playerPhoto },
-      ],
+  // Fetch players for all matches
+  useQuery({
+    queryKey: ["/api/matches", "players"],
+    queryFn: async () => {
+      const playersData: Record<string, { home: any[]; away: any[] }> = {};
+      const topPlayersData: Record<string, Array<{ player: any; points: number }>> = {};
+
+      for (const match of matches) {
+        try {
+          const response = await fetch(`/api/matches/${match.id}`);
+          if (response.ok) {
+            const data = await response.json();
+            playersData[match.id] = {
+              home: data.players.filter((p: any) => p.team === "home"),
+              away: data.players.filter((p: any) => p.team === "away"),
+            };
+
+            // Get results to show top players
+            if (match.status === "live" || match.status === "completed") {
+              try {
+                const resultsResponse = await fetch(`/api/matches/${match.id}/results`);
+                if (resultsResponse.ok) {
+                  const results = await resultsResponse.json();
+                  topPlayersData[match.id] = [
+                    { player: results.winner, points: results.winner.points },
+                    { player: results.secondPlace, points: results.secondPlace.points },
+                    { player: results.thirdPlace, points: results.thirdPlace.points },
+                  ];
+                }
+              } catch (error) {
+                // No results yet, skip
+              }
+            }
+          }
+        } catch (error) {
+          console.error(`Failed to fetch players for match ${match.id}`, error);
+        }
+      }
+
+      setMatchPlayers(playersData);
+      setMatchTopPlayers(topPlayersData);
+      return { playersData, topPlayersData };
     },
-  };
+    enabled: matches.length > 0,
+  });
 
-  const mockTopPlayers: Record<string, Array<{ player: any; points: number }>> = {
-    "2": [
-      {
-        player: { id: "p1", matchId: "2", name: "Tom Wilson", position: "Forward", team: "home", photo: null },
-        points: 52,
-      },
-      {
-        player: { id: "p2", matchId: "2", name: "Pablo Hernandez", position: "Midfielder", team: "away", photo: null },
-        points: 41,
-      },
-      {
-        player: { id: "p3", matchId: "2", name: "James Davis", position: "Defender", team: "home", photo: null },
-        points: 35,
-      },
-    ],
-    "3": [
-      {
-        player: { id: "p4", matchId: "3", name: "Diego Lopez", position: "Forward", team: "home", photo: playerPhoto },
-        points: 89,
-      },
-      {
-        player: { id: "p5", matchId: "3", name: "Roberto Silva", position: "Midfielder", team: "away", photo: null },
-        points: 76,
-      },
-      {
-        player: { id: "p6", matchId: "3", name: "Andre Costa", position: "Defender", team: "away", photo: playerPhoto },
-        points: 63,
-      },
-    ],
-  };
-
-  // Combine real matches with mock matches for now
-  const allMatches = [...matches, ...mockMatches];
+  const allMatches = matches;
 
   const filteredMatches = allMatches.filter((match) => {
     if (filter === "all") return true;
@@ -115,16 +83,53 @@ export default function Home() {
   });
 
   const handleVoteClick = (matchId: string) => {
-    setSelectedMatchId(matchId);
-    setVoteModalOpen(true);
+    // Only open modal if players are loaded
+    if (matchPlayers[matchId]) {
+      setSelectedMatchId(matchId);
+      setVoteModalOpen(true);
+    } else {
+      console.log("Players not yet loaded for match", matchId);
+    }
   };
 
-  const handleSubmitVote = (bestId: string, secondBestId: string, thirdBestId: string) => {
-    console.log("Vote submitted:", { bestId, secondBestId, thirdBestId });
+  const handleSubmitVote = async (bestId: string, secondBestId: string, thirdBestId: string) => {
+    if (!selectedMatchId) return;
+
+    try {
+      // Get or create session ID
+      let sessionId = localStorage.getItem("sessionId");
+      if (!sessionId) {
+        sessionId = crypto.randomUUID();
+        localStorage.setItem("sessionId", sessionId);
+      }
+
+      const response = await fetch(`/api/matches/${selectedMatchId}/vote`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          sessionId,
+          bestPlayerId: bestId,
+          secondBestPlayerId: secondBestId,
+          thirdBestPlayerId: thirdBestId,
+        }),
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to submit vote");
+      }
+
+      console.log("Vote submitted successfully");
+    } catch (error) {
+      console.error("Error submitting vote:", error);
+      throw error;
+    }
   };
 
   const selectedMatch = allMatches.find((m) => m.id === selectedMatchId);
-  const selectedPlayers = selectedMatchId ? mockPlayers[selectedMatchId as keyof typeof mockPlayers] : null;
+  const selectedPlayers = selectedMatchId ? matchPlayers[selectedMatchId] : null;
 
   return (
     <div className="min-h-screen bg-background">
@@ -281,8 +286,8 @@ export default function Home() {
                 <MatchCard
                   key={match.id}
                   match={match}
-                  playerCount={match.id === "1" ? 7 : match.id === "2" ? 18 : 22}
-                  topPlayers={mockTopPlayers[match.id]}
+                  playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
+                  topPlayers={matchTopPlayers[match.id] || []}
                   onVoteClick={() => handleVoteClick(match.id)}
                 />
               ))}

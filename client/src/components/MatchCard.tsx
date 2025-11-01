@@ -105,13 +105,25 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
       </CardContent>
 
       <CardFooter className="flex gap-2">
-        <Button 
-          className="flex-1" 
-          onClick={onVoteClick}
-          data-testid={`button-vote-${match.id}`}
-        >
-          Stem Nu
-        </Button>
+        {match.status === "completed" ? (
+          <Link href={`/match/${match.id}/results`} className="flex-1">
+            <Button 
+              className="w-full" 
+              variant="default"
+              data-testid={`button-view-results-${match.id}`}
+            >
+              Bekijk Winnaar
+            </Button>
+          </Link>
+        ) : (
+          <Button 
+            className="flex-1" 
+            onClick={onVoteClick}
+            data-testid={`button-vote-${match.id}`}
+          >
+            Stem Nu
+          </Button>
+        )}
         <Link href={`/match/${match.id}`}>
           <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>
             Rankings

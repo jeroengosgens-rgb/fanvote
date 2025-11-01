@@ -20,7 +20,7 @@ interface VoteModalProps {
   awayTeam: string;
   homePlayers: Player[];
   awayPlayers: Player[];
-  onSubmitVote: (bestId: string, secondBestId: string, thirdBestId: string) => void;
+  onSubmitVote: (bestId: string, secondBestId: string, thirdBestId: string) => Promise<void>;
 }
 
 export default function VoteModal({
@@ -72,15 +72,19 @@ export default function VoteModal({
     );
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (selectedPlayers.best && selectedPlayers.secondBest && selectedPlayers.thirdBest) {
-      onSubmitVote(
-        selectedPlayers.best.id,
-        selectedPlayers.secondBest.id,
-        selectedPlayers.thirdBest.id
-      );
-      handleReset();
-      onClose();
+      try {
+        await onSubmitVote(
+          selectedPlayers.best.id,
+          selectedPlayers.secondBest.id,
+          selectedPlayers.thirdBest.id
+        );
+        handleReset();
+        onClose();
+      } catch (error) {
+        console.error("Failed to submit vote:", error);
+      }
     }
   };
 

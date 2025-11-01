@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Header from "@/components/Header";
 import Home from "@/pages/Home";
 import MatchDetail from "@/pages/MatchDetail";
+import MatchResult from "@/pages/MatchResult";
 import AddMatch from "@/pages/AddMatch";
 import NotFound from "@/pages/not-found";
 
@@ -15,6 +16,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/match/:id" component={MatchDetail} />
+      <Route path="/match/:id/results" component={MatchResult} />
       <Route path="/add-match" component={AddMatch} />
       <Route component={NotFound} />
     </Switch>

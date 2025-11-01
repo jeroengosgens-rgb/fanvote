@@ -58,7 +58,8 @@ export class MemStorage implements IStorage {
       ...insertMatch,
       id,
       homeTeamLogo: insertMatch.homeTeamLogo ?? null,
-      awayTeamLogo: insertMatch.awayTeamLogo ?? null
+      awayTeamLogo: insertMatch.awayTeamLogo ?? null,
+      status: insertMatch.status ?? "upcoming"
     };
     this.matches.set(id, match);
     return match;
