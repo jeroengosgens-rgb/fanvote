@@ -131,8 +131,13 @@ export default function VoteModal({
                     <AvatarFallback>{player.name[0]}</AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0">
-                    <div className="font-medium truncate" data-testid={`player-name-${player.id}`}>
-                      {player.name}
+                    <div className="font-medium truncate flex items-center gap-2" data-testid={`player-name-${player.id}`}>
+                      {player.jerseyNumber && (
+                        <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 bg-primary/10 text-primary rounded text-xs font-bold">
+                          {player.jerseyNumber}
+                        </span>
+                      )}
+                      <span>{player.name}</span>
                     </div>
                     <div className="text-xs text-muted-foreground truncate">
                       {player.position}

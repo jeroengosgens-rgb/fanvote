@@ -158,6 +158,7 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Updated partners section to display 10 brands in 2 rows of 5 columns: Nike, Adidas, Puma, Reebok, Hudl, TorMatch, Holland Elite, Meta, LinkedIn, TikTok
 - **2025-11-01**: Added jersey number (rugnummer) field to players table with optional integer input (1-99) in AddMatch form
 - **2025-11-01**: Implemented jersey number input fields in both "Eén voor één" and bulk import workflows, with inline editing in player lists after adding
+- **2025-11-01**: Enhanced VoteModal to display player jersey numbers as badges (light blue background with primary text) next to player names during voting
 
 ## Design Choices
 
