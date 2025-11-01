@@ -122,6 +122,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get match rankings with detailed vote breakdown
+  app.get("/api/matches/:id/rankings", async (req, res) => {
+    try {
+      const match = await storage.getMatch(req.params.id);
+      if (!match) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+
+      const players = await storage.getPlayersByMatch(req.params.id);
+      const votes = await storage.getVotesByMatch(req.params.id);
+
+      // Count votes for each player
+      const voteStats = new Map<string, { bestVotes: number, secondBestVotes: number, thirdBestVotes: number }>();
+      
+      players.forEach(player => {
+        voteStats.set(player.id, { bestVotes: 0, secondBestVotes: 0, thirdBestVotes: 0 });
+      });
+
+      votes.forEach(vote => {
+        const best = voteStats.get(vote.bestPlayerId);
+        if (best) best.bestVotes++;
+        
+        const second = voteStats.get(vote.secondBestPlayerId);
+        if (second) second.secondBestVotes++;
+        
+        const third = voteStats.get(vote.thirdBestPlayerId);
+        if (third) third.thirdBestVotes++;
+      });
+
+      // Create rankings with detailed stats (Best: 3 points, Second: 2 points, Third: 1 point)
+      const rankings = players.map(player => {
+        const stats = voteStats.get(player.id) || { bestVotes: 0, secondBestVotes: 0, thirdBestVotes: 0 };
+        const totalPoints = (stats.bestVotes * 3) + (stats.secondBestVotes * 2) + (stats.thirdBestVotes * 1);
+        
+        return {
+          player,
+          bestVotes: stats.bestVotes,
+          secondBestVotes: stats.secondBestVotes,
+          thirdBestVotes: stats.thirdBestVotes,
+          totalPoints
+        };
+      });
+
+      // Sort by points (descending)
+      rankings.sort((a, b) => b.totalPoints - a.totalPoints);
+
+      res.json(rankings);
+    } catch (error) {
+      console.error("Error fetching match rankings:", error);
+      res.status(500).json({ error: "Failed to fetch match rankings" });
+    }
+  });
+
   // Get match results with vote tallies
   app.get("/api/matches/:id/results", async (req, res) => {
     try {

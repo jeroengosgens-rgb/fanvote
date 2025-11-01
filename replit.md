@@ -159,6 +159,9 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Added jersey number (rugnummer) field to players table with optional integer input (1-99) in AddMatch form
 - **2025-11-01**: Implemented jersey number input fields in both "Eén voor één" and bulk import workflows, with inline editing in player lists after adding
 - **2025-11-01**: Enhanced VoteModal to display player jersey numbers as badges (light blue background with primary text) next to player names during voting
+- **2025-11-01**: Added `/api/matches/:id/rankings` API endpoint that returns detailed vote statistics (bestVotes, secondBestVotes, thirdBestVotes, totalPoints) for all players in a specific match
+- **2025-11-01**: Updated MatchDetail page to fetch real match-specific rankings from database instead of using hardcoded mock data
+- **2025-11-01**: Enhanced MatchDetail page to display jersey numbers in Teams & Players tab using same badge styling as VoteModal
 
 ## Design Choices
 
