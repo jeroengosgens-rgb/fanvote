@@ -287,14 +287,14 @@ async function seedPartners() {
   
   // Create global partners with local generated logos (8 partners: 2 rows of 4)
   const partners = [
-    { name: "Adidas", logo: "/attached_assets/generated_images/Adidas_brand_logo_d59d88d5.png", link: "https://adidas.com", displayOrder: 1 },
-    { name: "Nike", logo: "/attached_assets/generated_images/Nike_swoosh_logo_c85f097e.png", link: "https://nike.com", displayOrder: 2 },
-    { name: "Puma", logo: "/attached_assets/generated_images/Puma_brand_logo_12e32aa8.png", link: "https://puma.com", displayOrder: 3 },
-    { name: "Coca-Cola", logo: "/attached_assets/generated_images/Coca-Cola_logo_eb47f700.png", link: "https://coca-cola.com", displayOrder: 4 },
-    { name: "Heineken", logo: "/attached_assets/generated_images/Heineken_star_logo_7c1c1c33.png", link: "https://heineken.com", displayOrder: 5 },
-    { name: "Emirates", logo: "/attached_assets/generated_images/Emirates_airline_logo_32304f63.png", link: "https://emirates.com", displayOrder: 6 },
-    { name: "Mastercard", logo: "/attached_assets/generated_images/Mastercard_circles_logo_49029688.png", link: "https://mastercard.com", displayOrder: 7 },
-    { name: "Visa", logo: "/attached_assets/generated_images/Visa_brand_logo_bc78e24d.png", link: "https://visa.com", displayOrder: 8 },
+    { name: "Adidas", logo: "/attached_assets/generated_images/Adidas_three_stripes_logo_98b74a22.png", link: "https://adidas.com", displayOrder: 1 },
+    { name: "Nike", logo: "/attached_assets/generated_images/Athletic_swoosh_checkmark_symbol_dc69d3ef.png", link: "https://nike.com", displayOrder: 2 },
+    { name: "Puma", logo: "/attached_assets/generated_images/Puma_jumping_cat_logo_58be089f.png", link: "https://puma.com", displayOrder: 3 },
+    { name: "Coca-Cola", logo: "/attached_assets/generated_images/Coca-Cola_script_wordmark_33c76d8b.png", link: "https://coca-cola.com", displayOrder: 4 },
+    { name: "Heineken", logo: "/attached_assets/generated_images/Heineken_star_symbol_706f41d5.png", link: "https://heineken.com", displayOrder: 5 },
+    { name: "Emirates", logo: "/attached_assets/generated_images/Emirates_airline_wordmark_66133541.png", link: "https://emirates.com", displayOrder: 6 },
+    { name: "Mastercard", logo: "/attached_assets/generated_images/Mastercard_overlapping_circles_d9306ea0.png", link: "https://mastercard.com", displayOrder: 7 },
+    { name: "Visa", logo: "/attached_assets/generated_images/Visa_brand_wordmark_4f3dda2a.png", link: "https://visa.com", displayOrder: 8 },
   ];
 
   for (const partner of partners) {
