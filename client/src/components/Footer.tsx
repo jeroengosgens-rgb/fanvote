@@ -54,24 +54,24 @@ export default function Footer() {
               </Link>
             </li>
             <li>
-              <a href="#live" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-live">
-                Live
-              </a>
+              <button onClick={() => window.location.hash = 'partners'} className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-partners">
+                Partners
+              </button>
             </li>
             <li>
-              <a href="#results" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-results">
-                Resultaten
-              </a>
+              <span className="text-white/40 cursor-not-allowed" data-testid="link-footer-about">
+                Over Ons
+              </span>
             </li>
             <li>
-              <a href="#rankings" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-rankings">
-                Rankings
-              </a>
-            </li>
-            <li>
-              <a href="#privacy" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-privacy">
+              <span className="text-white/40 cursor-not-allowed" data-testid="link-footer-privacy">
                 Privacy
-              </a>
+              </span>
+            </li>
+            <li>
+              <span className="text-white/40 cursor-not-allowed" data-testid="link-footer-contact">
+                Contact
+              </span>
             </li>
           </ul>
         </nav>
