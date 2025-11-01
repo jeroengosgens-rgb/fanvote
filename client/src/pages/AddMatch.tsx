@@ -21,6 +21,7 @@ export default function AddMatch() {
     homeTeam: "",
     awayTeam: "",
     date: "",
+    time: "",
     venue: "",
   });
 
@@ -92,7 +93,7 @@ export default function AddMatch() {
             </Button>
           </Link>
           <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
-            Add New Match
+            Nieuwe Wedstrijd Toevoegen
           </h1>
           <div className="flex gap-2">
             {[1, 2, 3].map((s) => (
@@ -112,56 +113,68 @@ export default function AddMatch() {
         {step === 1 && (
           <Card>
             <CardHeader>
-              <CardTitle data-testid="text-step-title">Match Details</CardTitle>
+              <CardTitle data-testid="text-step-title">Wedstrijd Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="homeTeam">Home Team</Label>
+                <Label htmlFor="homeTeam">Thuisploeg</Label>
                 <Input
                   id="homeTeam"
                   value={matchData.homeTeam}
                   onChange={(e) => setMatchData({ ...matchData, homeTeam: e.target.value })}
-                  placeholder="Enter home team name"
+                  placeholder="Naam thuisploeg"
                   data-testid="input-home-team"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="awayTeam">Away Team</Label>
+                <Label htmlFor="awayTeam">Uitploeg</Label>
                 <Input
                   id="awayTeam"
                   value={matchData.awayTeam}
                   onChange={(e) => setMatchData({ ...matchData, awayTeam: e.target.value })}
-                  placeholder="Enter away team name"
+                  placeholder="Naam uitploeg"
                   data-testid="input-away-team"
                 />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="date">Date & Time</Label>
-                <Input
-                  id="date"
-                  value={matchData.date}
-                  onChange={(e) => setMatchData({ ...matchData, date: e.target.value })}
-                  placeholder="e.g., December 15, 2024 - 19:00"
-                  data-testid="input-date"
-                />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="date">Datum</Label>
+                  <Input
+                    id="date"
+                    type="date"
+                    value={matchData.date}
+                    onChange={(e) => setMatchData({ ...matchData, date: e.target.value })}
+                    data-testid="input-date"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="time">Tijd</Label>
+                  <Input
+                    id="time"
+                    type="time"
+                    value={matchData.time}
+                    onChange={(e) => setMatchData({ ...matchData, time: e.target.value })}
+                    data-testid="input-time"
+                  />
+                </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="venue">Venue</Label>
+                <Label htmlFor="venue">Locatie</Label>
                 <Input
                   id="venue"
                   value={matchData.venue}
                   onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
-                  placeholder="Enter venue name"
+                  placeholder="Naam stadion/locatie"
                   data-testid="input-venue"
                 />
               </div>
               <Button
                 onClick={() => setStep(2)}
-                disabled={!matchData.homeTeam || !matchData.awayTeam || !matchData.date || !matchData.venue}
+                disabled={!matchData.homeTeam || !matchData.awayTeam || !matchData.date || !matchData.time || !matchData.venue}
                 className="w-full"
                 data-testid="button-next-step"
               >
-                Next: Add Players
+                Volgende: Spelers Toevoegen
               </Button>
             </CardContent>
           </Card>
@@ -178,17 +191,17 @@ export default function AddMatch() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="homePlayerName">Player Name</Label>
+                    <Label htmlFor="homePlayerName">Spelersnaam</Label>
                     <Input
                       id="homePlayerName"
                       value={newHomePlayer.name}
                       onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
-                      placeholder="Enter player name"
+                      placeholder="Naam speler"
                       data-testid="input-home-player-name"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="homePlayerPosition">Position</Label>
+                    <Label htmlFor="homePlayerPosition">Positie</Label>
                     <Select
                       value={newHomePlayer.position}
                       onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
@@ -207,7 +220,7 @@ export default function AddMatch() {
                   </div>
                   <Button onClick={handleAddHomePlayer} className="w-full gap-2" data-testid="button-add-home-player">
                     <Plus className="h-4 w-4" />
-                    Add Player
+                    Speler Toevoegen
                   </Button>
                   <div className="space-y-2 mt-4">
                     {homePlayers.map((player, index) => (
@@ -242,17 +255,17 @@ export default function AddMatch() {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="awayPlayerName">Player Name</Label>
+                    <Label htmlFor="awayPlayerName">Spelersnaam</Label>
                     <Input
                       id="awayPlayerName"
                       value={newAwayPlayer.name}
                       onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
-                      placeholder="Enter player name"
+                      placeholder="Naam speler"
                       data-testid="input-away-player-name"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="awayPlayerPosition">Position</Label>
+                    <Label htmlFor="awayPlayerPosition">Positie</Label>
                     <Select
                       value={newAwayPlayer.position}
                       onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
@@ -271,7 +284,7 @@ export default function AddMatch() {
                   </div>
                   <Button onClick={handleAddAwayPlayer} className="w-full gap-2" data-testid="button-add-away-player">
                     <Plus className="h-4 w-4" />
-                    Add Player
+                    Speler Toevoegen
                   </Button>
                   <div className="space-y-2 mt-4">
                     {awayPlayers.map((player, index) => (
@@ -301,7 +314,7 @@ export default function AddMatch() {
 
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setStep(1)} data-testid="button-back-step">
-                Back
+                Terug
               </Button>
               <Button
                 onClick={() => setStep(3)}
@@ -309,7 +322,7 @@ export default function AddMatch() {
                 className="flex-1"
                 data-testid="button-next-sponsors"
               >
-                Next: Add Sponsors
+                Volgende: Sponsoren Toevoegen
               </Button>
             </div>
           </div>
@@ -318,21 +331,21 @@ export default function AddMatch() {
         {step === 3 && (
           <Card>
             <CardHeader>
-              <CardTitle data-testid="text-sponsors-title">Match Sponsors</CardTitle>
+              <CardTitle data-testid="text-sponsors-title">Wedstrijd Sponsoren</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="sponsorName">Sponsor Name</Label>
+                <Label htmlFor="sponsorName">Sponsor Naam</Label>
                 <Input
                   id="sponsorName"
                   value={newSponsor.name}
                   onChange={(e) => setNewSponsor({ ...newSponsor, name: e.target.value })}
-                  placeholder="Enter sponsor name"
+                  placeholder="Naam sponsor"
                   data-testid="input-sponsor-name"
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="sponsorLogo">Logo URL (optional)</Label>
+                <Label htmlFor="sponsorLogo">Logo URL (optioneel)</Label>
                 <Input
                   id="sponsorLogo"
                   value={newSponsor.logo}
@@ -343,7 +356,7 @@ export default function AddMatch() {
               </div>
               <Button onClick={handleAddSponsor} className="w-full gap-2" data-testid="button-add-sponsor">
                 <Plus className="h-4 w-4" />
-                Add Sponsor
+                Sponsor Toevoegen
               </Button>
 
               {sponsors.length > 0 && (
@@ -370,10 +383,10 @@ export default function AddMatch() {
 
               <div className="flex gap-2 pt-4">
                 <Button variant="outline" onClick={() => setStep(2)} data-testid="button-back-to-players">
-                  Back
+                  Terug
                 </Button>
                 <Button onClick={handleSubmit} className="flex-1" data-testid="button-create-match">
-                  Create Match
+                  Wedstrijd Aanmaken
                 </Button>
               </div>
             </CardContent>
