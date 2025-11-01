@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Trophy, Medal, Award, Loader2 } from "lucide-react";
+import { Trophy, Medal, Award, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
@@ -10,8 +10,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
 import type { Player } from "@shared/schema";
 
 interface VoteModalProps {
@@ -31,11 +32,10 @@ export default function VoteModal({
   awayTeam,
   onSubmitVote,
 }: VoteModalProps) {
-  const [searchTerm, setSearchTerm] = useState("");
   const [selectedPlayers, setSelectedPlayers] = useState<{
-    best: Player | null;
-    secondBest: Player | null;
-    thirdBest: Player | null;
+    best: string | null;
+    secondBest: string | null;
+    thirdBest: string | null;
   }>({
     best: null,
     secondBest: null,
@@ -53,45 +53,40 @@ export default function VoteModal({
     enabled: open && !!matchId,
   });
 
-  const homePlayers = matchData?.players.filter((p: Player) => p.team === "home") || [];
-  const awayPlayers = matchData?.players.filter((p: Player) => p.team === "away") || [];
+  const allPlayers = matchData?.players || [];
+  const homePlayers = allPlayers.filter((p: Player) => p.team === "home");
+  const awayPlayers = allPlayers.filter((p: Player) => p.team === "away");
 
-  const filterPlayers = (players: Player[]) => {
-    if (!searchTerm) return players;
-    return players.filter((player) =>
-      player.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+  const handleVoteChange = (playerId: string, position: "best" | "secondBest" | "thirdBest") => {
+    // Clear this position if another player had it
+    const newSelection = { ...selectedPlayers };
+    
+    // Remove this playerId from any other positions
+    Object.keys(newSelection).forEach((key) => {
+      if (newSelection[key as keyof typeof newSelection] === playerId && key !== position) {
+        newSelection[key as keyof typeof newSelection] = null;
+      }
+    });
+    
+    // Set the new position
+    newSelection[position] = playerId;
+    setSelectedPlayers(newSelection);
   };
 
-  const handlePlayerClick = (player: Player) => {
-    if (!selectedPlayers.best) {
-      setSelectedPlayers({ ...selectedPlayers, best: player });
-    } else if (!selectedPlayers.secondBest && player.id !== selectedPlayers.best.id) {
-      setSelectedPlayers({ ...selectedPlayers, secondBest: player });
-    } else if (
-      !selectedPlayers.thirdBest &&
-      player.id !== selectedPlayers.best.id &&
-      player.id !== selectedPlayers.secondBest?.id
-    ) {
-      setSelectedPlayers({ ...selectedPlayers, thirdBest: player });
-    }
-  };
-
-  const isSelected = (playerId: string) => {
-    return (
-      selectedPlayers.best?.id === playerId ||
-      selectedPlayers.secondBest?.id === playerId ||
-      selectedPlayers.thirdBest?.id === playerId
-    );
+  const getPlayerVotePosition = (playerId: string): "best" | "secondBest" | "thirdBest" | null => {
+    if (selectedPlayers.best === playerId) return "best";
+    if (selectedPlayers.secondBest === playerId) return "secondBest";
+    if (selectedPlayers.thirdBest === playerId) return "thirdBest";
+    return null;
   };
 
   const handleSubmit = async () => {
     if (selectedPlayers.best && selectedPlayers.secondBest && selectedPlayers.thirdBest) {
       try {
         await onSubmitVote(
-          selectedPlayers.best.id,
-          selectedPlayers.secondBest.id,
-          selectedPlayers.thirdBest.id
+          selectedPlayers.best,
+          selectedPlayers.secondBest,
+          selectedPlayers.thirdBest
         );
         handleReset();
         onClose();
@@ -103,85 +98,95 @@ export default function VoteModal({
 
   const handleReset = () => {
     setSelectedPlayers({ best: null, secondBest: null, thirdBest: null });
-    setSearchTerm("");
   };
 
-  const renderSlot = (
-    type: "best" | "secondBest" | "thirdBest",
-    icon: React.ReactNode,
-    label: string,
-    testId: string
-  ) => {
-    const player = selectedPlayers[type];
+  const renderPlayersList = (players: Player[]) => {
     return (
-      <div className="flex-1">
-        <div
-          className={`border-2 rounded-lg p-4 ${
-            player ? "border-primary bg-primary/5" : "border-dashed border-muted"
-          }`}
-        >
-          <div className="flex items-center gap-2 mb-2">
-            {icon}
-            <span className="font-medium text-sm">{label}</span>
-          </div>
-          {player ? (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Avatar className="h-8 w-8">
-                  <AvatarImage src={player.photo || undefined} />
-                  <AvatarFallback>{player.name[0]}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <div className="font-medium text-sm" data-testid={testId}>
-                    {player.name}
+      <div className="space-y-2">
+        {players.map((player) => {
+          const votePosition = getPlayerVotePosition(player.id);
+          return (
+            <div
+              key={player.id}
+              className={`border rounded-lg p-3 ${
+                votePosition ? "border-primary bg-primary/5" : "border-muted"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <Avatar className="h-12 w-12 flex-shrink-0">
+                    <AvatarImage src={player.photo || undefined} />
+                    <AvatarFallback>{player.name[0]}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium truncate" data-testid={`player-name-${player.id}`}>
+                      {player.name}
+                    </div>
+                    <div className="text-xs text-muted-foreground truncate">
+                      {player.position}
+                    </div>
                   </div>
-                  <div className="text-xs text-muted-foreground">{player.position}</div>
+                </div>
+                <div className="flex items-center gap-4 flex-shrink-0">
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="radio"
+                      id={`${player.id}-best`}
+                      name={`vote-best`}
+                      checked={selectedPlayers.best === player.id}
+                      onChange={() => handleVoteChange(player.id, "best")}
+                      className="w-5 h-5 cursor-pointer accent-yellow-500"
+                      data-testid={`radio-best-${player.id}`}
+                    />
+                    <Label 
+                      htmlFor={`${player.id}-best`} 
+                      className="cursor-pointer text-xs flex items-center gap-1"
+                    >
+                      <Trophy className="h-4 w-4 text-yellow-500" />
+                      <span className="hidden sm:inline">1e</span>
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="radio"
+                      id={`${player.id}-second`}
+                      name={`vote-second`}
+                      checked={selectedPlayers.secondBest === player.id}
+                      onChange={() => handleVoteChange(player.id, "secondBest")}
+                      className="w-5 h-5 cursor-pointer accent-gray-400"
+                      data-testid={`radio-second-${player.id}`}
+                    />
+                    <Label 
+                      htmlFor={`${player.id}-second`} 
+                      className="cursor-pointer text-xs flex items-center gap-1"
+                    >
+                      <Medal className="h-4 w-4 text-gray-400" />
+                      <span className="hidden sm:inline">2e</span>
+                    </Label>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="radio"
+                      id={`${player.id}-third`}
+                      name={`vote-third`}
+                      checked={selectedPlayers.thirdBest === player.id}
+                      onChange={() => handleVoteChange(player.id, "thirdBest")}
+                      className="w-5 h-5 cursor-pointer accent-amber-700"
+                      data-testid={`radio-third-${player.id}`}
+                    />
+                    <Label 
+                      htmlFor={`${player.id}-third`} 
+                      className="cursor-pointer text-xs flex items-center gap-1"
+                    >
+                      <Award className="h-4 w-4 text-amber-700" />
+                      <span className="hidden sm:inline">3e</span>
+                    </Label>
+                  </div>
                 </div>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-6 w-6"
-                onClick={() => setSelectedPlayers({ ...selectedPlayers, [type]: null })}
-                data-testid={`button-remove-${type}`}
-              >
-                <X className="h-4 w-4" />
-              </Button>
             </div>
-          ) : (
-            <div className="text-sm text-muted-foreground">Selecteer een speler</div>
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const renderPlayerGrid = (players: Player[]) => {
-    const filteredPlayers = filterPlayers(players);
-    return (
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-        {filteredPlayers.map((player) => (
-          <button
-            key={player.id}
-            onClick={() => handlePlayerClick(player)}
-            disabled={isSelected(player.id)}
-            className={`p-3 rounded-lg border text-left hover-elevate active-elevate-2 ${
-              isSelected(player.id) ? "opacity-50 cursor-not-allowed" : ""
-            }`}
-            data-testid={`button-select-player-${player.id}`}
-          >
-            <div className="flex flex-col items-center gap-2">
-              <Avatar className="h-16 w-16">
-                <AvatarImage src={player.photo || undefined} />
-                <AvatarFallback>{player.name[0]}</AvatarFallback>
-              </Avatar>
-              <div className="text-center">
-                <div className="font-medium text-sm">{player.name}</div>
-                <div className="text-xs text-muted-foreground">{player.position}</div>
-              </div>
-            </div>
-          </button>
-        ))}
+          );
+        })}
       </div>
     );
   };
@@ -203,18 +208,29 @@ export default function VoteModal({
           </div>
         ) : (
         <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
-          <div className="flex flex-wrap gap-2">
-            {renderSlot("best", <Trophy className="h-5 w-5 text-yellow-500" />, "Beste Speler", "text-best-player")}
-            {renderSlot("secondBest", <Medal className="h-5 w-5 text-gray-400" />, "Tweede Beste", "text-second-best-player")}
-            {renderSlot("thirdBest", <Award className="h-5 w-5 text-amber-700" />, "Derde Beste", "text-third-best-player")}
+          <div className="bg-muted/50 rounded-lg p-4 space-y-2">
+            <div className="font-semibold text-sm">Jouw keuze:</div>
+            <div className="flex flex-wrap gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <Trophy className="h-4 w-4 text-yellow-500" />
+                <span className="text-muted-foreground">
+                  1e: {selectedPlayers.best ? allPlayers.find((p: Player) => p.id === selectedPlayers.best)?.name : "-"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Medal className="h-4 w-4 text-gray-400" />
+                <span className="text-muted-foreground">
+                  2e: {selectedPlayers.secondBest ? allPlayers.find((p: Player) => p.id === selectedPlayers.secondBest)?.name : "-"}
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Award className="h-4 w-4 text-amber-700" />
+                <span className="text-muted-foreground">
+                  3e: {selectedPlayers.thirdBest ? allPlayers.find((p: Player) => p.id === selectedPlayers.thirdBest)?.name : "-"}
+                </span>
+              </div>
+            </div>
           </div>
-
-          <Input
-            placeholder="Zoek spelers..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            data-testid="input-search-players"
-          />
 
           <Tabs defaultValue="home" className="flex-1 overflow-hidden flex flex-col">
             <TabsList className="grid w-full grid-cols-2">
@@ -226,10 +242,10 @@ export default function VoteModal({
               </TabsTrigger>
             </TabsList>
             <TabsContent value="home" className="flex-1 overflow-y-auto mt-4">
-              {renderPlayerGrid(homePlayers)}
+              {renderPlayersList(homePlayers)}
             </TabsContent>
             <TabsContent value="away" className="flex-1 overflow-y-auto mt-4">
-              {renderPlayerGrid(awayPlayers)}
+              {renderPlayersList(awayPlayers)}
             </TabsContent>
           </Tabs>
 
