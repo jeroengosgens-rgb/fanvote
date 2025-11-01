@@ -44,6 +44,30 @@ export async function seedMockData() {
     status: "completed",
   });
 
+  const match4 = await storage.createMatch({
+    homeTeam: "Yellow Panthers U19-1",
+    awayTeam: "Blue Tigers U19-1",
+    date: "16 December 2024 - 18:30",
+    venue: "Riverside Stadium",
+    status: "upcoming",
+  });
+
+  const match5 = await storage.createMatch({
+    homeTeam: "Orange Lions Senioren-1",
+    awayTeam: "Red Dragons U19-1",
+    date: "17 December 2024 - 20:00",
+    venue: "Olympic Arena",
+    status: "upcoming",
+  });
+
+  const match6 = await storage.createMatch({
+    homeTeam: "Blue Tigers U19-1",
+    awayTeam: "Green Eagles Senioren-1",
+    date: "13 December 2024 - 19:30",
+    venue: "City Arena",
+    status: "live",
+  });
+
   // Create players for match 1
   await storage.createPlayer({
     matchId: match1.id,
@@ -174,6 +198,77 @@ export async function seedMockData() {
       bestPlayerId: p6.id,
       secondBestPlayerId: p4.id,
       thirdBestPlayerId: p5.id,
+    });
+  }
+
+  // Create players for match 4
+  await storage.createPlayer({
+    matchId: match4.id,
+    name: "Marco van der Berg",
+    position: "Aanvaller",
+    team: "home",
+  });
+  await storage.createPlayer({
+    matchId: match4.id,
+    name: "Stefan de Vries",
+    position: "Middenvelder",
+    team: "home",
+  });
+  await storage.createPlayer({
+    matchId: match4.id,
+    name: "Lars Jansen",
+    position: "Verdediger",
+    team: "away",
+  });
+
+  // Create players for match 5
+  await storage.createPlayer({
+    matchId: match5.id,
+    name: "Kevin Bakker",
+    position: "Aanvaller",
+    team: "home",
+  });
+  await storage.createPlayer({
+    matchId: match5.id,
+    name: "Tim Visser",
+    position: "Middenvelder",
+    team: "away",
+  });
+  await storage.createPlayer({
+    matchId: match5.id,
+    name: "Ruud Peters",
+    position: "Verdediger",
+    team: "home",
+  });
+
+  // Create players for match 6
+  const p7 = await storage.createPlayer({
+    matchId: match6.id,
+    name: "Dennis Mulder",
+    position: "Aanvaller",
+    team: "home",
+  });
+  const p8 = await storage.createPlayer({
+    matchId: match6.id,
+    name: "Frank de Jong",
+    position: "Middenvelder",
+    team: "away",
+  });
+  const p9 = await storage.createPlayer({
+    matchId: match6.id,
+    name: "Erik Smit",
+    position: "Verdediger",
+    team: "home",
+  });
+
+  // Create some mock votes for match 6 (live)
+  for (let i = 0; i < 12; i++) {
+    await storage.createVote({
+      matchId: match6.id,
+      sessionId: `mock-session-6-${i}`,
+      bestPlayerId: p7.id,
+      secondBestPlayerId: p8.id,
+      thirdBestPlayerId: p9.id,
     });
   }
 
