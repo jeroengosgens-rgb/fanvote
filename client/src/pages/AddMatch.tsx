@@ -118,8 +118,18 @@ export default function AddMatch() {
     const awayFullName = `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}`;
     
     const players = [
-      ...homePlayers.map(p => ({ ...p, team: "home", photo: null })),
-      ...awayPlayers.map(p => ({ ...p, team: "away", photo: null }))
+      ...homePlayers.map(p => ({ 
+        ...p, 
+        position: p.position || "Positie niet ingevuld",
+        team: "home", 
+        photo: null 
+      })),
+      ...awayPlayers.map(p => ({ 
+        ...p, 
+        position: p.position || "Positie niet ingevuld",
+        team: "away", 
+        photo: null 
+      }))
     ];
 
     const matchPayload = {
@@ -144,10 +154,13 @@ export default function AddMatch() {
       if (response.ok) {
         setLocation("/");
       } else {
-        console.error("Failed to create match");
+        const errorData = await response.json();
+        console.error("Failed to create match:", errorData);
+        alert("Fout bij aanmaken wedstrijd. Controleer of alle velden correct zijn ingevuld.");
       }
     } catch (error) {
       console.error("Error creating match:", error);
+      alert("Er is een fout opgetreden. Probeer het opnieuw.");
     }
   };
 
@@ -528,12 +541,30 @@ export default function AddMatch() {
                     {homePlayers.map((player, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between p-2 border rounded-md"
+                        className="flex items-center gap-2 p-2 border rounded-md"
                         data-testid={`player-home-${index}`}
                       >
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <div className="font-medium">{player.name}</div>
-                          <div className="text-sm text-muted-foreground">{player.position || 'Positie niet ingevuld'}</div>
+                          <Select
+                            value={player.position || ""}
+                            onValueChange={(value) => {
+                              const updated = [...homePlayers];
+                              updated[index] = { ...updated[index], position: value };
+                              setHomePlayers(updated);
+                            }}
+                          >
+                            <SelectTrigger className="h-8 text-xs" data-testid={`select-position-home-${index}`}>
+                              <SelectValue placeholder="Selecteer positie..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {positions.map((pos) => (
+                                <SelectItem key={pos} value={pos}>
+                                  {pos}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                         <Button
                           variant="ghost"
@@ -633,12 +664,30 @@ export default function AddMatch() {
                     {awayPlayers.map((player, index) => (
                       <div
                         key={index}
-                        className="flex items-center justify-between p-2 border rounded-md"
+                        className="flex items-center gap-2 p-2 border rounded-md"
                         data-testid={`player-away-${index}`}
                       >
-                        <div className="flex-1">
+                        <div className="flex-1 min-w-0">
                           <div className="font-medium">{player.name}</div>
-                          <div className="text-sm text-muted-foreground">{player.position || 'Positie niet ingevuld'}</div>
+                          <Select
+                            value={player.position || ""}
+                            onValueChange={(value) => {
+                              const updated = [...awayPlayers];
+                              updated[index] = { ...updated[index], position: value };
+                              setAwayPlayers(updated);
+                            }}
+                          >
+                            <SelectTrigger className="h-8 text-xs" data-testid={`select-position-away-${index}`}>
+                              <SelectValue placeholder="Selecteer positie..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {positions.map((pos) => (
+                                <SelectItem key={pos} value={pos}>
+                                  {pos}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
                         <Button
                           variant="ghost"
