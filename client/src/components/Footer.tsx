@@ -15,26 +15,28 @@ export default function Footer() {
               href="https://apps.apple.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:opacity-80 transition-opacity"
+              className="hover:opacity-80 transition-opacity block"
               data-testid="link-app-store"
             >
               <img
                 src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
                 alt="Download on the App Store"
-                className="h-12 w-40 object-contain"
+                style={{ height: '40px', width: '135px' }}
+                className="object-cover"
               />
             </a>
             <a
               href="https://play.google.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:opacity-80 transition-opacity"
+              className="hover:opacity-80 transition-opacity block"
               data-testid="link-google-play"
             >
               <img
                 src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
                 alt="Get it on Google Play"
-                className="h-12 w-40 object-contain"
+                style={{ height: '40px', width: '135px' }}
+                className="object-cover"
               />
             </a>
           </div>
