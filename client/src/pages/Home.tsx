@@ -139,12 +139,13 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-[#003566]/80 via-[#003566]/50 to-[#003566]/80" />
         
-        {/* Animated Neon Player Silhouette */}
-        <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
+        {/* Animated Neon Player Outline - positioned over the background player */}
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
           <svg 
-            viewBox="0 0 400 600" 
-            className="w-full h-full max-w-md opacity-40"
-            style={{ filter: 'drop-shadow(0 0 8px rgba(34, 211, 238, 0.6))' }}
+            viewBox="0 0 1920 1080" 
+            className="w-full h-full"
+            preserveAspectRatio="xMidYMid slice"
+            style={{ filter: 'drop-shadow(0 0 12px rgba(34, 211, 238, 0.8))' }}
           >
             <defs>
               <linearGradient id="neonGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -160,71 +161,89 @@ export default function Home() {
               </linearGradient>
             </defs>
             
-            {/* Player silhouette outline - head, body, arms, legs */}
+            {/* Player #10 contour - back view with raised right arm */}
             <path
-              d="M 200 50 
-                 Q 220 50 230 70
-                 L 240 100
-                 Q 245 120 240 140
-                 L 250 180
-                 Q 280 200 290 240
-                 L 300 320
-                 Q 305 360 310 400
-                 L 320 500
-                 Q 322 540 315 580
-                 M 200 50
-                 Q 180 50 170 70
-                 L 160 100
-                 Q 155 120 160 140
-                 L 150 180
-                 Q 120 200 110 240
-                 L 100 320
-                 Q 95 360 90 400
-                 L 80 500
-                 Q 78 540 85 580
-                 M 240 140
-                 Q 260 150 280 160
-                 L 320 180
-                 Q 340 190 350 200
-                 M 160 140
-                 Q 140 150 120 160
-                 L 80 180
-                 Q 60 190 50 200
-                 M 200 80
-                 Q 215 80 220 95
-                 Q 220 110 200 110
-                 Q 180 110 180 95
-                 Q 180 80 200 80"
+              d="M 450 180
+                 Q 460 170 480 165
+                 Q 500 160 520 165
+                 Q 540 170 550 180
+                 L 565 210
+                 Q 570 230 575 250
+                 L 590 300
+                 L 600 330
+                 L 605 340
+                 Q 600 345 590 340
+                 L 575 325
+                 L 560 315
+                 L 550 310
+                 L 545 330
+                 L 550 380
+                 L 560 480
+                 Q 565 540 570 600
+                 L 575 720
+                 Q 577 800 580 900
+                 L 582 1000
+                 M 550 180
+                 L 540 210
+                 Q 535 230 530 250
+                 L 515 300
+                 L 505 330
+                 L 500 340
+                 Q 505 345 515 340
+                 L 530 325
+                 L 545 315
+                 L 425 310
+                 L 410 325
+                 L 395 340
+                 Q 390 345 385 340
+                 L 380 330
+                 L 375 300
+                 L 360 250
+                 Q 355 230 350 210
+                 L 340 180
+                 Q 350 170 370 165
+                 Q 390 160 410 165
+                 Q 430 170 440 180
+                 M 385 330
+                 L 380 380
+                 L 370 480
+                 Q 365 540 360 600
+                 L 355 720
+                 Q 353 800 350 900
+                 L 348 1000"
               fill="none"
               stroke="url(#neonGradient1)"
-              strokeWidth="3"
+              strokeWidth="4"
               strokeLinecap="round"
               strokeLinejoin="round"
+              opacity="0.7"
             >
               <animate
                 attributeName="stroke-dasharray"
-                values="0 2000; 2000 0; 0 2000"
-                dur="8s"
+                values="0 3000; 3000 0; 0 3000"
+                dur="10s"
                 repeatCount="indefinite"
               />
             </path>
             
-            {/* Additional animated accent lines */}
-            <path
-              d="M 180 140 L 180 240 M 220 140 L 220 240"
+            {/* Number 10 accent glow */}
+            <ellipse
+              cx="465"
+              cy="450"
+              rx="60"
+              ry="80"
               fill="none"
               stroke="#06b6d4"
-              strokeWidth="2"
-              strokeLinecap="round"
-              opacity="0.6"
+              strokeWidth="3"
+              opacity="0.4"
             >
               <animate
                 attributeName="opacity"
-                values="0.3; 0.8; 0.3"
-                dur="2s"
+                values="0.2; 0.6; 0.2"
+                dur="3s"
                 repeatCount="indefinite"
               />
-            </path>
+            </ellipse>
           </svg>
         </div>
         
