@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import appLogo from "@assets/generated_images/RateMatch_app_logo_d36784a7.png";
+import appLogo from "@assets/tokensports_1762012745591.jpg";
 
 interface HeaderProps {
   currentLanguage: string;
