@@ -3,9 +3,11 @@ import { ArrowLeft, Plus, X, Upload, MapPin } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -449,38 +451,79 @@ export default function AddMatch() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="homePlayerName">Spelersnaam</Label>
-                    <Input
-                      id="homePlayerName"
-                      value={newHomePlayer.name}
-                      onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
-                      placeholder="Naam speler"
-                      data-testid="input-home-player-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="homePlayerPosition">Positie</Label>
-                    <Select
-                      value={newHomePlayer.position}
-                      onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
-                    >
-                      <SelectTrigger id="homePlayerPosition" data-testid="select-home-player-position">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {positions.map((pos) => (
-                          <SelectItem key={pos} value={pos}>
-                            {pos}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button onClick={handleAddHomePlayer} className="w-full gap-2" data-testid="button-add-home-player">
-                    <Plus className="h-4 w-4" />
-                    Speler Toevoegen
-                  </Button>
+                  <Tabs defaultValue="single" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="single">Eén voor één</TabsTrigger>
+                      <TabsTrigger value="bulk">Bulk toevoegen</TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="single" className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="homePlayerName">Spelersnaam</Label>
+                        <Input
+                          id="homePlayerName"
+                          value={newHomePlayer.name}
+                          onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
+                          placeholder="Naam speler"
+                          data-testid="input-home-player-name"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="homePlayerPosition">Positie (optioneel)</Label>
+                        <Select
+                          value={newHomePlayer.position}
+                          onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
+                        >
+                          <SelectTrigger id="homePlayerPosition" data-testid="select-home-player-position">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {positions.map((pos) => (
+                              <SelectItem key={pos} value={pos}>
+                                {pos}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Button onClick={handleAddHomePlayer} className="w-full gap-2" data-testid="button-add-home-player">
+                        <Plus className="h-4 w-4" />
+                        Speler Toevoegen
+                      </Button>
+                    </TabsContent>
+                    
+                    <TabsContent value="bulk" className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="homeBulkPlayers">Spelers (één naam per regel)</Label>
+                        <Textarea
+                          id="homeBulkPlayers"
+                          placeholder="John Doe&#10;Jane Smith&#10;Mike Johnson"
+                          className="min-h-[150px]"
+                          data-testid="textarea-home-bulk-players"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Plak alle spelersnamen (één per regel). Posities kun je later invullen.
+                        </p>
+                      </div>
+                      <Button 
+                        onClick={() => {
+                          const textarea = document.getElementById('homeBulkPlayers') as HTMLTextAreaElement;
+                          if (textarea && textarea.value) {
+                            const names = textarea.value.split('\n').filter(n => n.trim());
+                            const newPlayers = names.map(name => ({ name: name.trim(), position: '' }));
+                            setHomePlayers(prev => [...prev, ...newPlayers]);
+                            textarea.value = '';
+                          }
+                        }}
+                        className="w-full gap-2" 
+                        data-testid="button-add-home-bulk"
+                      >
+                        <Plus className="h-4 w-4" />
+                        {homePlayers.length > 0 ? 'Meer Spelers Toevoegen' : 'Spelers Toevoegen'}
+                      </Button>
+                    </TabsContent>
+                  </Tabs>
+                  
                   <div className="space-y-2 mt-4">
                     {homePlayers.map((player, index) => (
                       <div
@@ -488,9 +531,9 @@ export default function AddMatch() {
                         className="flex items-center justify-between p-2 border rounded-md"
                         data-testid={`player-home-${index}`}
                       >
-                        <div>
+                        <div className="flex-1">
                           <div className="font-medium">{player.name}</div>
-                          <div className="text-sm text-muted-foreground">{player.position}</div>
+                          <div className="text-sm text-muted-foreground">{player.position || 'Positie niet ingevuld'}</div>
                         </div>
                         <Button
                           variant="ghost"
@@ -513,38 +556,79 @@ export default function AddMatch() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="awayPlayerName">Spelersnaam</Label>
-                    <Input
-                      id="awayPlayerName"
-                      value={newAwayPlayer.name}
-                      onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
-                      placeholder="Naam speler"
-                      data-testid="input-away-player-name"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="awayPlayerPosition">Positie</Label>
-                    <Select
-                      value={newAwayPlayer.position}
-                      onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
-                    >
-                      <SelectTrigger id="awayPlayerPosition" data-testid="select-away-player-position">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {positions.map((pos) => (
-                          <SelectItem key={pos} value={pos}>
-                            {pos}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button onClick={handleAddAwayPlayer} className="w-full gap-2" data-testid="button-add-away-player">
-                    <Plus className="h-4 w-4" />
-                    Speler Toevoegen
-                  </Button>
+                  <Tabs defaultValue="single" className="w-full">
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="single">Eén voor één</TabsTrigger>
+                      <TabsTrigger value="bulk">Bulk toevoegen</TabsTrigger>
+                    </TabsList>
+                    
+                    <TabsContent value="single" className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="awayPlayerName">Spelersnaam</Label>
+                        <Input
+                          id="awayPlayerName"
+                          value={newAwayPlayer.name}
+                          onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
+                          placeholder="Naam speler"
+                          data-testid="input-away-player-name"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="awayPlayerPosition">Positie (optioneel)</Label>
+                        <Select
+                          value={newAwayPlayer.position}
+                          onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
+                        >
+                          <SelectTrigger id="awayPlayerPosition" data-testid="select-away-player-position">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {positions.map((pos) => (
+                              <SelectItem key={pos} value={pos}>
+                                {pos}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <Button onClick={handleAddAwayPlayer} className="w-full gap-2" data-testid="button-add-away-player">
+                        <Plus className="h-4 w-4" />
+                        Speler Toevoegen
+                      </Button>
+                    </TabsContent>
+                    
+                    <TabsContent value="bulk" className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="awayBulkPlayers">Spelers (één naam per regel)</Label>
+                        <Textarea
+                          id="awayBulkPlayers"
+                          placeholder="Alex Martinez&#10;Carlos Garcia&#10;Luis Rodriguez"
+                          className="min-h-[150px]"
+                          data-testid="textarea-away-bulk-players"
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          Plak alle spelersnamen (één per regel). Posities kun je later invullen.
+                        </p>
+                      </div>
+                      <Button 
+                        onClick={() => {
+                          const textarea = document.getElementById('awayBulkPlayers') as HTMLTextAreaElement;
+                          if (textarea && textarea.value) {
+                            const names = textarea.value.split('\n').filter(n => n.trim());
+                            const newPlayers = names.map(name => ({ name: name.trim(), position: '' }));
+                            setAwayPlayers(prev => [...prev, ...newPlayers]);
+                            textarea.value = '';
+                          }
+                        }}
+                        className="w-full gap-2" 
+                        data-testid="button-add-away-bulk"
+                      >
+                        <Plus className="h-4 w-4" />
+                        {awayPlayers.length > 0 ? 'Meer Spelers Toevoegen' : 'Spelers Toevoegen'}
+                      </Button>
+                    </TabsContent>
+                  </Tabs>
+                  
                   <div className="space-y-2 mt-4">
                     {awayPlayers.map((player, index) => (
                       <div
@@ -552,9 +636,9 @@ export default function AddMatch() {
                         className="flex items-center justify-between p-2 border rounded-md"
                         data-testid={`player-away-${index}`}
                       >
-                        <div>
+                        <div className="flex-1">
                           <div className="font-medium">{player.name}</div>
-                          <div className="text-sm text-muted-foreground">{player.position}</div>
+                          <div className="text-sm text-muted-foreground">{player.position || 'Positie niet ingevuld'}</div>
                         </div>
                         <Button
                           variant="ghost"
