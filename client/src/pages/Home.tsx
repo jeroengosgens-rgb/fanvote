@@ -260,6 +260,77 @@ export default function Home() {
           <div className="text-center py-12">
             <p className="text-muted-foreground">Wedstrijden laden...</p>
           </div>
+        ) : filter === "all" ? (
+          <>
+            {/* Live Wedstrijden */}
+            {filteredMatches.filter(m => m.status === "live").length > 0 && (
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold mb-4 flex items-center gap-2" data-testid="heading-live-matches">
+                  <div className="h-3 w-3 bg-destructive rounded-full animate-pulse" />
+                  Live Wedstrijden
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredMatches.filter(m => m.status === "live").map((match) => (
+                    <MatchCard
+                      key={match.id}
+                      match={match}
+                      playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
+                      topPlayers={matchTopPlayers[match.id] || []}
+                      onVoteClick={() => handleVoteClick(match.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Binnenkort */}
+            {filteredMatches.filter(m => m.status === "upcoming").length > 0 && (
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold mb-4" data-testid="heading-upcoming-matches">
+                  Binnenkort
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredMatches.filter(m => m.status === "upcoming").map((match) => (
+                    <MatchCard
+                      key={match.id}
+                      match={match}
+                      playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
+                      topPlayers={matchTopPlayers[match.id] || []}
+                      onVoteClick={() => handleVoteClick(match.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Afgelopen Wedstrijden */}
+            {filteredMatches.filter(m => m.status === "completed").length > 0 && (
+              <div className="mb-10">
+                <h2 className="text-2xl font-bold mb-4" data-testid="heading-completed-matches">
+                  Afgelopen Wedstrijden
+                </h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredMatches.filter(m => m.status === "completed").map((match) => (
+                    <MatchCard
+                      key={match.id}
+                      match={match}
+                      playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
+                      topPlayers={matchTopPlayers[match.id] || []}
+                      onVoteClick={() => handleVoteClick(match.id)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {filteredMatches.length === 0 && (
+              <div className="text-center py-12">
+                <p className="text-muted-foreground" data-testid="text-no-matches">
+                  Geen wedstrijden gevonden.
+                </p>
+              </div>
+            )}
+          </>
         ) : (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

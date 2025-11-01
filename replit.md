@@ -147,8 +147,11 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Added bulk player import feature with textarea input and position editing via dropdowns after import
 - **2025-11-01**: Fixed match submission with automatic "Positie niet ingevuld" fallback for empty positions
 - **2025-11-01**: Enhanced hero section with unique gradient color schemes for feature cards (Top 3: amber, Live: red/pink, Global: emerald) with matching background images
-- **2025-11-01**: Implemented global partners feature with full CRUD API, dark gradient section at homepage bottom, clickable partner logos, and seeded 15 sample partners (Adidas, Nike, Heineken, etc.)
-- **2025-11-01**: Added F1-inspired footer with app download badges (App Store, Google Play), functional navigation, social media icons, and copyright information
+- **2025-11-01**: Implemented global partners feature with full CRUD API, dark gradient section at homepage bottom, clickable partner logos, and seeded 15 sample partners using locally generated logo images
+- **2025-11-01**: Added F1-inspired footer with app download badges (App Store, Google Play sized to 40px × 135px), functional navigation with white link colors, social media icons, and copyright information
+- **2025-11-01**: Enhanced match cards with light blue border (border-primary/30) and subtle shadow effect (rgba(0,168,232,0.15))
+- **2025-11-01**: Added 3 additional dummy matches (6 total) for fuller homepage appearance
+- **2025-11-01**: Implemented match clustering on "Alle" tab: groups matches by Live Wedstrijden (with pulsing red dot), Binnenkort, and Afgelopen Wedstrijden sections
 
 ## Design Choices
 

@@ -46,32 +46,32 @@ export default function Footer() {
         <nav className="px-4 md:px-6 py-6 border-b border-primary/30">
           <ul className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-sm md:text-base">
             <li>
-              <Link href="/" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-home">
+              <Link href="/" className="text-white hover:text-white/80 transition-colors" data-testid="link-footer-home">
                 Home
               </Link>
             </li>
             <li>
-              <Link href="/add-match" className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-add-match">
+              <Link href="/add-match" className="text-white hover:text-white/80 transition-colors" data-testid="link-footer-add-match">
                 Wedstrijd Toevoegen
               </Link>
             </li>
             <li>
-              <button onClick={() => window.location.hash = 'partners'} className="text-white/80 hover:text-white transition-colors" data-testid="link-footer-partners">
+              <button onClick={() => window.location.hash = 'partners'} className="text-white hover:text-white/80 transition-colors" data-testid="link-footer-partners">
                 Partners
               </button>
             </li>
             <li>
-              <span className="text-white/80 hover:text-white cursor-not-allowed" data-testid="link-footer-about">
+              <span className="text-white hover:text-white/80 cursor-not-allowed" data-testid="link-footer-about">
                 Over Ons
               </span>
             </li>
             <li>
-              <span className="text-white/80 hover:text-white cursor-not-allowed" data-testid="link-footer-privacy">
+              <span className="text-white hover:text-white/80 cursor-not-allowed" data-testid="link-footer-privacy">
                 Privacy
               </span>
             </li>
             <li>
-              <span className="text-white/80 hover:text-white cursor-not-allowed" data-testid="link-footer-contact">
+              <span className="text-white hover:text-white/80 cursor-not-allowed" data-testid="link-footer-contact">
                 Contact
               </span>
             </li>
