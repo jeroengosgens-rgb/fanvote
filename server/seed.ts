@@ -190,23 +190,23 @@ export async function seedMockData() {
 async function seedPartners() {
   console.log("Seeding partners...");
   
-  // Create global partners with Brandfetch Logo API (free, no auth required)
+  // Create global partners with local generated logos
   const partners = [
-    { name: "Adidas", logo: "https://logo.brandfetch.com/adidas.com", link: "https://adidas.com", displayOrder: 1 },
-    { name: "Nike", logo: "https://logo.brandfetch.com/nike.com", link: "https://nike.com", displayOrder: 2 },
-    { name: "Puma", logo: "https://logo.brandfetch.com/puma.com", link: "https://puma.com", displayOrder: 3 },
-    { name: "Coca-Cola", logo: "https://logo.brandfetch.com/coca-cola.com", link: "https://coca-cola.com", displayOrder: 4 },
-    { name: "Heineken", logo: "https://logo.brandfetch.com/heineken.com", link: "https://heineken.com", displayOrder: 5 },
-    { name: "Emirates", logo: "https://logo.brandfetch.com/emirates.com", link: "https://emirates.com", displayOrder: 6 },
-    { name: "Mastercard", logo: "https://logo.brandfetch.com/mastercard.com", link: "https://mastercard.com", displayOrder: 7 },
-    { name: "Visa", logo: "https://logo.brandfetch.com/visa.com", link: "https://visa.com", displayOrder: 8 },
-    { name: "McDonald's", logo: "https://logo.brandfetch.com/mcdonalds.com", link: "https://mcdonalds.com", displayOrder: 9 },
-    { name: "Pepsi", logo: "https://logo.brandfetch.com/pepsi.com", link: "https://pepsi.com", displayOrder: 10 },
-    { name: "Sony", logo: "https://logo.brandfetch.com/sony.com", link: "https://sony.com", displayOrder: 11 },
-    { name: "Samsung", logo: "https://logo.brandfetch.com/samsung.com", link: "https://samsung.com", displayOrder: 12 },
-    { name: "DHL", logo: "https://logo.brandfetch.com/dhl.com", link: "https://dhl.com", displayOrder: 13 },
-    { name: "FedEx", logo: "https://logo.brandfetch.com/fedex.com", link: "https://fedex.com", displayOrder: 14 },
-    { name: "Microsoft", logo: "https://logo.brandfetch.com/microsoft.com", link: "https://microsoft.com", displayOrder: 15 },
+    { name: "Adidas", logo: "/attached_assets/generated_images/Adidas_brand_logo_d59d88d5.png", link: "https://adidas.com", displayOrder: 1 },
+    { name: "Nike", logo: "/attached_assets/generated_images/Nike_swoosh_logo_c85f097e.png", link: "https://nike.com", displayOrder: 2 },
+    { name: "Puma", logo: "/attached_assets/generated_images/Puma_brand_logo_12e32aa8.png", link: "https://puma.com", displayOrder: 3 },
+    { name: "Coca-Cola", logo: "/attached_assets/generated_images/Coca-Cola_logo_eb47f700.png", link: "https://coca-cola.com", displayOrder: 4 },
+    { name: "Heineken", logo: "/attached_assets/generated_images/Heineken_star_logo_7c1c1c33.png", link: "https://heineken.com", displayOrder: 5 },
+    { name: "Emirates", logo: "/attached_assets/generated_images/Emirates_airline_logo_32304f63.png", link: "https://emirates.com", displayOrder: 6 },
+    { name: "Mastercard", logo: "/attached_assets/generated_images/Mastercard_circles_logo_49029688.png", link: "https://mastercard.com", displayOrder: 7 },
+    { name: "Visa", logo: "/attached_assets/generated_images/Visa_brand_logo_bc78e24d.png", link: "https://visa.com", displayOrder: 8 },
+    { name: "McDonald's", logo: "/attached_assets/generated_images/McDonald's_golden_arches_0002e2a6.png", link: "https://mcdonalds.com", displayOrder: 9 },
+    { name: "Pepsi", logo: "/attached_assets/generated_images/Pepsi_globe_logo_d9489724.png", link: "https://pepsi.com", displayOrder: 10 },
+    { name: "Sony", logo: "/attached_assets/generated_images/Sony_brand_logo_9d93dc83.png", link: "https://sony.com", displayOrder: 11 },
+    { name: "Samsung", logo: "/attached_assets/generated_images/Samsung_brand_logo_5d5d4019.png", link: "https://samsung.com", displayOrder: 12 },
+    { name: "DHL", logo: "/attached_assets/generated_images/DHL_shipping_logo_8e1b1abd.png", link: "https://dhl.com", displayOrder: 13 },
+    { name: "FedEx", logo: "/attached_assets/generated_images/FedEx_brand_logo_6495cd87.png", link: "https://fedex.com", displayOrder: 14 },
+    { name: "Microsoft", logo: "/attached_assets/generated_images/Microsoft_logo_squares_fa5d4808.png", link: "https://microsoft.com", displayOrder: 15 },
   ];
 
   for (const partner of partners) {

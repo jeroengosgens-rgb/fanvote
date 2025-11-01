@@ -45,7 +45,7 @@ export default function PartnersSection() {
                   <img
                     src={partner.logo}
                     alt={partner.name}
-                    className="w-full h-auto object-contain brightness-0 invert opacity-80 group-hover:opacity-100 transition-opacity"
+                    className="w-full h-auto object-contain opacity-90 group-hover:opacity-100 transition-opacity"
                     style={{ maxHeight: '60px' }}
                     data-testid={`img-partner-logo-${partner.id}`}
                   />
@@ -55,7 +55,7 @@ export default function PartnersSection() {
                   <img
                     src={partner.logo}
                     alt={partner.name}
-                    className="w-full h-auto object-contain brightness-0 invert opacity-80"
+                    className="w-full h-auto object-contain opacity-90"
                     style={{ maxHeight: '60px' }}
                     data-testid={`img-partner-logo-${partner.id}`}
                   />
