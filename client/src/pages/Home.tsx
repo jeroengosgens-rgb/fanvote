@@ -13,6 +13,9 @@ import greenTeam from "@assets/generated_images/Green_team_logo_7c0043a9.png";
 import orangeTeam from "@assets/generated_images/Orange_team_logo_bf9bb0d1.png";
 import playerPhoto from "@assets/generated_images/Football_player_headshot_96b8b310.png";
 import heroBackground from "@assets/stock_images/football_players_cel_f4971be5.jpg";
+import trophyBackground from "@assets/stock_images/golden_trophy_award__f63dba17.jpg";
+import liveBackground from "@assets/stock_images/live_sports_action_s_6b0f7bf8.jpg";
+import globalBackground from "@assets/stock_images/global_world_communi_c0948fde.jpg";
 
 export default function Home() {
   const [filter, setFilter] = useState("all");
@@ -161,22 +164,55 @@ export default function Home() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full max-w-4xl mt-8">
-              <div className="backdrop-blur-md bg-white/10 rounded-lg p-6 border border-white/20 hover-elevate">
-                <Trophy className="h-8 w-8 text-[#00A8E8] mb-3 mx-auto" />
-                <div className="text-2xl font-bold mb-1">Top 3</div>
-                <div className="text-sm opacity-80">Vote voor je favorieten</div>
+              <div className="relative overflow-hidden backdrop-blur-md bg-gradient-to-br from-amber-500/20 via-yellow-500/15 to-orange-500/20 rounded-lg p-6 border border-amber-400/30 hover-elevate group">
+                <div 
+                  className="absolute inset-0 opacity-15 group-hover:opacity-25 transition-opacity"
+                  style={{
+                    backgroundImage: `url(${trophyBackground})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-900/40 to-transparent" />
+                <div className="relative">
+                  <Trophy className="h-8 w-8 text-amber-300 mb-3 mx-auto drop-shadow-lg" />
+                  <div className="text-2xl font-bold mb-1">Top 3</div>
+                  <div className="text-sm opacity-90">Vote voor je favorieten</div>
+                </div>
               </div>
               
-              <div className="backdrop-blur-md bg-white/10 rounded-lg p-6 border border-white/20 hover-elevate">
-                <Users className="h-8 w-8 text-[#00A8E8] mb-3 mx-auto" />
-                <div className="text-2xl font-bold mb-1">Live</div>
-                <div className="text-sm opacity-80">Real-time rankings</div>
+              <div className="relative overflow-hidden backdrop-blur-md bg-gradient-to-br from-red-500/20 via-pink-500/15 to-rose-500/20 rounded-lg p-6 border border-red-400/30 hover-elevate group">
+                <div 
+                  className="absolute inset-0 opacity-15 group-hover:opacity-25 transition-opacity"
+                  style={{
+                    backgroundImage: `url(${liveBackground})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-red-900/40 to-transparent" />
+                <div className="relative">
+                  <Users className="h-8 w-8 text-red-300 mb-3 mx-auto drop-shadow-lg" />
+                  <div className="text-2xl font-bold mb-1">Live</div>
+                  <div className="text-sm opacity-90">Real-time rankings</div>
+                </div>
               </div>
               
-              <div className="backdrop-blur-md bg-white/10 rounded-lg p-6 border border-white/20 hover-elevate">
-                <TrendingUp className="h-8 w-8 text-[#00A8E8] mb-3 mx-auto" />
-                <div className="text-2xl font-bold mb-1">Global</div>
-                <div className="text-sm opacity-80">Wereldwijde community</div>
+              <div className="relative overflow-hidden backdrop-blur-md bg-gradient-to-br from-emerald-500/20 via-teal-500/15 to-cyan-500/20 rounded-lg p-6 border border-emerald-400/30 hover-elevate group">
+                <div 
+                  className="absolute inset-0 opacity-15 group-hover:opacity-25 transition-opacity"
+                  style={{
+                    backgroundImage: `url(${globalBackground})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/40 to-transparent" />
+                <div className="relative">
+                  <TrendingUp className="h-8 w-8 text-emerald-300 mb-3 mx-auto drop-shadow-lg" />
+                  <div className="text-2xl font-bold mb-1">Global</div>
+                  <div className="text-sm opacity-90">Wereldwijde community</div>
+                </div>
               </div>
             </div>
           </div>
