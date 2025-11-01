@@ -27,7 +27,7 @@ export default function PartnersSection() {
           </button>
         </div>
 
-        <div className="grid grid-cols-5 gap-12 items-center justify-items-center">
+        <div className="grid grid-cols-6 gap-12 items-center justify-items-center">
           {partners.map((partner) => (
             <div
               key={partner.id}
