@@ -36,9 +36,9 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" data-testid="link-home">
-            <div className="flex items-center gap-2 hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
-              <img src={appLogo} alt="BestPlayer" className="h-8 w-8 rounded-full" />
-              <span className="text-xl font-bold text-white hidden sm:inline">BESTPLAYER</span>
+            <div className="flex items-center gap-3 hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
+              <img src={appLogo} alt="BestPlayer" className="h-10 w-10 rounded-full" />
+              <span className="text-2xl font-bold text-white hidden sm:inline">BESTPLAYER</span>
             </div>
           </Link>
 
