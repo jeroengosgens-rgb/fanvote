@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { SiNike, SiAdidas, SiPuma, SiReebok, SiMeta, SiLinkedin } from "react-icons/si";
+import { SiNike, SiAdidas, SiPuma, SiReebok, SiMeta, SiLinkedin, SiTiktok } from "react-icons/si";
 
 const partners = [
   { name: "Nike", link: "https://nike.com", icon: SiNike },
@@ -10,7 +10,8 @@ const partners = [
   { name: "TorMatch", link: "#", text: "TorMatch" },
   { name: "Holland Elite", link: "#", text: "HOLLAND ELITE" },
   { name: "Meta", link: "https://meta.com", icon: SiMeta },
-  { name: "LinkedIn", link: "https://linkedin.com", icon: SiLinkedin }
+  { name: "LinkedIn", link: "https://linkedin.com", icon: SiLinkedin },
+  { name: "TikTok", link: "https://tiktok.com", icon: SiTiktok }
 ];
 
 export default function PartnersSection() {
@@ -30,7 +31,7 @@ export default function PartnersSection() {
           </button>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-12 md:gap-16 items-center justify-items-center max-w-6xl mx-auto">
+        <div className="grid grid-cols-5 gap-8 md:gap-12 items-center justify-items-center max-w-6xl mx-auto">
           {partners.map((partner, index) => (
             <div
               key={index}
