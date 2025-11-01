@@ -148,6 +148,7 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Fixed match submission with automatic "Positie niet ingevuld" fallback for empty positions
 - **2025-11-01**: Enhanced hero section with unique gradient color schemes for feature cards (Top 3: amber, Live: red/pink, Global: emerald) with matching background images
 - **2025-11-01**: Implemented global partners feature with full CRUD API, dark gradient section at homepage bottom, clickable partner logos, and seeded 15 sample partners (Adidas, Nike, Heineken, etc.)
+- **2025-11-01**: Added F1-inspired footer with app download badges (App Store, Google Play), functional navigation, social media icons, and copyright information
 
 ## Design Choices
 
@@ -157,3 +158,4 @@ Preferred communication style: Simple, everyday language.
 - **Bulk Import**: Textarea-based player import with positions filled later via dropdown selectors
 - **Empty Positions**: Automatically filled with "Positie niet ingevuld" to prevent validation errors
 - **Partners Section**: Dark gradient background (from-[#1a1a2e] to-[#16213e]) with white inverted logos, responsive grid layout (2-5 columns), hover effects with scale and opacity transitions
+- **Footer**: F1-inspired design with dark background (#15151e), blue top border, app download badges, functional navigation (Home, Wedstrijd Toevoegen, Partners), social media icons, and copyright text
