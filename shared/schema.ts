@@ -42,10 +42,19 @@ export const votes = pgTable("votes", {
   uniqueSessionMatch: uniqueIndex("unique_session_match").on(table.matchId, table.sessionId),
 }));
 
+export const partners = pgTable("partners", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  logo: text("logo").notNull(),
+  link: text("link"),
+  displayOrder: integer("display_order").notNull().default(0),
+});
+
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true });
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
+export const insertPartnerSchema = createInsertSchema(partners).omit({ id: true });
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type Match = typeof matches.$inferSelect;
@@ -55,3 +64,5 @@ export type InsertSponsor = z.infer<typeof insertSponsorSchema>;
 export type Sponsor = typeof sponsors.$inferSelect;
 export type InsertVote = z.infer<typeof insertVoteSchema>;
 export type Vote = typeof votes.$inferSelect;
+export type InsertPartner = z.infer<typeof insertPartnerSchema>;
+export type Partner = typeof partners.$inferSelect;
