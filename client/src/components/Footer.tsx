@@ -21,8 +21,7 @@ export default function Footer() {
               <img
                 src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg"
                 alt="Download on the App Store"
-                className="h-12"
-                style={{ height: '48px' }}
+                className="h-12 w-40 object-contain"
               />
             </a>
             <a
@@ -35,8 +34,7 @@ export default function Footer() {
               <img
                 src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
                 alt="Get it on Google Play"
-                className="h-12"
-                style={{ height: '48px' }}
+                className="h-12 w-40 object-contain"
               />
             </a>
           </div>
