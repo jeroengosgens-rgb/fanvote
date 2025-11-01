@@ -81,7 +81,7 @@ Preferred communication style: Simple, everyday language.
 
 **Data Models**
 - **Matches**: Core entity storing team info, logos, date, venue, and status
-- **Players**: Linked to matches, stores name, position, team, and photo
+- **Players**: Linked to matches, stores name, position, jersey number, team, and photo
 - **Sponsors**: Match-specific sponsors with logo and optional link
 - **Votes**: Session-based voting records with three player selections (best, second, third)
 - **Partners**: Global partners displayed on homepage footer with logo, link, and display order
@@ -154,6 +154,10 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Implemented match clustering on "Alle" tab: groups matches by Live Wedstrijden (with pulsing red dot), Binnenkort, and Afgelopen Wedstrijden sections
 - **2025-11-01**: Fixed match card button alignment - all "Stem Nu" and "Bekijk Winnaar" buttons now align at equal height using flexbox layout
 - **2025-11-01**: Implemented real-time search functionality with search bar that filters matches by team name (homeTeam or awayTeam), case-insensitive, works in combination with status filters
+- **2025-11-01**: Replaced text-based partner logos with official brand icons from react-icons (SiNike, SiAdidas, SiPuma, SiReebok, SiMeta, SiLinkedin, SiTiktok) displayed in white on dark background
+- **2025-11-01**: Updated partners section to display 10 brands in 2 rows of 5 columns: Nike, Adidas, Puma, Reebok, Hudl, TorMatch, Holland Elite, Meta, LinkedIn, TikTok
+- **2025-11-01**: Added jersey number (rugnummer) field to players table with optional integer input (1-99) in AddMatch form
+- **2025-11-01**: Implemented jersey number input fields in both "Eén voor één" and bulk import workflows, with inline editing in player lists after adding
 
 ## Design Choices
 

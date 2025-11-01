@@ -20,6 +20,7 @@ export const players = pgTable("players", {
   name: text("name").notNull(),
   position: text("position").notNull(),
   team: text("team").notNull(),
+  jerseyNumber: integer("jersey_number"),
   photo: text("photo"),
 });
 

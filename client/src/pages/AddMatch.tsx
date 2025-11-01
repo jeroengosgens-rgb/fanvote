@@ -37,10 +37,10 @@ export default function AddMatch() {
   const homeLogoInputRef = useRef<HTMLInputElement>(null);
   const awayLogoInputRef = useRef<HTMLInputElement>(null);
 
-  const [homePlayers, setHomePlayers] = useState<Array<{ name: string; position: string }>>([]);
-  const [awayPlayers, setAwayPlayers] = useState<Array<{ name: string; position: string }>>([]);
-  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper" });
-  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper" });
+  const [homePlayers, setHomePlayers] = useState<Array<{ name: string; position: string; jerseyNumber: string }>>([]);
+  const [awayPlayers, setAwayPlayers] = useState<Array<{ name: string; position: string; jerseyNumber: string }>>([]);
+  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
 
   const [sponsors, setSponsors] = useState<Array<{ name: string; logo: string }>>([]);
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
@@ -79,14 +79,14 @@ export default function AddMatch() {
   const handleAddHomePlayer = () => {
     if (newHomePlayer.name) {
       setHomePlayers([...homePlayers, newHomePlayer]);
-      setNewHomePlayer({ name: "", position: "GK - Keeper" });
+      setNewHomePlayer({ name: "", position: "GK - Keeper", jerseyNumber: "" });
     }
   };
 
   const handleAddAwayPlayer = () => {
     if (newAwayPlayer.name) {
       setAwayPlayers([...awayPlayers, newAwayPlayer]);
-      setNewAwayPlayer({ name: "", position: "GK - Keeper" });
+      setNewAwayPlayer({ name: "", position: "GK - Keeper", jerseyNumber: "" });
     }
   };
 
@@ -119,12 +119,14 @@ export default function AddMatch() {
       ...homePlayers.map(p => ({ 
         ...p, 
         position: p.position || "Positie niet ingevuld",
+        jerseyNumber: p.jerseyNumber ? parseInt(p.jerseyNumber) : null,
         team: "home", 
         photo: null 
       })),
       ...awayPlayers.map(p => ({ 
         ...p, 
         position: p.position || "Positie niet ingevuld",
+        jerseyNumber: p.jerseyNumber ? parseInt(p.jerseyNumber) : null,
         team: "away", 
         photo: null 
       }))
@@ -471,23 +473,38 @@ export default function AddMatch() {
                           data-testid="input-home-player-name"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="homePlayerPosition">Positie (optioneel)</Label>
-                        <Select
-                          value={newHomePlayer.position}
-                          onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
-                        >
-                          <SelectTrigger id="homePlayerPosition" data-testid="select-home-player-position">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {positions.map((pos) => (
-                              <SelectItem key={pos} value={pos}>
-                                {pos}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="homePlayerJerseyNumber">Rugnummer (optioneel)</Label>
+                          <Input
+                            id="homePlayerJerseyNumber"
+                            type="number"
+                            min="1"
+                            max="99"
+                            value={newHomePlayer.jerseyNumber}
+                            onChange={(e) => setNewHomePlayer({ ...newHomePlayer, jerseyNumber: e.target.value })}
+                            placeholder="Bijv. 10"
+                            data-testid="input-home-player-jersey"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="homePlayerPosition">Positie (optioneel)</Label>
+                          <Select
+                            value={newHomePlayer.position}
+                            onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
+                          >
+                            <SelectTrigger id="homePlayerPosition" data-testid="select-home-player-position">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {positions.map((pos) => (
+                                <SelectItem key={pos} value={pos}>
+                                  {pos}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
                       <Button onClick={handleAddHomePlayer} className="w-full gap-2" data-testid="button-add-home-player">
                         <Plus className="h-4 w-4" />
@@ -513,7 +530,7 @@ export default function AddMatch() {
                           const textarea = document.getElementById('homeBulkPlayers') as HTMLTextAreaElement;
                           if (textarea && textarea.value) {
                             const names = textarea.value.split('\n').filter(n => n.trim());
-                            const newPlayers = names.map(name => ({ name: name.trim(), position: '' }));
+                            const newPlayers = names.map(name => ({ name: name.trim(), position: '', jerseyNumber: '' }));
                             setHomePlayers(prev => [...prev, ...newPlayers]);
                             textarea.value = '';
                           }
@@ -534,27 +551,43 @@ export default function AddMatch() {
                         className="flex items-center gap-2 p-2 border rounded-md"
                         data-testid={`player-home-${index}`}
                       >
-                        <div className="flex-1 min-w-0">
+                        <div className="flex-1 min-w-0 space-y-2">
                           <div className="font-medium">{player.name}</div>
-                          <Select
-                            value={player.position || ""}
-                            onValueChange={(value) => {
-                              const updated = [...homePlayers];
-                              updated[index] = { ...updated[index], position: value };
-                              setHomePlayers(updated);
-                            }}
-                          >
-                            <SelectTrigger className="h-8 text-xs" data-testid={`select-position-home-${index}`}>
-                              <SelectValue placeholder="Selecteer positie..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {positions.map((pos) => (
-                                <SelectItem key={pos} value={pos}>
-                                  {pos}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Input
+                              type="number"
+                              min="1"
+                              max="99"
+                              placeholder="Rugnr."
+                              value={player.jerseyNumber || ""}
+                              onChange={(e) => {
+                                const updated = [...homePlayers];
+                                updated[index] = { ...updated[index], jerseyNumber: e.target.value };
+                                setHomePlayers(updated);
+                              }}
+                              className="h-8 text-xs"
+                              data-testid={`input-jersey-home-${index}`}
+                            />
+                            <Select
+                              value={player.position || ""}
+                              onValueChange={(value) => {
+                                const updated = [...homePlayers];
+                                updated[index] = { ...updated[index], position: value };
+                                setHomePlayers(updated);
+                              }}
+                            >
+                              <SelectTrigger className="h-8 text-xs" data-testid={`select-position-home-${index}`}>
+                                <SelectValue placeholder="Positie..." />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {positions.map((pos) => (
+                                  <SelectItem key={pos} value={pos}>
+                                    {pos}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
                         <Button
                           variant="ghost"
@@ -594,23 +627,38 @@ export default function AddMatch() {
                           data-testid="input-away-player-name"
                         />
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="awayPlayerPosition">Positie (optioneel)</Label>
-                        <Select
-                          value={newAwayPlayer.position}
-                          onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
-                        >
-                          <SelectTrigger id="awayPlayerPosition" data-testid="select-away-player-position">
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {positions.map((pos) => (
-                              <SelectItem key={pos} value={pos}>
-                                {pos}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="awayPlayerJerseyNumber">Rugnummer (optioneel)</Label>
+                          <Input
+                            id="awayPlayerJerseyNumber"
+                            type="number"
+                            min="1"
+                            max="99"
+                            value={newAwayPlayer.jerseyNumber}
+                            onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, jerseyNumber: e.target.value })}
+                            placeholder="Bijv. 10"
+                            data-testid="input-away-player-jersey"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="awayPlayerPosition">Positie (optioneel)</Label>
+                          <Select
+                            value={newAwayPlayer.position}
+                            onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
+                          >
+                            <SelectTrigger id="awayPlayerPosition" data-testid="select-away-player-position">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {positions.map((pos) => (
+                                <SelectItem key={pos} value={pos}>
+                                  {pos}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
                       <Button onClick={handleAddAwayPlayer} className="w-full gap-2" data-testid="button-add-away-player">
                         <Plus className="h-4 w-4" />
@@ -636,7 +684,7 @@ export default function AddMatch() {
                           const textarea = document.getElementById('awayBulkPlayers') as HTMLTextAreaElement;
                           if (textarea && textarea.value) {
                             const names = textarea.value.split('\n').filter(n => n.trim());
-                            const newPlayers = names.map(name => ({ name: name.trim(), position: '' }));
+                            const newPlayers = names.map(name => ({ name: name.trim(), position: '', jerseyNumber: '' }));
                             setAwayPlayers(prev => [...prev, ...newPlayers]);
                             textarea.value = '';
                           }
@@ -657,27 +705,43 @@ export default function AddMatch() {
                         className="flex items-center gap-2 p-2 border rounded-md"
                         data-testid={`player-away-${index}`}
                       >
-                        <div className="flex-1 min-w-0">
+                        <div className="flex-1 min-w-0 space-y-2">
                           <div className="font-medium">{player.name}</div>
-                          <Select
-                            value={player.position || ""}
-                            onValueChange={(value) => {
-                              const updated = [...awayPlayers];
-                              updated[index] = { ...updated[index], position: value };
-                              setAwayPlayers(updated);
-                            }}
-                          >
-                            <SelectTrigger className="h-8 text-xs" data-testid={`select-position-away-${index}`}>
-                              <SelectValue placeholder="Selecteer positie..." />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {positions.map((pos) => (
-                                <SelectItem key={pos} value={pos}>
-                                  {pos}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <div className="grid grid-cols-2 gap-2">
+                            <Input
+                              type="number"
+                              min="1"
+                              max="99"
+                              placeholder="Rugnr."
+                              value={player.jerseyNumber || ""}
+                              onChange={(e) => {
+                                const updated = [...awayPlayers];
+                                updated[index] = { ...updated[index], jerseyNumber: e.target.value };
+                                setAwayPlayers(updated);
+                              }}
+                              className="h-8 text-xs"
+                              data-testid={`input-jersey-away-${index}`}
+                            />
+                            <Select
+                              value={player.position || ""}
+                              onValueChange={(value) => {
+                                const updated = [...awayPlayers];
+                                updated[index] = { ...updated[index], position: value };
+                                setAwayPlayers(updated);
+                              }}
+                            >
+                              <SelectTrigger className="h-8 text-xs" data-testid={`select-position-away-${index}`}>
+                                <SelectValue placeholder="Positie..." />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {positions.map((pos) => (
+                                  <SelectItem key={pos} value={pos}>
+                                    {pos}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
                         </div>
                         <Button
                           variant="ghost"
