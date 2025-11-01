@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ArrowLeft, Plus, X, Upload, MapPin } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { APIProvider } from "@vis.gl/react-google-maps";
+import { PlacesAutocomplete } from "@/components/PlacesAutocomplete";
 
 export default function AddMatch() {
   const [, setLocation] = useLocation();
@@ -21,14 +23,19 @@ export default function AddMatch() {
     homeTeam: "",
     homeAgeCategory: "U17",
     homeTeamNumber: "1",
+    homeTeamLogo: "",
     awayTeam: "",
     awayAgeCategory: "U17",
     awayTeamNumber: "1",
+    awayTeamLogo: "",
     date: "",
     time: "",
     venue: "",
     venueUrl: "",
   });
+
+  const homeLogoInputRef = useRef<HTMLInputElement>(null);
+  const awayLogoInputRef = useRef<HTMLInputElement>(null);
 
   const [homePlayers, setHomePlayers] = useState<Array<{ name: string; position: string }>>([]);
   const [awayPlayers, setAwayPlayers] = useState<Array<{ name: string; position: string }>>([]);
@@ -90,6 +97,20 @@ export default function AddMatch() {
     }
   };
 
+  const handleLogoUpload = (file: File, team: 'home' | 'away') => {
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setMatchData(prev => ({
+          ...prev,
+          ...(team === 'home' ? { homeTeamLogo: base64String } : { awayTeamLogo: base64String })
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = () => {
     const homeFullName = `${matchData.homeTeam} ${matchData.homeAgeCategory}-${matchData.homeTeamNumber}`;
     const awayFullName = `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}`;
@@ -104,8 +125,11 @@ export default function AddMatch() {
     setLocation("/");
   };
 
+  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
   return (
-    <div className="min-h-screen bg-background">
+    <APIProvider apiKey={apiKey}>
+      <div className="min-h-screen bg-background">
       <div className="border-b">
         <div className="max-w-4xl mx-auto px-4 md:px-6 py-6">
           <Link href="/">
@@ -188,6 +212,52 @@ export default function AddMatch() {
                     </Select>
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="homeTeamLogo">Team Logo</Label>
+                  <div className="flex items-center gap-4">
+                    <input
+                      ref={homeLogoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleLogoUpload(file, 'home');
+                      }}
+                      className="hidden"
+                      data-testid="input-home-logo-file"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => homeLogoInputRef.current?.click()}
+                      className="gap-2"
+                      data-testid="button-upload-home-logo"
+                    >
+                      <Upload className="h-4 w-4" />
+                      Upload Logo
+                    </Button>
+                    {matchData.homeTeamLogo && (
+                      <div className="relative h-16 w-16 rounded-md border overflow-hidden">
+                        <img
+                          src={matchData.homeTeamLogo}
+                          alt="Home team logo"
+                          className="h-full w-full object-contain"
+                          data-testid="img-home-logo-preview"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute -top-2 -right-2 h-6 w-6"
+                          onClick={() => setMatchData({ ...matchData, homeTeamLogo: "" })}
+                          data-testid="button-remove-home-logo"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
                 <div className="text-sm text-muted-foreground">
                   Voorbeeld: {matchData.homeTeam || "Teamnaam"} {matchData.homeAgeCategory}-{matchData.homeTeamNumber}
                 </div>
@@ -243,6 +313,52 @@ export default function AddMatch() {
                     </Select>
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="awayTeamLogo">Team Logo</Label>
+                  <div className="flex items-center gap-4">
+                    <input
+                      ref={awayLogoInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handleLogoUpload(file, 'away');
+                      }}
+                      className="hidden"
+                      data-testid="input-away-logo-file"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => awayLogoInputRef.current?.click()}
+                      className="gap-2"
+                      data-testid="button-upload-away-logo"
+                    >
+                      <Upload className="h-4 w-4" />
+                      Upload Logo
+                    </Button>
+                    {matchData.awayTeamLogo && (
+                      <div className="relative h-16 w-16 rounded-md border overflow-hidden">
+                        <img
+                          src={matchData.awayTeamLogo}
+                          alt="Away team logo"
+                          className="h-full w-full object-contain"
+                          data-testid="img-away-logo-preview"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute -top-2 -right-2 h-6 w-6"
+                          onClick={() => setMatchData({ ...matchData, awayTeamLogo: "" })}
+                          data-testid="button-remove-away-logo"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                </div>
                 <div className="text-sm text-muted-foreground">
                   Voorbeeld: {matchData.awayTeam || "Teamnaam"} {matchData.awayAgeCategory}-{matchData.awayTeamNumber}
                 </div>
@@ -271,32 +387,20 @@ export default function AddMatch() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="venue">Locatie</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="venue"
-                    value={matchData.venue}
-                    onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
-                    placeholder="Naam stadion/locatie"
-                    data-testid="input-venue"
-                    className="flex-1"
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      if (matchData.venue) {
-                        const searchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(matchData.venue)}`;
-                        window.open(searchUrl, '_blank');
-                      }
-                    }}
-                    disabled={!matchData.venue}
-                    data-testid="button-search-location"
-                  >
-                    <MapPin className="h-4 w-4" />
-                  </Button>
-                </div>
+                <PlacesAutocomplete
+                  id="venue"
+                  value={matchData.venue}
+                  onChange={(value) => setMatchData(prev => ({ ...prev, venue: value }))}
+                  onPlaceSelect={(place) => {
+                    if (place?.formatted_address) {
+                      setMatchData(prev => ({ ...prev, venue: place.formatted_address }));
+                    }
+                  }}
+                  placeholder="Begin te typen voor suggesties..."
+                  data-testid="input-venue"
+                />
                 <p className="text-xs text-muted-foreground">
-                  Klik op de kaart-knop om de locatie op Google Maps te zoeken
+                  Typ een adres of locatienaam om suggesties te krijgen
                 </p>
               </div>
               <Button
@@ -525,5 +629,6 @@ export default function AddMatch() {
         )}
       </div>
     </div>
+    </APIProvider>
   );
 }
