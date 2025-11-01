@@ -161,9 +161,9 @@ export default function Home() {
             <div className="space-y-4">
               <div className="inline-block">
                 <div className="flex items-center gap-3 mb-4">
-                  <div className="h-1 w-12 bg-[#00A8E8] rounded-full" />
-                  <span className="text-sm font-semibold tracking-wider text-[#00A8E8] uppercase">BestPlayer Platform</span>
-                  <div className="h-1 w-12 bg-[#00A8E8] rounded-full" />
+                  <div className="h-1 w-12 bg-white rounded-full" />
+                  <span className="text-xl font-bold tracking-wider text-white uppercase">BestPlayer Platform</span>
+                  <div className="h-1 w-12 bg-white rounded-full" />
                 </div>
               </div>
               
