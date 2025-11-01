@@ -84,6 +84,7 @@ Preferred communication style: Simple, everyday language.
 - **Players**: Linked to matches, stores name, position, team, and photo
 - **Sponsors**: Match-specific sponsors with logo and optional link
 - **Votes**: Session-based voting records with three player selections (best, second, third)
+- **Partners**: Global partners displayed on homepage footer with logo, link, and display order
 
 **Schema Validation**
 - Zod schemas auto-generated from Drizzle tables via drizzle-zod
@@ -146,6 +147,7 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Added bulk player import feature with textarea input and position editing via dropdowns after import
 - **2025-11-01**: Fixed match submission with automatic "Positie niet ingevuld" fallback for empty positions
 - **2025-11-01**: Enhanced hero section with unique gradient color schemes for feature cards (Top 3: amber, Live: red/pink, Global: emerald) with matching background images
+- **2025-11-01**: Implemented global partners feature with full CRUD API, dark gradient section at homepage bottom, clickable partner logos, and seeded 15 sample partners (Adidas, Nike, Heineken, etc.)
 
 ## Design Choices
 
@@ -154,3 +156,4 @@ Preferred communication style: Simple, everyday language.
 - **Neon Effects**: Animated decorative elements only in hero section on homepage (not in modals or other components)
 - **Bulk Import**: Textarea-based player import with positions filled later via dropdown selectors
 - **Empty Positions**: Automatically filled with "Positie niet ingevuld" to prevent validation errors
+- **Partners Section**: Dark gradient background (from-[#1a1a2e] to-[#16213e]) with white inverted logos, responsive grid layout (2-5 columns), hover effects with scale and opacity transitions
