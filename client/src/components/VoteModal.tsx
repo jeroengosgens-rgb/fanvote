@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { X, Trophy, Medal, Award } from "lucide-react";
+import { X, Trophy, Medal, Award, Loader2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import {
   Dialog,
   DialogContent,
@@ -16,20 +17,18 @@ import type { Player } from "@shared/schema";
 interface VoteModalProps {
   open: boolean;
   onClose: () => void;
+  matchId: string;
   homeTeam: string;
   awayTeam: string;
-  homePlayers: Player[];
-  awayPlayers: Player[];
   onSubmitVote: (bestId: string, secondBestId: string, thirdBestId: string) => Promise<void>;
 }
 
 export default function VoteModal({
   open,
   onClose,
+  matchId,
   homeTeam,
   awayTeam,
-  homePlayers,
-  awayPlayers,
   onSubmitVote,
 }: VoteModalProps) {
   const [searchTerm, setSearchTerm] = useState("");
@@ -42,6 +41,20 @@ export default function VoteModal({
     secondBest: null,
     thirdBest: null,
   });
+
+  // Fetch players for this match
+  const { data: matchData, isLoading } = useQuery({
+    queryKey: ["/api/matches", matchId],
+    queryFn: async () => {
+      const response = await fetch(`/api/matches/${matchId}`);
+      if (!response.ok) throw new Error("Failed to fetch match data");
+      return response.json();
+    },
+    enabled: open && !!matchId,
+  });
+
+  const homePlayers = matchData?.players.filter((p: Player) => p.team === "home") || [];
+  const awayPlayers = matchData?.players.filter((p: Player) => p.team === "away") || [];
 
   const filterPlayers = (players: Player[]) => {
     if (!searchTerm) return players;
@@ -177,12 +190,18 @@ export default function VoteModal({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle>Stem op Jouw Top 3 Spelers</DialogTitle>
-          <DialogDescription>
+          <DialogTitle data-testid="text-vote-title">Stem op Jouw Top 3 Spelers</DialogTitle>
+          <DialogDescription data-testid="text-vote-description">
             Selecteer je beste, tweede beste en derde beste speler van beide teams
           </DialogDescription>
         </DialogHeader>
 
+        {isLoading ? (
+          <div className="flex items-center justify-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="ml-3 text-muted-foreground">Spelers laden...</span>
+          </div>
+        ) : (
         <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
           <div className="flex flex-wrap gap-2">
             {renderSlot("best", <Trophy className="h-5 w-5 text-yellow-500" />, "Beste Speler", "text-best-player")}
@@ -228,6 +247,7 @@ export default function VoteModal({
             </Button>
           </div>
         </div>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -83,13 +83,8 @@ export default function Home() {
   });
 
   const handleVoteClick = (matchId: string) => {
-    // Only open modal if players are loaded
-    if (matchPlayers[matchId]) {
-      setSelectedMatchId(matchId);
-      setVoteModalOpen(true);
-    } else {
-      console.log("Players not yet loaded for match", matchId);
-    }
+    setSelectedMatchId(matchId);
+    setVoteModalOpen(true);
   };
 
   const handleSubmitVote = async (bestId: string, secondBestId: string, thirdBestId: string) => {
@@ -304,14 +299,13 @@ export default function Home() {
         )}
       </div>
 
-      {selectedMatch && selectedPlayers && (
+      {selectedMatch && selectedMatchId && (
         <VoteModal
           open={voteModalOpen}
           onClose={() => setVoteModalOpen(false)}
+          matchId={selectedMatchId}
           homeTeam={selectedMatch.homeTeam}
           awayTeam={selectedMatch.awayTeam}
-          homePlayers={selectedPlayers.home}
-          awayPlayers={selectedPlayers.away}
           onSubmitVote={handleSubmitVote}
         />
       )}
