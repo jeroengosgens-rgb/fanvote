@@ -130,14 +130,20 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden bg-gradient-to-br from-[#003566] via-[#005a9c] to-[#00A8E8] text-white">
         <div 
-          className="absolute inset-0 opacity-20"
+          className="absolute inset-0 opacity-50"
           style={{
             backgroundImage: `url(${heroBackground})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#003566]/80 via-[#003566]/50 to-[#003566]/80" />
+        {/* Spotlight on player to make contours visible */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: 'radial-gradient(circle at 25% 50%, transparent 0%, transparent 30%, rgba(0, 53, 102, 0.7) 60%, rgba(0, 53, 102, 0.9) 100%)',
+          }}
+        />
         
         {/* Animated Neon Player Outline - positioned over the background player */}
         <div className="absolute inset-0 pointer-events-none overflow-hidden">
