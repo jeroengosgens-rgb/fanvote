@@ -32,7 +32,7 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
   const currentLang = languages.find(lang => lang.code === currentLanguage) || languages[0];
 
   return (
-    <header className="sticky top-0 z-50 bg-gradient-to-r from-[#003566] to-[#001d3d] border-b border-primary/30">
+    <header className="sticky top-0 z-50 bg-gradient-to-r from-[#003566] via-[#005a9c] to-[#00A8E8] border-b border-primary/30">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between h-16 gap-4">
           <Link href="/" data-testid="link-home">
