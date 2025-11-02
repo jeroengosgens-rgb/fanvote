@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ShareButton } from "@/components/ShareButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player } from "@shared/schema";
 
 interface MatchCardProps {
@@ -16,6 +17,7 @@ interface MatchCardProps {
 }
 
 export default function MatchCard({ match, playerCount, topPlayers = [], onVoteClick }: MatchCardProps) {
+  const { t } = useLanguage();
   const getStatusColor = (status: string) => {
     switch (status) {
       case "live":
@@ -35,7 +37,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
             <Badge className={getStatusColor(match.status)} data-testid={`status-${match.id}`}>
-              {match.status.toUpperCase()}
+              {t(`status.${match.status}`)}
             </Badge>
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
               <Users className="h-4 w-4" />
@@ -99,7 +101,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
         {topPlayers.length > 0 && (
           <div className="pt-2 border-t">
             <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
-              Huidige Top 3
+              {t("match.currentTop3")}
             </h4>
             <div className="space-y-1">
               {topPlayers.slice(0, 3).map((item, index) => (
@@ -111,7 +113,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
                     </span>
                   </div>
                   <span className="text-muted-foreground" data-testid={`text-top-player-points-${index}-${match.id}`}>
-                    {item.points} ptn
+                    {item.points} {t("match.points")}
                   </span>
                 </div>
               ))}
@@ -129,7 +131,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
                 variant="default"
                 data-testid={`button-view-results-${match.id}`}
               >
-                Bekijk Winnaar
+                {t("match.viewWinner")}
               </Button>
             </Link>
           ) : (
@@ -138,12 +140,12 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
               onClick={onVoteClick}
               data-testid={`button-vote-${match.id}`}
             >
-              Stem Nu
+              {t("match.voteNow")}
             </Button>
           )}
           <Link href={`/match/${match.id}`}>
             <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>
-              Rankings
+              {t("match.rankings")}
             </Button>
           </Link>
         </div>

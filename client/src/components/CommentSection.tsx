@@ -8,6 +8,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface CommentSectionProps {
   matchId: string;
@@ -41,6 +42,7 @@ interface CurrentUser {
 
 export function CommentSection({ matchId }: CommentSectionProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [newComment, setNewComment] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState("");
@@ -62,21 +64,21 @@ export function CommentSection({ matchId }: CommentSectionProps) {
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       setNewComment("");
       toast({
-        title: "Reactie toegevoegd!",
-        description: "Je reactie is succesvol geplaatst.",
+        title: t("comment.added"),
+        description: t("comment.addedDesc"),
       });
     },
     onError: (error: Error) => {
       if (error.message.includes('401')) {
         toast({
-          title: "Log in vereist",
-          description: "Je moet ingelogd zijn om te reageren.",
+          title: t("auth.loginRequired"),
+          description: t("auth.loginRequiredDesc"),
           variant: "destructive",
         });
       } else {
         toast({
-          title: "Fout",
-          description: "Kon reactie niet plaatsen. Probeer het opnieuw.",
+          title: t("comment.error"),
+          description: t("comment.updateError"),
           variant: "destructive",
         });
       }
@@ -92,14 +94,14 @@ export function CommentSection({ matchId }: CommentSectionProps) {
       setEditingId(null);
       setEditContent("");
       toast({
-        title: "Reactie bijgewerkt!",
-        description: "Je reactie is succesvol aangepast.",
+        title: t("comment.updated"),
+        description: t("comment.updatedDesc"),
       });
     },
     onError: () => {
       toast({
-        title: "Fout",
-        description: "Kon reactie niet bijwerken. Probeer het opnieuw.",
+        title: t("comment.error"),
+        description: t("comment.updateError"),
         variant: "destructive",
       });
     },
@@ -112,14 +114,14 @@ export function CommentSection({ matchId }: CommentSectionProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/matches', matchId, 'comments'] });
       toast({
-        title: "Reactie verwijderd",
-        description: "Je reactie is succesvol verwijderd.",
+        title: t("comment.deleted"),
+        description: t("comment.deletedDesc"),
       });
     },
     onError: () => {
       toast({
-        title: "Fout",
-        description: "Kon reactie niet verwijderen. Probeer het opnieuw.",
+        title: t("comment.error"),
+        description: t("comment.deleteError"),
         variant: "destructive",
       });
     },
@@ -146,7 +148,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
   };
 
   const handleDeleteComment = (id: string) => {
-    if (confirm("Weet je zeker dat je deze reactie wilt verwijderen?")) {
+    if (confirm(t("comment.deleteConfirm"))) {
       deleteCommentMutation.mutate(id);
     }
   };
@@ -180,14 +182,14 @@ export function CommentSection({ matchId }: CommentSectionProps) {
       <div className="flex items-center gap-2">
         <MessageCircle className="h-5 w-5 text-primary" />
         <h3 className="font-semibold text-lg">
-          Reacties ({comments?.length || 0})
+          {t("match.comments")} ({comments?.length || 0})
         </h3>
       </div>
 
       {currentUser && (
         <div className="space-y-2">
           <Textarea
-            placeholder="Deel je gedachten over deze wedstrijd..."
+            placeholder={t("comment.writeComment")}
             value={newComment}
             onChange={(e) => setNewComment(e.target.value)}
             className="resize-none min-h-20"
@@ -202,7 +204,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
               className="gap-1.5"
             >
               <Send className="h-4 w-4" />
-              Plaats reactie
+              {t("comment.addComment")}
             </Button>
           </div>
         </div>
@@ -210,18 +212,18 @@ export function CommentSection({ matchId }: CommentSectionProps) {
 
       {!currentUser && (
         <div className="text-sm text-muted-foreground p-4 border rounded-md bg-muted/30">
-          Log in om een reactie te plaatsen.
+          {t("auth.loginRequired")}
         </div>
       )}
 
       <div className="space-y-4">
         {isLoading ? (
           <div className="text-sm text-muted-foreground text-center py-8">
-            Reacties laden...
+            {t("common.loading")}
           </div>
         ) : sortedComments.length === 0 ? (
           <div className="text-sm text-muted-foreground text-center py-8">
-            Nog geen reacties. Wees de eerste om te reageren!
+            {t("match.noVotes")}
           </div>
         ) : (
           sortedComments.map((comment) => {
@@ -277,7 +279,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
                             size="sm"
                             data-testid={`button-save-comment-${comment.id}`}
                           >
-                            Opslaan
+                            {t("common.save")}
                           </Button>
                           <Button
                             onClick={handleCancelEdit}
@@ -285,7 +287,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
                             size="sm"
                             data-testid={`button-cancel-edit-${comment.id}`}
                           >
-                            Annuleren
+                            {t("common.cancel")}
                           </Button>
                         </div>
                       </div>
@@ -304,7 +306,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
                               className="h-7 gap-1.5"
                             >
                               <Edit2 className="h-3 w-3" />
-                              Bewerken
+                              {t("common.edit")}
                             </Button>
                             <Button
                               variant="ghost"
@@ -314,7 +316,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
                               className="h-7 gap-1.5 text-destructive hover:text-destructive"
                             >
                               <Trash2 className="h-3 w-3" />
-                              Verwijderen
+                              {t("common.delete")}
                             </Button>
                           </div>
                         )}

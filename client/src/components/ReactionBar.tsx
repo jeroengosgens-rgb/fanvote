@@ -5,6 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ReactionBarProps {
   matchId: string;
@@ -19,39 +20,40 @@ interface ReactionData {
 
 type ReactionType = 'like' | 'love' | 'fire' | 'clap';
 
-const reactionConfig = {
-  like: {
-    icon: ThumbsUp,
-    label: "Leuk",
-    color: "text-blue-500",
-    fillColor: "fill-blue-500",
-  },
-  love: {
-    icon: Heart,
-    label: "Geweldig",
-    color: "text-red-500",
-    fillColor: "fill-red-500",
-  },
-  fire: {
-    icon: Flame,
-    label: "Vuur",
-    color: "text-orange-500",
-    fillColor: "fill-orange-500",
-  },
-  clap: {
-    icon: HandMetal,
-    label: "Top",
-    color: "text-purple-500",
-    fillColor: "fill-purple-500",
-  },
-};
-
 export function ReactionBar({ 
   matchId, 
   variant = "ghost",
   size = "sm"
 }: ReactionBarProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
+
+  const reactionConfig = {
+    like: {
+      icon: ThumbsUp,
+      label: t("reaction.like"),
+      color: "text-blue-500",
+      fillColor: "fill-blue-500",
+    },
+    love: {
+      icon: Heart,
+      label: t("reaction.love"),
+      color: "text-red-500",
+      fillColor: "fill-red-500",
+    },
+    fire: {
+      icon: Flame,
+      label: t("reaction.fire"),
+      color: "text-orange-500",
+      fillColor: "fill-orange-500",
+    },
+    clap: {
+      icon: HandMetal,
+      label: t("reaction.top"),
+      color: "text-purple-500",
+      fillColor: "fill-purple-500",
+    },
+  };
 
   const { data: reactionData, isLoading } = useQuery<ReactionData>({
     queryKey: ['/api/matches', matchId, 'reactions'],
@@ -67,14 +69,14 @@ export function ReactionBar({
     onError: (error: Error) => {
       if (error.message.includes('401')) {
         toast({
-          title: "Log in vereist",
-          description: "Je moet ingelogd zijn om te reageren.",
+          title: t("auth.loginRequired"),
+          description: t("auth.loginRequiredDesc"),
           variant: "destructive",
         });
       } else {
         toast({
-          title: "Fout",
-          description: "Kon reactie niet toevoegen. Probeer het opnieuw.",
+          title: t("comment.error"),
+          description: t("reaction.error"),
           variant: "destructive",
         });
       }
@@ -90,8 +92,8 @@ export function ReactionBar({
     },
     onError: (error: Error) => {
       toast({
-        title: "Fout",
-        description: "Kon reactie niet verwijderen. Probeer het opnieuw.",
+        title: t("comment.error"),
+        description: t("reaction.error"),
         variant: "destructive",
       });
     },

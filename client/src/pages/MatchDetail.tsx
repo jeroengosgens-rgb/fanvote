@@ -13,9 +13,11 @@ import { CommentSection } from "@/components/CommentSection";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
 export default function MatchDetail() {
+  const { t } = useLanguage();
   const [, params] = useRoute("/match/:id");
   const matchId = params?.id;
   const [voteModalOpen, setVoteModalOpen] = useState(false);
@@ -52,9 +54,9 @@ export default function MatchDetail() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-2">Match niet gevonden</h2>
+          <h2 className="text-2xl font-bold mb-2">{t("match.notFound")}</h2>
           <Link href="/">
-            <Button>Terug naar Home</Button>
+            <Button>{t("common.backToHome")}</Button>
           </Link>
         </div>
       </div>
@@ -90,7 +92,7 @@ export default function MatchDetail() {
           <Link href="/">
             <Button variant="ghost" className="gap-2 mb-4" data-testid="button-back">
               <ArrowLeft className="h-4 w-4" />
-              Back to Matches
+              {t("common.backToMatches")}
             </Button>
           </Link>
 
@@ -113,7 +115,7 @@ export default function MatchDetail() {
 
             <div className="flex flex-col gap-2">
               <Badge className="bg-primary text-primary-foreground" data-testid="status-match">
-                {match.status.toUpperCase()}
+                {t(`status.${match.status}`)}
               </Badge>
               <div className="text-sm text-muted-foreground" data-testid="text-date">
                 {match.date}
@@ -127,7 +129,7 @@ export default function MatchDetail() {
                   className="flex-1"
                   data-testid={`button-vote-${matchId}`}
                 >
-                  Stem Nu
+                  {t("match.voteNow")}
                 </Button>
                 <FollowButton matchId={match.id} showCount={false} variant="outline" size="icon" />
                 <ShareButton 
@@ -163,10 +165,10 @@ export default function MatchDetail() {
         <Tabs defaultValue="rankings" className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="rankings" data-testid="tab-rankings">
-              Rankings
+              {t("match.rankings")}
             </TabsTrigger>
             <TabsTrigger value="teams" data-testid="tab-teams">
-              Teams & Players
+              {t("match.teamsPlayers")}
             </TabsTrigger>
           </TabsList>
 
@@ -175,7 +177,7 @@ export default function MatchDetail() {
               <RankingsLeaderboard rankings={rankings} />
             ) : (
               <div className="text-center py-12">
-                <p className="text-muted-foreground">Nog geen stemmen voor deze wedstrijd</p>
+                <p className="text-muted-foreground">{t("match.noVotes")}</p>
               </div>
             )}
           </TabsContent>
@@ -191,7 +193,7 @@ export default function MatchDetail() {
                     </h3>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <Users className="h-4 w-4" />
-                      <span>{homePlayers.length} Spelers</span>
+                      <span>{homePlayers.length} {t("match.players")}</span>
                     </div>
                   </div>
                 </div>
@@ -227,7 +229,7 @@ export default function MatchDetail() {
                     </h3>
                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                       <Users className="h-4 w-4" />
-                      <span>{awayPlayers.length} Spelers</span>
+                      <span>{awayPlayers.length} {t("match.players")}</span>
                     </div>
                   </div>
                 </div>

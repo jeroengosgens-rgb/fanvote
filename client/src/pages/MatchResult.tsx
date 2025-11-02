@@ -3,6 +3,7 @@ import { useParams } from "wouter";
 import { Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
 interface MatchResultData {
@@ -14,6 +15,7 @@ interface MatchResultData {
 }
 
 export default function MatchResult() {
+  const { t } = useLanguage();
   const { id } = useParams<{ id: string }>();
 
   const { data, isLoading } = useQuery<MatchResultData>({
@@ -24,7 +26,7 @@ export default function MatchResult() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="text-lg">Resultaten laden...</div>
+          <div className="text-lg">{t("common.loading")}</div>
         </div>
       </div>
     );
@@ -34,7 +36,7 @@ export default function MatchResult() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="text-lg">Geen resultaten beschikbaar</div>
+          <div className="text-lg">{t("match.noResults")}</div>
         </div>
       </div>
     );
@@ -49,7 +51,7 @@ export default function MatchResult() {
           <div className="w-full max-w-6xl">
             <div className="mb-8 text-center">
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4" data-testid="text-result-title">
-                SPELER VAN DE WEDSTRIJD
+                {t("match.playerOfMatch").toUpperCase()}
               </h1>
               <p className="text-lg text-white/80" data-testid="text-match-info">
                 {match.homeTeam} vs {match.awayTeam}
@@ -61,7 +63,7 @@ export default function MatchResult() {
                 <div className="p-8 md:p-12 flex flex-col justify-center">
                   <div className="mb-6">
                     <span className="inline-block px-4 py-2 bg-[#00A8E8] text-white text-sm font-bold uppercase tracking-wider rounded-md" data-testid="text-winner-badge">
-                      Winner
+                      {t("match.winner")}
                     </span>
                   </div>
 
@@ -71,7 +73,7 @@ export default function MatchResult() {
 
                   <div className="flex items-center gap-3 text-xl md:text-2xl text-gray-600 mb-8">
                     <span className="font-bold text-[#00A8E8]" data-testid="text-winner-points">
-                      {winner.points} punten
+                      {winner.points} {t("match.points")}
                     </span>
                     <span className="text-gray-400">|</span>
                     <span data-testid="text-winner-position">{winner.position}</span>
@@ -83,27 +85,27 @@ export default function MatchResult() {
                     data-testid="button-share"
                   >
                     <Share2 className="h-4 w-4 mr-2" />
-                    Delen
+                    {t("common.share")}
                   </Button>
 
                   <div className="mt-8 pt-8 border-t border-gray-200">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <div className="text-sm text-gray-500 mb-1">2e Plaats</div>
+                        <div className="text-sm text-gray-500 mb-1">{t("match.secondPlace")}</div>
                         <div className="font-semibold text-gray-900" data-testid="text-second-place">
                           {secondPlace.name}
                         </div>
                         <div className="text-sm text-gray-600" data-testid="text-second-points">
-                          {secondPlace.points} punten
+                          {secondPlace.points} {t("match.points")}
                         </div>
                       </div>
                       <div>
-                        <div className="text-sm text-gray-500 mb-1">3e Plaats</div>
+                        <div className="text-sm text-gray-500 mb-1">{t("match.thirdPlace")}</div>
                         <div className="font-semibold text-gray-900" data-testid="text-third-place">
                           {thirdPlace.name}
                         </div>
                         <div className="text-sm text-gray-600" data-testid="text-third-points">
-                          {thirdPlace.points} punten
+                          {thirdPlace.points} {t("match.points")}
                         </div>
                       </div>
                     </div>
@@ -133,7 +135,7 @@ export default function MatchResult() {
             {sponsor && (
               <div className="mt-8 flex items-center justify-center gap-3 text-white">
                 <span className="text-sm uppercase tracking-wider opacity-80" data-testid="text-presented-by">
-                  Presented by
+                  {t("match.presentedBy")}
                 </span>
                 <div className="bg-white rounded-lg px-4 py-2">
                   <img 

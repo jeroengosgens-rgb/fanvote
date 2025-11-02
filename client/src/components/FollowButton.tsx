@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface FollowButtonProps {
   matchId: string;
@@ -23,6 +24,7 @@ export function FollowButton({
   showCount = false
 }: FollowButtonProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
 
   const { data: followData, isLoading } = useQuery<FollowData>({
     queryKey: ['/api/matches', matchId, 'follows'],
@@ -35,27 +37,27 @@ export function FollowButton({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/matches', matchId, 'follows'] });
       toast({
-        title: "Wedstrijd gevolgd!",
-        description: "Je ontvangt updates over deze wedstrijd.",
+        title: t("follow.success"),
+        description: t("follow.successDesc"),
       });
     },
     onError: (error: Error) => {
       if (error.message.includes('401')) {
         toast({
-          title: "Log in vereist",
-          description: "Je moet ingelogd zijn om wedstrijden te volgen.",
+          title: t("auth.loginRequired"),
+          description: t("auth.loginRequiredDesc"),
           variant: "destructive",
         });
       } else if (error.message.includes('Already following')) {
         toast({
-          title: "Al aan het volgen",
-          description: "Je volgt deze wedstrijd al.",
+          title: t("follow.error"),
+          description: t("follow.error"),
           variant: "destructive",
         });
       } else {
         toast({
-          title: "Fout",
-          description: "Kon wedstrijd niet volgen. Probeer het opnieuw.",
+          title: t("comment.error"),
+          description: t("follow.error"),
           variant: "destructive",
         });
       }
@@ -69,14 +71,14 @@ export function FollowButton({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/matches', matchId, 'follows'] });
       toast({
-        title: "Niet meer aan het volgen",
-        description: "Je volgt deze wedstrijd niet meer.",
+        title: t("follow.unfollowSuccess"),
+        description: t("follow.unfollowDesc"),
       });
     },
     onError: (error: Error) => {
       toast({
-        title: "Fout",
-        description: "Kon wedstrijd niet ontvolgen. Probeer het opnieuw.",
+        title: t("comment.error"),
+        description: t("follow.error"),
         variant: "destructive",
       });
     },
@@ -102,7 +104,7 @@ export function FollowButton({
       disabled={isPending || isLoading}
       data-testid={`button-follow-${matchId}`}
       className="hover-elevate active-elevate-2 gap-1.5"
-      aria-label={isFollowing ? "Stop met volgen" : "Volg wedstrijd"}
+      aria-label={isFollowing ? t("common.following") : t("common.follow")}
     >
       <Heart 
         className={`h-4 w-4 ${isFollowing ? 'fill-red-500 text-red-500' : ''}`} 

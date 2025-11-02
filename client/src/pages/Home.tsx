@@ -9,6 +9,7 @@ import MatchCard from "@/components/MatchCard";
 import VoteModal from "@/components/VoteModal";
 import PartnersSection from "@/components/PartnersSection";
 import Footer from "@/components/Footer";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match } from "@shared/schema";
 import blueTeam from "@assets/generated_images/Blue_team_logo_ede428b7.png";
 import redTeam from "@assets/generated_images/Red_team_logo_2bcf0e63.png";
@@ -21,6 +22,7 @@ import liveBackground from "@assets/stock_images/live_sports_action_s_6b0f7bf8.j
 import globalBackground from "@assets/stock_images/global_world_communi_c0948fde.jpg";
 
 export default function Home() {
+  const { t } = useLanguage();
   const [filter, setFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [voteModalOpen, setVoteModalOpen] = useState(false);
@@ -168,15 +170,14 @@ export default function Home() {
               </div>
               
               <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold mb-6 leading-tight" data-testid="text-hero-title">
-                <span className="block">Stem op de</span>
+                <span className="block">{t("hero.voteFor")}</span>
                 <span className="block bg-gradient-to-r from-white to-[#00A8E8] bg-clip-text text-transparent">
-                  Beste Spelers
+                  {t("hero.bestPlayers")}
                 </span>
               </h1>
               
               <p className="text-lg md:text-xl opacity-90 max-w-3xl mx-auto leading-relaxed" data-testid="text-hero-description">
-                Deel jouw mening over de beste spelers van elke wedstrijd. Kies je top 3 spelers en bekijk
-                real-time rankings bijgewerkt door fans wereldwijd.
+                {t("hero.description")}
               </p>
             </div>
 
@@ -193,8 +194,8 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-to-br from-amber-900/40 to-transparent" />
                 <div className="relative">
                   <Trophy className="h-8 w-8 text-amber-300 mb-3 mx-auto drop-shadow-lg" />
-                  <div className="text-2xl font-bold mb-1">Top 3</div>
-                  <div className="text-sm opacity-90">Vote voor je favorieten</div>
+                  <div className="text-2xl font-bold mb-1">{t("hero.top3")}</div>
+                  <div className="text-sm opacity-90">{t("hero.voteForFavorites")}</div>
                 </div>
               </div>
               
@@ -210,8 +211,8 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-to-br from-red-900/40 to-transparent" />
                 <div className="relative">
                   <Users className="h-8 w-8 text-red-300 mb-3 mx-auto drop-shadow-lg" />
-                  <div className="text-2xl font-bold mb-1">Live</div>
-                  <div className="text-sm opacity-90">Real-time rankings</div>
+                  <div className="text-2xl font-bold mb-1">{t("status.live")}</div>
+                  <div className="text-sm opacity-90">{t("hero.realtimeRankings")}</div>
                 </div>
               </div>
               
@@ -227,8 +228,8 @@ export default function Home() {
                 <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/40 to-transparent" />
                 <div className="relative">
                   <TrendingUp className="h-8 w-8 text-emerald-300 mb-3 mx-auto drop-shadow-lg" />
-                  <div className="text-2xl font-bold mb-1">Global</div>
-                  <div className="text-sm opacity-90">Wereldwijde community</div>
+                  <div className="text-2xl font-bold mb-1">{t("hero.global")}</div>
+                  <div className="text-sm opacity-90">{t("hero.globalCommunity")}</div>
                 </div>
               </div>
             </div>
@@ -245,7 +246,7 @@ export default function Home() {
             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-primary" />
             <Input
               type="text"
-              placeholder="Zoek wedstrijden op teamnaam..."
+              placeholder={t("match.searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-12 pr-4 h-14 text-lg border-2 border-primary/30 focus:border-primary shadow-lg shadow-primary/10 rounded-xl"
@@ -258,16 +259,16 @@ export default function Home() {
           <Tabs value={filter} onValueChange={setFilter} className="w-full md:w-auto">
             <TabsList className="grid w-full grid-cols-4 md:w-auto md:inline-grid">
               <TabsTrigger value="all" data-testid="tab-all">
-                Alle
+                {t("filter.all")}
               </TabsTrigger>
               <TabsTrigger value="live" data-testid="tab-live">
-                Live
+                {t("status.live")}
               </TabsTrigger>
               <TabsTrigger value="upcoming" data-testid="tab-upcoming">
-                Binnenkort
+                {t("status.upcoming")}
               </TabsTrigger>
               <TabsTrigger value="completed" data-testid="tab-completed">
-                Afgelopen
+                {t("status.completed")}
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -275,14 +276,14 @@ export default function Home() {
           <Link href="/add-match">
             <Button className="gap-2 w-full md:w-auto" data-testid="button-add-match">
               <Plus className="h-4 w-4" />
-              Wedstrijd Toevoegen
+              {t("match.addMatch")}
             </Button>
           </Link>
         </div>
 
         {isLoading ? (
           <div className="text-center py-12">
-            <p className="text-muted-foreground">Wedstrijden laden...</p>
+            <p className="text-muted-foreground">{t("common.loading")}</p>
           </div>
         ) : filter === "all" ? (
           <>
@@ -291,7 +292,7 @@ export default function Home() {
               <div className="mb-10">
                 <h2 className="text-2xl font-bold mb-4 flex items-center gap-2" data-testid="heading-live-matches">
                   <div className="h-3 w-3 bg-destructive rounded-full animate-pulse" />
-                  Live Wedstrijden
+                  {t("match.liveMatches")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredMatches.filter(m => m.status === "live").map((match) => (
@@ -311,7 +312,7 @@ export default function Home() {
             {filteredMatches.filter(m => m.status === "upcoming").length > 0 && (
               <div className="mb-10">
                 <h2 className="text-2xl font-bold mb-4" data-testid="heading-upcoming-matches">
-                  Binnenkort
+                  {t("match.upcomingMatches")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredMatches.filter(m => m.status === "upcoming").map((match) => (
@@ -331,7 +332,7 @@ export default function Home() {
             {filteredMatches.filter(m => m.status === "completed").length > 0 && (
               <div className="mb-10">
                 <h2 className="text-2xl font-bold mb-4" data-testid="heading-completed-matches">
-                  Afgelopen Wedstrijden
+                  {t("match.completedMatches")}
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {filteredMatches.filter(m => m.status === "completed").map((match) => (
@@ -350,7 +351,7 @@ export default function Home() {
             {filteredMatches.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-muted-foreground" data-testid="text-no-matches">
-                  Geen wedstrijden gevonden.
+                  {t("match.noMatches")}
                 </p>
               </div>
             )}
@@ -372,7 +373,7 @@ export default function Home() {
             {filteredMatches.length === 0 && (
               <div className="text-center py-12">
                 <p className="text-muted-foreground" data-testid="text-no-matches">
-                  Geen wedstrijden gevonden voor dit filter.
+                  {t("match.noMatchesFilter")}
                 </p>
               </div>
             )}

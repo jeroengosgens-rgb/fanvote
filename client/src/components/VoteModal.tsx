@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Player } from "@shared/schema";
 
 interface VoteModalProps {
@@ -34,6 +35,7 @@ export default function VoteModal({
   onSubmitVote,
 }: VoteModalProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [selectedPlayers, setSelectedPlayers] = useState<{
     best: string | null;
     secondBest: string | null;
@@ -106,17 +108,17 @@ export default function VoteModal({
           selectedPlayers.thirdBest
         );
         toast({
-          title: "Stem Succesvol!",
-          description: "Je stem is geregistreerd. Bedankt voor het stemmen!",
+          title: t("vote.success"),
+          description: t("vote.successDesc"),
         });
         handleReset();
         onClose();
       } catch (error) {
         console.error("Failed to submit vote:", error);
-        const errorMessage = error instanceof Error ? error.message : "Er is een fout opgetreden bij het stemmen";
+        const errorMessage = error instanceof Error ? error.message : t("vote.error");
         toast({
           variant: "destructive",
-          title: "Stemmen Mislukt",
+          title: t("vote.error"),
           description: errorMessage,
         });
       }
@@ -227,47 +229,47 @@ export default function VoteModal({
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
         <DialogHeader>
-          <DialogTitle data-testid="text-vote-title">Stem op Jouw Top 3 Spelers</DialogTitle>
+          <DialogTitle data-testid="text-vote-title">{t("vote.title")}</DialogTitle>
           <DialogDescription data-testid="text-vote-description">
-            Selecteer je beste, tweede beste en derde beste speler van beide teams
+            {t("vote.selectBest")}, {t("vote.selectSecond")} {t("vote.selectThird")}
           </DialogDescription>
         </DialogHeader>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <span className="ml-3 text-muted-foreground">Spelers laden...</span>
+            <span className="ml-3 text-muted-foreground">{t("common.loading")}</span>
           </div>
         ) : !votingOpen ? (
           <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
             <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-6 max-w-md">
-              <h3 className="text-lg font-semibold text-destructive mb-2">Stemmen Gesloten</h3>
+              <h3 className="text-lg font-semibold text-destructive mb-2">{t("vote.votingClosed")}</h3>
               <p className="text-sm text-muted-foreground">
-                Het stemmen voor deze wedstrijd is gesloten. Stemmen sluit 1 uur na het einde van de wedstrijd.
+                {t("vote.votingClosedDesc")}
               </p>
             </div>
           </div>
         ) : (
         <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
           <div className="bg-muted/50 rounded-lg p-4 space-y-2">
-            <div className="font-semibold text-sm">Jouw keuze:</div>
+            <div className="font-semibold text-sm">{t("vote.selectBest")}:</div>
             <div className="flex flex-wrap gap-4 text-sm">
               <div className="flex items-center gap-2">
                 <Trophy className="h-4 w-4 text-yellow-500" />
                 <span className="text-muted-foreground">
-                  1e: {selectedPlayers.best ? allPlayers.find((p: Player) => p.id === selectedPlayers.best)?.name : "-"}
+                  1: {selectedPlayers.best ? allPlayers.find((p: Player) => p.id === selectedPlayers.best)?.name : "-"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Medal className="h-4 w-4 text-gray-400" />
                 <span className="text-muted-foreground">
-                  2e: {selectedPlayers.secondBest ? allPlayers.find((p: Player) => p.id === selectedPlayers.secondBest)?.name : "-"}
+                  2: {selectedPlayers.secondBest ? allPlayers.find((p: Player) => p.id === selectedPlayers.secondBest)?.name : "-"}
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <Award className="h-4 w-4 text-amber-700" />
                 <span className="text-muted-foreground">
-                  3e: {selectedPlayers.thirdBest ? allPlayers.find((p: Player) => p.id === selectedPlayers.thirdBest)?.name : "-"}
+                  3: {selectedPlayers.thirdBest ? allPlayers.find((p: Player) => p.id === selectedPlayers.thirdBest)?.name : "-"}
                 </span>
               </div>
             </div>
@@ -292,7 +294,7 @@ export default function VoteModal({
 
           <div className="flex gap-2 pt-4 border-t">
             <Button variant="outline" onClick={handleReset} data-testid="button-reset">
-              Opnieuw
+              {t("common.cancel")}
             </Button>
             <Button
               className="flex-1"
@@ -300,7 +302,7 @@ export default function VoteModal({
               disabled={!selectedPlayers.best || !selectedPlayers.secondBest || !selectedPlayers.thirdBest}
               data-testid="button-submit-vote"
             >
-              Stem Bevestigen
+              {t("vote.submitVote")}
             </Button>
           </div>
         </div>
