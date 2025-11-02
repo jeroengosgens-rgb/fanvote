@@ -34,20 +34,20 @@ export function ShareButton({
   };
 
   const getShareText = () => {
-    return `⚽ Stem nu op de beste speler! ${homeTeam} vs ${awayTeam} - ${date} 🏆 #BestPlayer`;
+    return `Stem nu op de beste speler! ${homeTeam} vs ${awayTeam} - ${date} | #BestPlayer`;
   };
 
   const handleWhatsAppShare = () => {
     const text = `${getShareText()}\n${getShareUrl()}`;
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
-    window.open(whatsappUrl, '_blank');
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleXShare = () => {
     const text = getShareText();
     const url = getShareUrl();
     const xUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
-    window.open(xUrl, '_blank');
+    window.open(xUrl, '_blank', 'noopener,noreferrer');
   };
 
   const handleInstagramShare = async () => {
@@ -98,6 +98,7 @@ export function ShareButton({
           size={size}
           data-testid={`button-share-${matchId}`}
           className="hover-elevate active-elevate-2"
+          aria-label="Deel wedstrijd"
         >
           <Share2 className="h-4 w-4" />
         </Button>
