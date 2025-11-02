@@ -124,10 +124,10 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3">
-        <div className="flex gap-2 w-full">
+        <div className="w-full">
           {match.status === "completed" ? (
             <Button 
-              className="flex-1" 
+              className="w-full" 
               variant="default"
               data-testid={`button-view-results-${match.id}`}
               onClick={(e) => {
@@ -139,7 +139,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
             </Button>
           ) : (
             <Button 
-              className="flex-1" 
+              className="w-full" 
               onClick={(e) => {
                 e.preventDefault();
                 onVoteClick();
@@ -149,13 +149,6 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
               {t("match.voteNow")}
             </Button>
           )}
-          <Button 
-            variant="outline" 
-            data-testid={`button-open-match-${match.id}`}
-            onClick={(e) => e.preventDefault()}
-          >
-            {t("match.openMatch")}
-          </Button>
         </div>
         <div className="flex items-start justify-start w-full pt-2 border-t">
           <div onClick={(e) => e.preventDefault()}>
