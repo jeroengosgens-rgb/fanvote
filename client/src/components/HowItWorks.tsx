@@ -12,7 +12,7 @@ export default function HowItWorks() {
       description: t("howItWorks.step1Desc"),
       color: "from-[#003566] to-[#00A8E8]",
       iconBg: "bg-[#003566]",
-      iconColor: "text-[#00A8E8]",
+      iconColor: "text-white",
     },
     {
       icon: Share2,
@@ -20,7 +20,7 @@ export default function HowItWorks() {
       description: t("howItWorks.step2Desc"),
       color: "from-[#003566] to-[#00A8E8]",
       iconBg: "bg-[#003566]",
-      iconColor: "text-[#00A8E8]",
+      iconColor: "text-white",
     },
     {
       icon: ThumbsUp,
@@ -28,7 +28,7 @@ export default function HowItWorks() {
       description: t("howItWorks.step3Desc"),
       color: "from-[#003566] to-[#00A8E8]",
       iconBg: "bg-[#003566]",
-      iconColor: "text-[#00A8E8]",
+      iconColor: "text-white",
     },
   ];
 
@@ -60,11 +60,6 @@ export default function HowItWorks() {
                       <Icon className={`h-12 w-12 ${step.iconColor}`} />
                     </div>
                     <div className="space-y-2">
-                      <div className="flex items-center justify-center gap-2">
-                        <span className={`text-4xl font-bold bg-gradient-to-r ${step.color} bg-clip-text text-transparent`}>
-                          {index + 1}
-                        </span>
-                      </div>
                       <h3 className="text-2xl font-bold">{step.title}</h3>
                       <p className="text-muted-foreground leading-relaxed">
                         {step.description}
