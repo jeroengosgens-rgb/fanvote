@@ -37,6 +37,11 @@ export default function Header() {
                   {t("nav.matches")}
                 </Button>
               </Link>
+              <Link href="/#how-it-works" data-testid="link-how-it-works">
+                <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
+                  {t("howItWorks.title")}
+                </Button>
+              </Link>
               <Link href="/add-match" data-testid="link-add-match">
                 <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
                   {t("match.addMatch")}
@@ -103,12 +108,15 @@ export default function Header() {
                     <Link href="/" data-testid="link-matches-mobile">
                       <DropdownMenuItem>{t("nav.matches")}</DropdownMenuItem>
                     </Link>
+                    <Link href="/#how-it-works" data-testid="link-how-it-works-mobile">
+                      <DropdownMenuItem>{t("howItWorks.title")}</DropdownMenuItem>
+                    </Link>
                     <Link href="/add-match" data-testid="link-add-match-mobile">
-                      <DropdownMenuItem>Add Match</DropdownMenuItem>
+                      <DropdownMenuItem>{t("match.addMatch")}</DropdownMenuItem>
                     </Link>
                     <DropdownMenuItem data-testid="link-blog-mobile">
                       <Newspaper className="h-4 w-4 mr-2" />
-                      Blog
+                      {t("nav.blog")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

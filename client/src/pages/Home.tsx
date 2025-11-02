@@ -9,6 +9,7 @@ import MatchCard from "@/components/MatchCard";
 import VoteModal from "@/components/VoteModal";
 import PartnersSection from "@/components/PartnersSection";
 import Footer from "@/components/Footer";
+import HowItWorks from "@/components/HowItWorks";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match } from "@shared/schema";
 import blueTeam from "@assets/generated_images/Blue_team_logo_ede428b7.png";
@@ -238,6 +239,8 @@ export default function Home() {
 
         <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
       </div>
+
+      <HowItWorks />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         {/* Search Bar */}

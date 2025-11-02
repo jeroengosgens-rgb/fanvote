@@ -65,6 +65,16 @@ const translations = {
     "match.venue": "Venue",
     "match.sponsors": "Sponsors",
     
+    // How it Works
+    "howItWorks.title": "How it Works",
+    "howItWorks.subtitle": "Get started in three simple steps",
+    "howItWorks.step1Title": "Add Match",
+    "howItWorks.step1Desc": "Create a match by adding teams, players, date, time and location. Set up your match in minutes.",
+    "howItWorks.step2Title": "Share Match",
+    "howItWorks.step2Desc": "Share the match with fans, friends and family. Get everyone engaged and ready to vote.",
+    "howItWorks.step3Title": "Vote!",
+    "howItWorks.step3Desc": "Let fans vote for the best players. Rankings update in real-time as votes come in.",
+    
     // Match Detail
     "match.teams": "Teams & Players",
     "match.teamsPlayers": "Teams & Players",
@@ -229,6 +239,16 @@ const translations = {
     "match.time": "Tijd",
     "match.venue": "Locatie",
     "match.sponsors": "Sponsors",
+    
+    // How it Works
+    "howItWorks.title": "Hoe het Werkt",
+    "howItWorks.subtitle": "Aan de slag in drie simpele stappen",
+    "howItWorks.step1Title": "Wedstrijd Toevoegen",
+    "howItWorks.step1Desc": "Maak een wedstrijd door teams, spelers, datum, tijd en locatie toe te voegen. Zet je wedstrijd op in minuten.",
+    "howItWorks.step2Title": "Wedstrijd Delen",
+    "howItWorks.step2Desc": "Deel de wedstrijd met fans, vrienden en familie. Krijg iedereen betrokken en klaar om te stemmen.",
+    "howItWorks.step3Title": "Stem!",
+    "howItWorks.step3Desc": "Laat fans stemmen op de beste spelers. Rankings worden real-time bijgewerkt wanneer stemmen binnenkomen.",
     
     // Match Detail
     "match.teams": "Teams & Spelers",
