@@ -14,6 +14,7 @@ Preferred communication style: Simple, everyday language.
 - **State Management**: TanStack Query for server state management and caching.
 - **Form Handling**: React Hook Form for forms, Zod for validation, Drizzle-Zod for type-safe schemas.
 - **Design System**: Roboto/Inter fonts (Google Fonts), Material Icons, hierarchical typography, consistent spacing.
+- **Internationalization**: React Context-based i18n system (English and Dutch), LanguageContext with useLanguage hook, localStorage persistence, LanguageSelector dropdown in header with flag icons.
 
 ### Backend
 - **Server**: Express.js with Node.js (ES modules).
