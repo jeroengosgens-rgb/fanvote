@@ -163,12 +163,15 @@ export default function MatchDetail() {
         </div>
 
         <Tabs defaultValue="rankings" className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-6">
+          <TabsList className="grid w-full grid-cols-3 mb-6">
             <TabsTrigger value="rankings" data-testid="tab-rankings">
               {t("match.rankings")}
             </TabsTrigger>
             <TabsTrigger value="teams" data-testid="tab-teams">
-              {t("match.teamsPlayers")}
+              {t("match.teams")}
+            </TabsTrigger>
+            <TabsTrigger value="comments" data-testid="tab-comments">
+              {t("match.comments")}
             </TabsTrigger>
           </TabsList>
 
@@ -257,11 +260,11 @@ export default function MatchDetail() {
               </Card>
             </div>
           </TabsContent>
-        </Tabs>
 
-        <div className="mt-12">
-          <CommentSection matchId={match.id} />
-        </div>
+          <TabsContent value="comments" className="mt-0">
+            <CommentSection matchId={match.id} />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

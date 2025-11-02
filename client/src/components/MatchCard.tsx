@@ -32,7 +32,8 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
   };
 
   return (
-    <Card className="hover-elevate overflow-visible border-primary/30 shadow-[0_0_12px_rgba(0,168,232,0.15)] flex flex-col h-full" data-testid={`card-match-${match.id}`}>
+    <Link href={`/match/${match.id}`} className="block h-full">
+      <Card className="hover-elevate overflow-visible border-primary/30 shadow-[0_0_12px_rgba(0,168,232,0.15)] flex flex-col h-full cursor-pointer" data-testid={`card-match-${match.id}`}>
       <CardHeader className="space-y-0 pb-4">
         <div className="flex items-start justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
@@ -125,34 +126,44 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
       <CardFooter className="flex flex-col gap-3">
         <div className="flex gap-2 w-full">
           {match.status === "completed" ? (
-            <Link href={`/match/${match.id}/results`} className="flex-1">
-              <Button 
-                className="w-full" 
-                variant="default"
-                data-testid={`button-view-results-${match.id}`}
-              >
-                {t("match.viewWinner")}
-              </Button>
-            </Link>
+            <Button 
+              className="flex-1" 
+              variant="default"
+              data-testid={`button-view-results-${match.id}`}
+              onClick={(e) => {
+                e.preventDefault();
+                window.location.href = `/match/${match.id}/results`;
+              }}
+            >
+              {t("match.viewWinner")}
+            </Button>
           ) : (
             <Button 
               className="flex-1" 
-              onClick={onVoteClick}
+              onClick={(e) => {
+                e.preventDefault();
+                onVoteClick();
+              }}
               data-testid={`button-vote-${match.id}`}
             >
               {t("match.voteNow")}
             </Button>
           )}
-          <Link href={`/match/${match.id}`}>
-            <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>
-              {t("match.rankings")}
-            </Button>
-          </Link>
+          <Button 
+            variant="outline" 
+            data-testid={`button-open-match-${match.id}`}
+            onClick={(e) => e.preventDefault()}
+          >
+            {t("match.openMatch")}
+          </Button>
         </div>
         <div className="flex items-start justify-start w-full pt-2 border-t">
-          <ReactionBar matchId={match.id} variant="ghost" size="sm" />
+          <div onClick={(e) => e.preventDefault()}>
+            <ReactionBar matchId={match.id} variant="ghost" size="sm" />
+          </div>
         </div>
       </CardFooter>
     </Card>
+    </Link>
   );
 }

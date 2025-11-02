@@ -42,17 +42,21 @@ const translations = {
     "match.voteNow": "Vote Now",
     "match.viewWinner": "View Winner",
     "match.rankings": "Rankings",
+    "match.openMatch": "Open Match",
     "match.currentTop3": "Current Top 3",
     "match.points": "pts",
     "match.notFound": "Match not found",
     
     // Match Detail
     "match.teams": "Teams & Players",
+    "match.teamsPlayers": "Teams & Players",
+    "match.players": "players",
     "match.comments": "Comments",
     "match.noVotes": "No votes yet for this match",
     "match.position": "Position",
     "match.number": "Number",
     "match.jerseyNumber": "Jersey #",
+    "common.backToHome": "Back to Home",
     
     // Voting
     "vote.title": "Vote for Best Players",
@@ -164,17 +168,21 @@ const translations = {
     "match.voteNow": "Stem Nu",
     "match.viewWinner": "Bekijk Winnaar",
     "match.rankings": "Rankings",
+    "match.openMatch": "Open Wedstrijd",
     "match.currentTop3": "Huidige Top 3",
     "match.points": "ptn",
     "match.notFound": "Wedstrijd niet gevonden",
     
     // Match Detail
     "match.teams": "Teams & Spelers",
+    "match.teamsPlayers": "Teams & Spelers",
+    "match.players": "spelers",
     "match.comments": "Reacties",
     "match.noVotes": "Nog geen stemmen voor deze wedstrijd",
     "match.position": "Positie",
     "match.number": "Nummer",
     "match.jerseyNumber": "Rugnr.",
+    "common.backToHome": "Terug naar Home",
     
     // Voting
     "vote.title": "Stem op de Beste Spelers",
