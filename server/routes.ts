@@ -5,7 +5,7 @@ import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteS
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Helper functions for match status and voting deadlines
-function getMatchStatus(matchDateTime: Date | null): 'upcoming' | 'live' | 'finished' {
+function getMatchStatus(matchDateTime: Date | null): 'upcoming' | 'live' | 'completed' {
   if (!matchDateTime) {
     return 'upcoming'; // Default to upcoming if no datetime is set
   }
@@ -19,7 +19,7 @@ function getMatchStatus(matchDateTime: Date | null): 'upcoming' | 'live' | 'fini
   } else if (now >= matchStart && now <= matchEnd) {
     return 'live';
   } else {
-    return 'finished';
+    return 'completed';
   }
 }
 
