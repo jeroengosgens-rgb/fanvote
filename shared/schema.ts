@@ -117,7 +117,9 @@ export const commentReactions = pgTable("comment_reactions", {
   uniqueUserCommentReaction: uniqueIndex("unique_user_comment_reaction").on(table.userId, table.commentId),
 }));
 
-export const insertMatchSchema = createInsertSchema(matches).omit({ id: true });
+export const insertMatchSchema = createInsertSchema(matches).omit({ id: true }).extend({
+  matchDateTime: z.coerce.date().nullable().optional(),
+});
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
