@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { ShareButton } from "@/components/ShareButton";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
@@ -117,13 +118,23 @@ export default function MatchDetail() {
               <div className="text-sm text-muted-foreground" data-testid="text-venue">
                 {match.venue}
               </div>
-              <Button 
-                onClick={() => setVoteModalOpen(true)}
-                className="mt-2"
-                data-testid={`button-vote-${matchId}`}
-              >
-                Stem Nu
-              </Button>
+              <div className="flex gap-2 mt-2">
+                <Button 
+                  onClick={() => setVoteModalOpen(true)}
+                  className="flex-1"
+                  data-testid={`button-vote-${matchId}`}
+                >
+                  Stem Nu
+                </Button>
+                <ShareButton 
+                  matchId={match.id}
+                  homeTeam={match.homeTeam}
+                  awayTeam={match.awayTeam}
+                  date={match.date}
+                  variant="outline"
+                  size="default"
+                />
+              </div>
             </div>
           </div>
         </div>

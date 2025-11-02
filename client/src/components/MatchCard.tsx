@@ -3,6 +3,7 @@ import { Calendar, MapPin, Users } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ShareButton } from "@/components/ShareButton";
 import type { Match, Player } from "@shared/schema";
 
 interface MatchCardProps {
@@ -33,9 +34,19 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
           <Badge className={getStatusColor(match.status)} data-testid={`status-${match.id}`}>
             {match.status.toUpperCase()}
           </Badge>
-          <div className="flex items-center gap-1 text-sm text-muted-foreground">
-            <Users className="h-4 w-4" />
-            <span data-testid={`text-player-count-${match.id}`}>{playerCount}</span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 text-sm text-muted-foreground">
+              <Users className="h-4 w-4" />
+              <span data-testid={`text-player-count-${match.id}`}>{playerCount}</span>
+            </div>
+            <ShareButton 
+              matchId={match.id}
+              homeTeam={match.homeTeam}
+              awayTeam={match.awayTeam}
+              date={match.date}
+              variant="ghost"
+              size="icon"
+            />
           </div>
         </div>
         
