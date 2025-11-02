@@ -61,20 +61,28 @@ export default function VoteModal({
   const homePlayers = allPlayers.filter((p: Player) => p.team === "home");
   const awayPlayers = allPlayers.filter((p: Player) => p.team === "away");
 
-  // Check if voting is still open
-  const checkVotingOpen = (): boolean => {
+  // Check voting status
+  const checkVotingStatus = (): "not_started" | "open" | "closed" => {
     if (!matchData?.match?.matchDateTime) {
-      return true; // Allow voting for legacy matches without datetime
+      return "open"; // Allow voting for legacy matches without datetime
     }
     
     const now = new Date();
     const matchStart = new Date(matchData.match.matchDateTime);
-    const votingDeadline = new Date(matchStart.getTime() + 3 * 60 * 60 * 1000); // Match + 2h + 1h grace
+    const matchEnd = new Date(matchStart.getTime() + 2 * 60 * 60 * 1000); // Match ends 2 hours after start
+    const votingDeadline = new Date(matchEnd.getTime() + 1 * 60 * 60 * 1000); // Voting closes 1 hour after match end
     
-    return now >= matchStart && now < votingDeadline;
+    if (now < matchStart) {
+      return "not_started";
+    } else if (now < votingDeadline) {
+      return "open";
+    } else {
+      return "closed";
+    }
   };
 
-  const votingOpen = checkVotingOpen();
+  const votingStatus = checkVotingStatus();
+  const votingOpen = votingStatus === "open";
 
   const handleVoteChange = (playerId: string, position: "best" | "secondBest" | "thirdBest") => {
     // Clear this position if another player had it
@@ -242,10 +250,12 @@ export default function VoteModal({
           </div>
         ) : !votingOpen ? (
           <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
-            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-6 max-w-md">
-              <h3 className="text-lg font-semibold text-destructive mb-2">{t("vote.votingClosed")}</h3>
+            <div className={`${votingStatus === "not_started" ? "bg-blue-500/10 border-blue-500/20" : "bg-destructive/10 border-destructive/20"} border rounded-lg p-6 max-w-md`}>
+              <h3 className={`text-lg font-semibold mb-2 ${votingStatus === "not_started" ? "text-blue-600 dark:text-blue-400" : "text-destructive"}`}>
+                {votingStatus === "not_started" ? t("vote.votingNotStarted") : t("vote.votingClosed")}
+              </h3>
               <p className="text-sm text-muted-foreground">
-                {t("vote.votingClosedDesc")}
+                {votingStatus === "not_started" ? t("vote.votingNotStartedDesc") : t("vote.votingClosedDesc")}
               </p>
             </div>
           </div>
