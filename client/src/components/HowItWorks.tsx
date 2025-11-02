@@ -11,21 +11,24 @@ export default function HowItWorks() {
       title: t("howItWorks.step1Title"),
       description: t("howItWorks.step1Desc"),
       color: "from-[#003566] to-[#00A8E8]",
-      iconBg: "bg-primary/20",
+      iconBg: "bg-[#003566]",
+      iconColor: "text-[#00A8E8]",
     },
     {
       icon: Share2,
       title: t("howItWorks.step2Title"),
       description: t("howItWorks.step2Desc"),
       color: "from-[#003566] to-[#00A8E8]",
-      iconBg: "bg-primary/20",
+      iconBg: "bg-[#003566]",
+      iconColor: "text-[#00A8E8]",
     },
     {
       icon: ThumbsUp,
       title: t("howItWorks.step3Title"),
       description: t("howItWorks.step3Desc"),
       color: "from-[#003566] to-[#00A8E8]",
-      iconBg: "bg-primary/20",
+      iconBg: "bg-[#003566]",
+      iconColor: "text-[#00A8E8]",
     },
   ];
 
@@ -54,7 +57,7 @@ export default function HowItWorks() {
                 <CardContent className="pt-8 pb-6 px-6">
                   <div className="flex flex-col items-center text-center space-y-4">
                     <div className={`${step.iconBg} p-6 rounded-full`}>
-                      <Icon className="h-12 w-12 text-primary" />
+                      <Icon className={`h-12 w-12 ${step.iconColor}`} />
                     </div>
                     <div className="space-y-2">
                       <div className="flex items-center justify-center gap-2">
