@@ -1,0 +1,291 @@
+import { createContext, useContext, useState, useEffect } from "react";
+
+type Language = "en" | "nl";
+
+interface LanguageContextType {
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  t: (key: string) => string;
+}
+
+const translations = {
+  en: {
+    // Navigation
+    "nav.home": "Home",
+    "nav.matches": "Matches",
+    "nav.backToMatches": "Back to Matches",
+    
+    // Common
+    "common.loading": "Loading...",
+    "common.search": "Search...",
+    "common.share": "Share",
+    "common.follow": "Follow",
+    "common.following": "Following",
+    "common.cancel": "Cancel",
+    "common.save": "Save",
+    "common.delete": "Delete",
+    "common.edit": "Edit",
+    
+    // Auth
+    "auth.login": "Log In",
+    "auth.logout": "Log Out",
+    "auth.loginRequired": "Login required",
+    "auth.loginRequiredDesc": "You must be logged in for this action.",
+    
+    // Match Status
+    "status.upcoming": "UPCOMING",
+    "status.live": "LIVE",
+    "status.completed": "COMPLETED",
+    "status.finished": "FINISHED",
+    
+    // Match Card
+    "match.voteNow": "Vote Now",
+    "match.viewWinner": "View Winner",
+    "match.rankings": "Rankings",
+    "match.currentTop3": "Current Top 3",
+    "match.points": "pts",
+    "match.notFound": "Match not found",
+    
+    // Match Detail
+    "match.teams": "Teams & Players",
+    "match.comments": "Comments",
+    "match.noVotes": "No votes yet for this match",
+    "match.position": "Position",
+    "match.number": "Number",
+    "match.jerseyNumber": "Jersey #",
+    
+    // Voting
+    "vote.title": "Vote for Best Players",
+    "vote.selectBest": "Select Best Player",
+    "vote.selectSecond": "Select Second Best",
+    "vote.selectThird": "Select Third Best",
+    "vote.submitVote": "Submit Vote",
+    "vote.votingClosed": "Voting Closed",
+    "vote.votingClosedDesc": "Voting has closed for this match.",
+    "vote.success": "Vote submitted!",
+    "vote.successDesc": "Your vote has been recorded.",
+    "vote.error": "Voting failed",
+    "vote.alreadyVoted": "Already voted",
+    "vote.alreadyVotedDesc": "You have already voted for this match.",
+    
+    // Reactions
+    "reaction.like": "Like",
+    "reaction.love": "Love",
+    "reaction.fire": "Fire",
+    "reaction.top": "Top",
+    "reaction.added": "Reaction added!",
+    "reaction.removed": "Reaction removed",
+    "reaction.error": "Could not add reaction. Please try again.",
+    
+    // Comments
+    "comment.addComment": "Post Comment",
+    "comment.writeComment": "Write a comment...",
+    "comment.added": "Comment added!",
+    "comment.addedDesc": "Your comment has been posted.",
+    "comment.updated": "Comment updated!",
+    "comment.updatedDesc": "Your comment has been updated.",
+    "comment.deleted": "Comment deleted!",
+    "comment.deletedDesc": "Your comment has been removed.",
+    "comment.error": "Error",
+    "comment.deleteError": "Could not delete comment. Please try again.",
+    "comment.updateError": "Could not update comment. Please try again.",
+    "comment.deleteConfirm": "Are you sure you want to delete this comment?",
+    
+    // Follow
+    "follow.success": "Followed!",
+    "follow.successDesc": "You are now following this match.",
+    "follow.unfollowSuccess": "Unfollowed",
+    "follow.unfollowDesc": "You have unfollowed this match.",
+    "follow.error": "Could not follow. Please try again.",
+    
+    // Hero Section
+    "hero.title": "Vote for the Best Player",
+    "hero.subtitle": "Join thousands of fans rating players in every match",
+    "hero.top3Title": "Top 3 Players",
+    "hero.top3Desc": "See who's leading the rankings",
+    "hero.liveTitle": "Live Matches",
+    "hero.liveDesc": "Vote in real-time during matches",
+    "hero.globalTitle": "Global Rankings",
+    "hero.globalDesc": "Compare players worldwide",
+    
+    // Tabs
+    "tabs.all": "All",
+    "tabs.upcoming": "Upcoming",
+    "tabs.live": "Live",
+    "tabs.finished": "Finished",
+    
+    // Match Groups
+    "group.liveMatches": "Live Matches",
+    "group.upcoming": "Upcoming",
+    "group.finished": "Finished Matches",
+    
+    // Partners
+    "partners.title": "Our Partners",
+    
+    // Footer
+    "footer.about": "About",
+    "footer.contact": "Contact",
+    "footer.privacy": "Privacy",
+    "footer.terms": "Terms",
+    "footer.download": "Download our app",
+    "footer.copyright": "© 2025 BestPlayer. All rights reserved.",
+    "footer.followUs": "Follow us",
+  },
+  nl: {
+    // Navigation
+    "nav.home": "Home",
+    "nav.matches": "Wedstrijden",
+    "nav.backToMatches": "Terug naar Wedstrijden",
+    
+    // Common
+    "common.loading": "Laden...",
+    "common.search": "Zoeken...",
+    "common.share": "Delen",
+    "common.follow": "Volgen",
+    "common.following": "Volgend",
+    "common.cancel": "Annuleren",
+    "common.save": "Opslaan",
+    "common.delete": "Verwijderen",
+    "common.edit": "Bewerken",
+    
+    // Auth
+    "auth.login": "Inloggen",
+    "auth.logout": "Uitloggen",
+    "auth.loginRequired": "Inloggen vereist",
+    "auth.loginRequiredDesc": "Je moet ingelogd zijn voor deze actie.",
+    
+    // Match Status
+    "status.upcoming": "BINNENKORT",
+    "status.live": "LIVE",
+    "status.completed": "AFGELOPEN",
+    "status.finished": "AFGELOPEN",
+    
+    // Match Card
+    "match.voteNow": "Stem Nu",
+    "match.viewWinner": "Bekijk Winnaar",
+    "match.rankings": "Rankings",
+    "match.currentTop3": "Huidige Top 3",
+    "match.points": "ptn",
+    "match.notFound": "Wedstrijd niet gevonden",
+    
+    // Match Detail
+    "match.teams": "Teams & Spelers",
+    "match.comments": "Reacties",
+    "match.noVotes": "Nog geen stemmen voor deze wedstrijd",
+    "match.position": "Positie",
+    "match.number": "Nummer",
+    "match.jerseyNumber": "Rugnr.",
+    
+    // Voting
+    "vote.title": "Stem op de Beste Spelers",
+    "vote.selectBest": "Selecteer Beste Speler",
+    "vote.selectSecond": "Selecteer Tweede Beste",
+    "vote.selectThird": "Selecteer Derde Beste",
+    "vote.submitVote": "Stem Bevestigen",
+    "vote.votingClosed": "Stemmen Gesloten",
+    "vote.votingClosedDesc": "Stemmen is gesloten voor deze wedstrijd.",
+    "vote.success": "Stem gelukt!",
+    "vote.successDesc": "Je stem is opgeslagen.",
+    "vote.error": "Stemmen mislukt",
+    "vote.alreadyVoted": "Al gestemd",
+    "vote.alreadyVotedDesc": "Je hebt al gestemd voor deze wedstrijd.",
+    
+    // Reactions
+    "reaction.like": "Leuk",
+    "reaction.love": "Geweldig",
+    "reaction.fire": "Vuur",
+    "reaction.top": "Top",
+    "reaction.added": "Reactie toegevoegd!",
+    "reaction.removed": "Reactie verwijderd",
+    "reaction.error": "Kon reactie niet toevoegen. Probeer het opnieuw.",
+    
+    // Comments
+    "comment.addComment": "Plaats reactie",
+    "comment.writeComment": "Schrijf een reactie...",
+    "comment.added": "Reactie toegevoegd!",
+    "comment.addedDesc": "Je reactie is succesvol geplaatst.",
+    "comment.updated": "Reactie bijgewerkt!",
+    "comment.updatedDesc": "Je reactie is bijgewerkt.",
+    "comment.deleted": "Reactie verwijderd!",
+    "comment.deletedDesc": "Je reactie is verwijderd.",
+    "comment.error": "Fout",
+    "comment.deleteError": "Kon reactie niet verwijderen. Probeer het opnieuw.",
+    "comment.updateError": "Kon reactie niet bijwerken. Probeer het opnieuw.",
+    "comment.deleteConfirm": "Weet je zeker dat je deze reactie wilt verwijderen?",
+    
+    // Follow
+    "follow.success": "Gevolgd!",
+    "follow.successDesc": "Je volgt nu deze wedstrijd.",
+    "follow.unfollowSuccess": "Ontvolgd",
+    "follow.unfollowDesc": "Je volgt deze wedstrijd niet meer.",
+    "follow.error": "Kon niet volgen. Probeer het opnieuw.",
+    
+    // Hero Section
+    "hero.title": "Stem op de Beste Speler",
+    "hero.subtitle": "Sluit je aan bij duizenden fans die spelers beoordelen in elke wedstrijd",
+    "hero.top3Title": "Top 3 Spelers",
+    "hero.top3Desc": "Zie wie de rankings leidt",
+    "hero.liveTitle": "Live Wedstrijden",
+    "hero.liveDesc": "Stem real-time tijdens wedstrijden",
+    "hero.globalTitle": "Wereldwijde Rankings",
+    "hero.globalDesc": "Vergelijk spelers wereldwijd",
+    
+    // Tabs
+    "tabs.all": "Alle",
+    "tabs.upcoming": "Binnenkort",
+    "tabs.live": "Live",
+    "tabs.finished": "Afgelopen",
+    
+    // Match Groups
+    "group.liveMatches": "Live Wedstrijden",
+    "group.upcoming": "Binnenkort",
+    "group.finished": "Afgelopen Wedstrijden",
+    
+    // Partners
+    "partners.title": "Onze Partners",
+    
+    // Footer
+    "footer.about": "Over",
+    "footer.contact": "Contact",
+    "footer.privacy": "Privacy",
+    "footer.terms": "Voorwaarden",
+    "footer.download": "Download onze app",
+    "footer.copyright": "© 2025 BestPlayer. Alle rechten voorbehouden.",
+    "footer.followUs": "Volg ons",
+  },
+};
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem("language");
+    return (saved as Language) || "en";
+  });
+
+  useEffect(() => {
+    localStorage.setItem("language", language);
+  }, [language]);
+
+  const setLanguage = (lang: Language) => {
+    setLanguageState(lang);
+  };
+
+  const t = (key: string): string => {
+    return translations[language][key as keyof typeof translations.en] || key;
+  };
+
+  return (
+    <LanguageContext.Provider value={{ language, setLanguage, t }}>
+      {children}
+    </LanguageContext.Provider>
+  );
+}
+
+export function useLanguage() {
+  const context = useContext(LanguageContext);
+  if (context === undefined) {
+    throw new Error("useLanguage must be used within a LanguageProvider");
+  }
+  return context;
+}

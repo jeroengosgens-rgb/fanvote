@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Globe, Menu, Trophy, LogIn, LogOut, User, Newspaper } from "lucide-react";
+import { Menu, LogIn, LogOut, User, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,27 +9,15 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LanguageSelector } from "@/components/LanguageSelector";
 import type { User as UserType } from "@shared/schema";
 import appLogo from "@assets/tokensports_1762012745591.jpg";
 
-interface HeaderProps {
-  currentLanguage: string;
-  onLanguageChange: (lang: string) => void;
-}
-
-export default function Header({ currentLanguage, onLanguageChange }: HeaderProps) {
+export default function Header() {
   const { user, isAuthenticated, isLoading } = useAuth();
+  const { t } = useLanguage();
   const typedUser = user as UserType | undefined;
-  
-  const languages = [
-    { code: "en", name: "English" },
-    { code: "nl", name: "Nederlands" },
-    { code: "fr", name: "Français" },
-    { code: "de", name: "Deutsch" },
-    { code: "es", name: "Español" },
-  ];
-
-  const currentLang = languages.find(lang => lang.code === currentLanguage) || languages[0];
 
   return (
     <header className="sticky top-0 z-50 bg-gradient-to-r from-[#001d3d] via-[#003566] to-[#005a9c] border-b border-primary/30">
@@ -46,12 +34,12 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
             <nav className="hidden md:flex items-center gap-0">
               <Link href="/" data-testid="link-matches">
                 <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
-                  Wedstrijden
+                  {t("nav.matches")}
                 </Button>
               </Link>
               <Link href="/add-match" data-testid="link-add-match">
                 <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
-                  Wedstrijd Toevoegen
+                  Add Match
                 </Button>
               </Link>
               <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide" data-testid="link-blog">
@@ -85,7 +73,7 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
                       <DropdownMenuItem asChild>
                         <a href="/api/logout" data-testid="button-logout" className="w-full flex items-center gap-2">
                           <LogOut className="h-4 w-4" />
-                          Uitloggen
+                          {t("auth.logout")}
                         </a>
                       </DropdownMenuItem>
                     </DropdownMenuContent>
@@ -94,31 +82,15 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
                   <Button asChild className="bg-primary hover:bg-primary/90 text-white" data-testid="button-login">
                     <a href="/api/login" className="gap-2">
                       <LogIn className="h-4 w-4" />
-                      Aanmelden
+                      {t("auth.login")}
                     </a>
                   </Button>
                 )
               )}
 
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="text-white/90 hover:text-white hover:bg-white/10" data-testid="button-language">
-                    <Globe className="h-5 w-5" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  {languages.map((lang) => (
-                    <DropdownMenuItem
-                      key={lang.code}
-                      onClick={() => onLanguageChange(lang.code)}
-                      data-testid={`button-language-${lang.code}`}
-                      className={currentLang.code === lang.code ? "bg-accent" : ""}
-                    >
-                      {lang.name}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <div className="text-white/90 hover:text-white">
+                <LanguageSelector />
+              </div>
 
               <div className="md:hidden">
                 <DropdownMenu>
@@ -129,10 +101,10 @@ export default function Header({ currentLanguage, onLanguageChange }: HeaderProp
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <Link href="/" data-testid="link-matches-mobile">
-                      <DropdownMenuItem>Wedstrijden</DropdownMenuItem>
+                      <DropdownMenuItem>{t("nav.matches")}</DropdownMenuItem>
                     </Link>
                     <Link href="/add-match" data-testid="link-add-match-mobile">
-                      <DropdownMenuItem>Wedstrijd Toevoegen</DropdownMenuItem>
+                      <DropdownMenuItem>Add Match</DropdownMenuItem>
                     </Link>
                     <DropdownMenuItem data-testid="link-blog-mobile">
                       <Newspaper className="h-4 w-4 mr-2" />
