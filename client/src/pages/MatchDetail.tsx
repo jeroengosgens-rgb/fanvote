@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, Users, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { ShareButton } from "@/components/ShareButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
 import { CommentSection } from "@/components/CommentSection";
+import { TeamRosterCard } from "@/components/TeamRosterCard";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
@@ -169,109 +168,41 @@ export default function MatchDetail() {
           <ReactionBar matchId={match.id} />
         </div>
 
-        <Tabs defaultValue="rankings" className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-6">
-            <TabsTrigger value="rankings" data-testid="tab-rankings">
-              {t("match.rankings")}
-            </TabsTrigger>
-            <TabsTrigger value="teams" data-testid="tab-teams">
-              {t("match.teams")}
-            </TabsTrigger>
-            <TabsTrigger value="comments" data-testid="tab-comments">
-              {t("match.comments")}
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="rankings" className="mt-0">
+        <div className="space-y-8">
+          <section>
+            <h2 className="text-2xl font-bold mb-4">{t("match.rankings")}</h2>
             {rankings && rankings.length > 0 ? (
               <RankingsLeaderboard rankings={rankings} />
             ) : (
-              <div className="text-center py-12">
+              <div className="text-center py-12 bg-card rounded-md border">
                 <p className="text-muted-foreground">{t("match.noVotes")}</p>
               </div>
             )}
-          </TabsContent>
+          </section>
 
-          <TabsContent value="teams" className="mt-0">
+          <section>
+            <h2 className="text-2xl font-bold mb-4">{t("match.teamsPlayers")}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  {match.homeTeamLogo && <img src={match.homeTeamLogo} alt={match.homeTeam} className="h-12 w-12 rounded-md object-cover" />}
-                  <div>
-                    <h3 className="text-xl font-bold" data-testid="text-home-team-roster">
-                      {match.homeTeam}
-                    </h3>
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <Users className="h-4 w-4" />
-                      <span>{homePlayers.length} {t("match.players")}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  {homePlayers.map((player, index) => (
-                    <div
-                      key={player.id}
-                      className="flex items-center justify-between p-3 rounded-md border"
-                      data-testid={`player-home-${index}`}
-                    >
-                      <div className="flex-1">
-                        <div className="font-medium flex items-center gap-2">
-                          {player.jerseyNumber && (
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 bg-primary/10 text-primary rounded text-xs font-bold">
-                              {player.jerseyNumber}
-                            </span>
-                          )}
-                          <span>{player.name}</span>
-                        </div>
-                        <div className="text-sm text-muted-foreground">{player.position}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
-
-              <Card className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  {match.awayTeamLogo && <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-12 w-12 rounded-md object-cover" />}
-                  <div>
-                    <h3 className="text-xl font-bold" data-testid="text-away-team-roster">
-                      {match.awayTeam}
-                    </h3>
-                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
-                      <Users className="h-4 w-4" />
-                      <span>{awayPlayers.length} {t("match.players")}</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  {awayPlayers.map((player, index) => (
-                    <div
-                      key={player.id}
-                      className="flex items-center justify-between p-3 rounded-md border"
-                      data-testid={`player-away-${index}`}
-                    >
-                      <div className="flex-1">
-                        <div className="font-medium flex items-center gap-2">
-                          {player.jerseyNumber && (
-                            <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 bg-primary/10 text-primary rounded text-xs font-bold">
-                              {player.jerseyNumber}
-                            </span>
-                          )}
-                          <span>{player.name}</span>
-                        </div>
-                        <div className="text-sm text-muted-foreground">{player.position}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </Card>
+              <TeamRosterCard
+                teamName={match.homeTeam}
+                teamLogo={match.homeTeamLogo}
+                players={homePlayers}
+                testIdPrefix="home"
+              />
+              <TeamRosterCard
+                teamName={match.awayTeam}
+                teamLogo={match.awayTeamLogo}
+                players={awayPlayers}
+                testIdPrefix="away"
+              />
             </div>
-          </TabsContent>
+          </section>
 
-          <TabsContent value="comments" className="mt-0">
+          <section>
+            <h2 className="text-2xl font-bold mb-4">{t("match.comments")}</h2>
             <CommentSection matchId={match.id} />
-          </TabsContent>
-        </Tabs>
+          </section>
+        </div>
       </div>
     </div>
   );
