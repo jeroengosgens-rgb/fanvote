@@ -344,6 +344,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Custom user endpoint that returns null instead of 401 for non-authenticated users
+  app.get("/api/user", (req, res) => {
+    if (!req.user) {
+      return res.json(null);
+    }
+    res.json(req.user);
+  });
+
   // ============== ENGAGEMENT ROUTES ==============
 
   // Get follow status and count for a match

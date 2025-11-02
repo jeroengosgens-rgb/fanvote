@@ -32,7 +32,8 @@ interface Comment {
 }
 
 interface CurrentUser {
-  claims: {
+  id?: string;
+  claims?: {
     sub: string;
     email?: string;
   };
@@ -46,7 +47,6 @@ export function CommentSection({ matchId }: CommentSectionProps) {
 
   const { data: currentUser } = useQuery<CurrentUser | null>({
     queryKey: ['/api/user'],
-    queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
   const { data: comments, isLoading } = useQuery<Comment[]>({
@@ -59,6 +59,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/matches', matchId, 'comments'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       setNewComment("");
       toast({
         title: "Reactie toegevoegd!",
@@ -224,7 +225,8 @@ export function CommentSection({ matchId }: CommentSectionProps) {
           </div>
         ) : (
           sortedComments.map((comment) => {
-            const isOwner = currentUser?.claims.sub === comment.userId;
+            const userId = currentUser?.claims?.sub || currentUser?.id;
+            const isOwner = userId === comment.userId;
             const isEditing = editingId === comment.id;
 
             return (
