@@ -10,22 +10,22 @@ export default function HowItWorks() {
       icon: Plus,
       title: t("howItWorks.step1Title"),
       description: t("howItWorks.step1Desc"),
-      color: "from-amber-500 to-orange-600",
-      iconBg: "bg-amber-500/20",
+      color: "from-[#003566] to-[#00A8E8]",
+      iconBg: "bg-primary/20",
     },
     {
       icon: Share2,
       title: t("howItWorks.step2Title"),
       description: t("howItWorks.step2Desc"),
-      color: "from-blue-500 to-cyan-600",
-      iconBg: "bg-blue-500/20",
+      color: "from-[#003566] to-[#00A8E8]",
+      iconBg: "bg-primary/20",
     },
     {
       icon: ThumbsUp,
       title: t("howItWorks.step3Title"),
       description: t("howItWorks.step3Desc"),
-      color: "from-emerald-500 to-teal-600",
-      iconBg: "bg-emerald-500/20",
+      color: "from-[#003566] to-[#00A8E8]",
+      iconBg: "bg-primary/20",
     },
   ];
 
