@@ -1,8 +1,10 @@
-import { ThumbsUp, Heart, Flame, HandMetal } from "lucide-react";
+import { ThumbsUp, Heart, Flame, HandMetal, Smile } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useState } from "react";
 
 interface ReactionBarProps {
   matchId: string;
@@ -103,43 +105,78 @@ export function ReactionBar({
     }
   };
 
+  const [open, setOpen] = useState(false);
   const isPending = reactMutation.isPending || removeReactionMutation.isPending;
   const userReaction = reactionData?.userReaction;
   const counts = reactionData?.counts || {};
 
-  return (
-    <div className="flex gap-1" data-testid={`reactions-${matchId}`}>
-      {(Object.keys(reactionConfig) as ReactionType[]).map((type) => {
-        const config = reactionConfig[type];
-        const Icon = config.icon;
-        const count = counts[type] || 0;
-        const isActive = userReaction === type;
+  const handleReactionClick = (type: ReactionType) => {
+    handleReaction(type);
+    setOpen(false);
+  };
 
-        return (
-          <Button
-            key={type}
-            variant={variant}
-            size={size}
-            onClick={() => handleReaction(type)}
-            disabled={isPending || isLoading}
-            data-testid={`button-reaction-${type}-${matchId}`}
-            className="hover-elevate active-elevate-2 gap-1"
-            aria-label={config.label}
-          >
-            <Icon 
-              className={`h-4 w-4 ${isActive ? `${config.color} ${config.fillColor}` : ''}`}
-            />
-            {count > 0 && (
-              <span 
-                className="text-xs font-medium"
-                data-testid={`reaction-count-${type}-${matchId}`}
+  const totalReactions = Object.values(counts).reduce((sum, count) => sum + count, 0);
+  
+  const ActiveIcon = userReaction ? reactionConfig[userReaction as ReactionType]?.icon : Smile;
+  const activeConfig = userReaction ? reactionConfig[userReaction as ReactionType] : null;
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <Button
+          variant={variant}
+          size={size}
+          disabled={isPending || isLoading}
+          data-testid={`button-reactions-${matchId}`}
+          className="hover-elevate active-elevate-2 gap-2"
+        >
+          <ActiveIcon 
+            className={`h-4 w-4 ${activeConfig ? `${activeConfig.color} ${activeConfig.fillColor}` : ''}`}
+          />
+          {totalReactions > 0 && (
+            <span className="text-xs font-medium" data-testid={`total-reactions-${matchId}`}>
+              {totalReactions}
+            </span>
+          )}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent className="w-auto p-2" align="start">
+        <div className="flex flex-col gap-1" data-testid={`reaction-menu-${matchId}`}>
+          {(Object.keys(reactionConfig) as ReactionType[]).map((type) => {
+            const config = reactionConfig[type];
+            const Icon = config.icon;
+            const count = counts[type] || 0;
+            const isActive = userReaction === type;
+
+            return (
+              <Button
+                key={type}
+                variant="ghost"
+                size="sm"
+                onClick={() => handleReactionClick(type)}
+                disabled={isPending}
+                data-testid={`button-reaction-${type}-${matchId}`}
+                className={`justify-start gap-2 hover-elevate active-elevate-2 ${
+                  isActive ? 'bg-accent' : ''
+                }`}
               >
-                {count}
-              </span>
-            )}
-          </Button>
-        );
-      })}
-    </div>
+                <Icon 
+                  className={`h-5 w-5 ${isActive ? `${config.color} ${config.fillColor}` : config.color}`}
+                />
+                <span className="flex-1 text-left">{config.label}</span>
+                {count > 0 && (
+                  <span 
+                    className="text-xs font-medium text-muted-foreground min-w-[1.5rem] text-right"
+                    data-testid={`reaction-count-${type}-${matchId}`}
+                  >
+                    {count}
+                  </span>
+                )}
+              </Button>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
   );
 }

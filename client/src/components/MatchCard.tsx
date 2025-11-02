@@ -33,14 +33,16 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
     <Card className="hover-elevate overflow-visible border-primary/30 shadow-[0_0_12px_rgba(0,168,232,0.15)] flex flex-col h-full" data-testid={`card-match-${match.id}`}>
       <CardHeader className="space-y-0 pb-4">
         <div className="flex items-start justify-between gap-2 mb-3">
-          <Badge className={getStatusColor(match.status)} data-testid={`status-${match.id}`}>
-            {match.status.toUpperCase()}
-          </Badge>
           <div className="flex items-center gap-2">
+            <Badge className={getStatusColor(match.status)} data-testid={`status-${match.id}`}>
+              {match.status.toUpperCase()}
+            </Badge>
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
               <Users className="h-4 w-4" />
               <span data-testid={`text-player-count-${match.id}`}>{playerCount}</span>
             </div>
+          </div>
+          <div className="flex items-center gap-1">
             <ShareButton 
               matchId={match.id}
               homeTeam={match.homeTeam}
@@ -49,6 +51,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
               variant="ghost"
               size="icon"
             />
+            <FollowButton matchId={match.id} showCount={false} variant="ghost" size="icon" />
           </div>
         </div>
         
@@ -144,11 +147,8 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
             </Button>
           </Link>
         </div>
-        <div className="flex items-center gap-2 w-full pt-2 border-t">
-          <FollowButton matchId={match.id} showCount={true} variant="ghost" size="sm" />
-          <div className="flex-1">
-            <ReactionBar matchId={match.id} variant="ghost" size="sm" />
-          </div>
+        <div className="flex items-start justify-start w-full pt-2 border-t">
+          <ReactionBar matchId={match.id} variant="ghost" size="sm" />
         </div>
       </CardFooter>
     </Card>

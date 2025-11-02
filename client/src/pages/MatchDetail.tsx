@@ -129,13 +129,14 @@ export default function MatchDetail() {
                 >
                   Stem Nu
                 </Button>
+                <FollowButton matchId={match.id} showCount={false} variant="outline" size="icon" />
                 <ShareButton 
                   matchId={match.id}
                   homeTeam={match.homeTeam}
                   awayTeam={match.awayTeam}
                   date={match.date}
                   variant="outline"
-                  size="default"
+                  size="icon"
                 />
               </div>
             </div>
@@ -155,13 +156,8 @@ export default function MatchDetail() {
       <SponsorBar sponsors={sponsors} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
-        <div className="mb-8 pb-6 border-b">
-          <div className="flex flex-wrap items-center gap-4 justify-between">
-            <div className="flex items-center gap-3">
-              <FollowButton matchId={match.id} showCount={true} size="default" />
-              <ReactionBar matchId={match.id} />
-            </div>
-          </div>
+        <div className="mb-6 flex items-center gap-2">
+          <ReactionBar matchId={match.id} />
         </div>
 
         <Tabs defaultValue="rankings" className="w-full">
