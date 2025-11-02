@@ -70,6 +70,38 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  role: text("role").default("fan"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Follow system - users can follow matches
+export const follows = pgTable("follows", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  matchId: varchar("match_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueUserMatch: uniqueIndex("unique_user_match_follow").on(table.userId, table.matchId),
+}));
+
+// Reactions system - users can react to matches (like, love, fire, clap)
+export const reactions = pgTable("reactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  matchId: varchar("match_id").notNull(),
+  type: text("type").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueUserMatchReaction: uniqueIndex("unique_user_match_reaction").on(table.userId, table.matchId),
+}));
+
+// Comments system - users can comment on matches
+export const comments = pgTable("comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  matchId: varchar("match_id").notNull(),
+  content: text("content").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -80,6 +112,10 @@ export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true 
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
 export const insertPartnerSchema = createInsertSchema(partners).omit({ id: true });
 export const updatePartnerSchema = insertPartnerSchema.partial();
+export const insertFollowSchema = createInsertSchema(follows).omit({ id: true, createdAt: true });
+export const insertReactionSchema = createInsertSchema(reactions).omit({ id: true, createdAt: true });
+export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
+export const updateCommentSchema = insertCommentSchema.pick({ content: true });
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type Match = typeof matches.$inferSelect;
@@ -92,7 +128,17 @@ export type Vote = typeof votes.$inferSelect;
 export type InsertPartner = z.infer<typeof insertPartnerSchema>;
 export type UpdatePartner = z.infer<typeof updatePartnerSchema>;
 export type Partner = typeof partners.$inferSelect;
+export type InsertFollow = z.infer<typeof insertFollowSchema>;
+export type Follow = typeof follows.$inferSelect;
+export type InsertReaction = z.infer<typeof insertReactionSchema>;
+export type Reaction = typeof reactions.$inferSelect;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type UpdateComment = z.infer<typeof updateCommentSchema>;
+export type Comment = typeof comments.$inferSelect;
 
 // User types (Replit Auth integration)
 export type UpsertUser = typeof users.$inferInsert;
 export type User = typeof users.$inferSelect;
+
+// User role types
+export type UserRole = "organization" | "coach" | "team_manager" | "player" | "parent" | "fan";

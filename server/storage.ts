@@ -12,12 +12,22 @@ import {
   type UpdatePartner,
   type User,
   type UpsertUser,
+  type Follow,
+  type InsertFollow,
+  type Reaction,
+  type InsertReaction,
+  type Comment,
+  type InsertComment,
+  type UpdateComment,
   matches,
   players,
   sponsors,
   votes,
   partners,
-  users
+  users,
+  follows,
+  reactions,
+  comments
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -53,6 +63,28 @@ export interface IStorage {
   createPartner(partner: InsertPartner): Promise<Partner>;
   updatePartner(id: string, partner: UpdatePartner): Promise<Partner | undefined>;
   deletePartner(id: string): Promise<boolean>;
+  
+  // Follows
+  getFollowsByMatch(matchId: string): Promise<Follow[]>;
+  getFollowByUserAndMatch(userId: string, matchId: string): Promise<Follow | undefined>;
+  createFollow(follow: InsertFollow): Promise<Follow>;
+  deleteFollow(userId: string, matchId: string): Promise<boolean>;
+  getFollowCountByMatch(matchId: string): Promise<number>;
+  
+  // Reactions
+  getReactionsByMatch(matchId: string): Promise<Reaction[]>;
+  getReactionByUserAndMatch(userId: string, matchId: string): Promise<Reaction | undefined>;
+  createReaction(reaction: InsertReaction): Promise<Reaction>;
+  updateReaction(userId: string, matchId: string, type: string): Promise<Reaction | undefined>;
+  deleteReaction(userId: string, matchId: string): Promise<boolean>;
+  getReactionCountsByMatch(matchId: string): Promise<Record<string, number>>;
+  
+  // Comments
+  getCommentsByMatch(matchId: string): Promise<Array<Comment & { user: User }>>;
+  getComment(id: string): Promise<Comment | undefined>;
+  createComment(comment: InsertComment): Promise<Comment>;
+  updateComment(id: string, content: string): Promise<Comment | undefined>;
+  deleteComment(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -321,6 +353,119 @@ export class DbStorage implements IStorage {
 
   async deletePartner(id: string): Promise<boolean> {
     const results = await this.db.delete(partners).where(eq(partners.id, id)).returning();
+    return results.length > 0;
+  }
+
+  // Follows
+  async getFollowsByMatch(matchId: string): Promise<Follow[]> {
+    return await this.db.select().from(follows).where(eq(follows.matchId, matchId));
+  }
+
+  async getFollowByUserAndMatch(userId: string, matchId: string): Promise<Follow | undefined> {
+    const results = await this.db.select().from(follows).where(
+      and(eq(follows.userId, userId), eq(follows.matchId, matchId))
+    );
+    return results[0];
+  }
+
+  async createFollow(insertFollow: InsertFollow): Promise<Follow> {
+    const results = await this.db.insert(follows).values(insertFollow).returning();
+    return results[0];
+  }
+
+  async deleteFollow(userId: string, matchId: string): Promise<boolean> {
+    const results = await this.db.delete(follows).where(
+      and(eq(follows.userId, userId), eq(follows.matchId, matchId))
+    ).returning();
+    return results.length > 0;
+  }
+
+  async getFollowCountByMatch(matchId: string): Promise<number> {
+    const results = await this.db.select().from(follows).where(eq(follows.matchId, matchId));
+    return results.length;
+  }
+
+  // Reactions
+  async getReactionsByMatch(matchId: string): Promise<Reaction[]> {
+    return await this.db.select().from(reactions).where(eq(reactions.matchId, matchId));
+  }
+
+  async getReactionByUserAndMatch(userId: string, matchId: string): Promise<Reaction | undefined> {
+    const results = await this.db.select().from(reactions).where(
+      and(eq(reactions.userId, userId), eq(reactions.matchId, matchId))
+    );
+    return results[0];
+  }
+
+  async createReaction(insertReaction: InsertReaction): Promise<Reaction> {
+    const results = await this.db.insert(reactions).values(insertReaction).returning();
+    return results[0];
+  }
+
+  async updateReaction(userId: string, matchId: string, type: string): Promise<Reaction | undefined> {
+    const results = await this.db
+      .update(reactions)
+      .set({ type })
+      .where(and(eq(reactions.userId, userId), eq(reactions.matchId, matchId)))
+      .returning();
+    return results[0];
+  }
+
+  async deleteReaction(userId: string, matchId: string): Promise<boolean> {
+    const results = await this.db.delete(reactions).where(
+      and(eq(reactions.userId, userId), eq(reactions.matchId, matchId))
+    ).returning();
+    return results.length > 0;
+  }
+
+  async getReactionCountsByMatch(matchId: string): Promise<Record<string, number>> {
+    const allReactions = await this.db.select().from(reactions).where(eq(reactions.matchId, matchId));
+    const counts: Record<string, number> = {};
+    for (const reaction of allReactions) {
+      counts[reaction.type] = (counts[reaction.type] || 0) + 1;
+    }
+    return counts;
+  }
+
+  // Comments
+  async getCommentsByMatch(matchId: string): Promise<Array<Comment & { user: User }>> {
+    const results = await this.db
+      .select({
+        comment: comments,
+        user: users,
+      })
+      .from(comments)
+      .leftJoin(users, eq(comments.userId, users.id))
+      .where(eq(comments.matchId, matchId))
+      .orderBy(asc(comments.createdAt));
+
+    return results.map(r => ({
+      ...r.comment,
+      user: r.user!,
+    }));
+  }
+
+  async getComment(id: string): Promise<Comment | undefined> {
+    const results = await this.db.select().from(comments).where(eq(comments.id, id));
+    return results[0];
+  }
+
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const results = await this.db.insert(comments).values(insertComment).returning();
+    return results[0];
+  }
+
+  async updateComment(id: string, content: string): Promise<Comment | undefined> {
+    const results = await this.db
+      .update(comments)
+      .set({ content, updatedAt: new Date() })
+      .where(eq(comments.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deleteComment(id: string): Promise<boolean> {
+    const results = await this.db.delete(comments).where(eq(comments.id, id)).returning();
     return results.length > 0;
   }
 }
