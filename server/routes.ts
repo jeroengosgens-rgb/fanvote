@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema } from "@shared/schema";
+import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Helper functions for match status and voting deadlines
@@ -138,6 +138,134 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       res.status(400).json({ error: "Failed to create match" });
+    }
+  });
+
+  // Update match
+  app.patch("/api/matches/:id", async (req, res) => {
+    try {
+      const validatedMatch = updateMatchSchema.parse(req.body);
+      
+      // Ensure at least one field is being updated
+      if (Object.keys(validatedMatch).length === 0) {
+        return res.status(400).json({ error: "At least one field must be provided for update" });
+      }
+      
+      const match = await storage.updateMatch(req.params.id, validatedMatch);
+      if (!match) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+      res.json(match);
+    } catch (error: any) {
+      console.error("Error updating match:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid match data" });
+      }
+      res.status(500).json({ error: "Failed to update match" });
+    }
+  });
+
+  // Create player
+  app.post("/api/players", async (req, res) => {
+    try {
+      const validatedPlayer = insertPlayerSchema.parse(req.body);
+      const player = await storage.createPlayer(validatedPlayer);
+      res.status(201).json(player);
+    } catch (error: any) {
+      console.error("Error creating player:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid player data" });
+      }
+      res.status(400).json({ error: "Failed to create player" });
+    }
+  });
+
+  // Update player
+  app.patch("/api/players/:id", async (req, res) => {
+    try {
+      const validatedPlayer = updatePlayerSchema.parse(req.body);
+      
+      if (Object.keys(validatedPlayer).length === 0) {
+        return res.status(400).json({ error: "At least one field must be provided for update" });
+      }
+      
+      const player = await storage.updatePlayer(req.params.id, validatedPlayer);
+      if (!player) {
+        return res.status(404).json({ error: "Player not found" });
+      }
+      res.json(player);
+    } catch (error: any) {
+      console.error("Error updating player:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid player data" });
+      }
+      res.status(500).json({ error: "Failed to update player" });
+    }
+  });
+
+  // Delete player
+  app.delete("/api/players/:id", async (req, res) => {
+    try {
+      const success = await storage.deletePlayer(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Player not found" });
+      }
+      res.status(204).send();
+    } catch (error: any) {
+      console.error("Error deleting player:", error);
+      res.status(500).json({ error: "Failed to delete player" });
+    }
+  });
+
+  // Create sponsor
+  app.post("/api/sponsors", async (req, res) => {
+    try {
+      const validatedSponsor = insertSponsorSchema.parse(req.body);
+      const sponsor = await storage.createSponsor(validatedSponsor);
+      res.status(201).json(sponsor);
+    } catch (error: any) {
+      console.error("Error creating sponsor:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid sponsor data" });
+      }
+      res.status(400).json({ error: "Failed to create sponsor" });
+    }
+  });
+
+  // Update sponsor
+  app.patch("/api/sponsors/:id", async (req, res) => {
+    try {
+      const validatedSponsor = updateSponsorSchema.parse(req.body);
+      
+      if (Object.keys(validatedSponsor).length === 0) {
+        return res.status(400).json({ error: "At least one field must be provided for update" });
+      }
+      
+      const sponsor = await storage.updateSponsor(req.params.id, validatedSponsor);
+      if (!sponsor) {
+        return res.status(404).json({ error: "Sponsor not found" });
+      }
+      res.json(sponsor);
+    } catch (error: any) {
+      console.error("Error updating sponsor:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid sponsor data" });
+      }
+      res.status(500).json({ error: "Failed to update sponsor" });
+    }
+  });
+
+  // Delete sponsor
+  app.delete("/api/sponsors/:id", async (req, res) => {
+    try {
+      const success = await storage.deleteSponsor(req.params.id);
+      if (!success) {
+        return res.status(404).json({ error: "Sponsor not found" });
+      }
+      res.status(204).send();
+    } catch (error: any) {
+      console.error("Error deleting sponsor:", error);
+      res.status(500).json({ error: "Failed to delete sponsor" });
     }
   });
 

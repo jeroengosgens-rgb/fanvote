@@ -1,0 +1,556 @@
+import { useState, useEffect } from "react";
+import { ArrowLeft, Plus, Loader2, Trash2 } from "lucide-react";
+import { Link, useLocation, useRoute } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { Match, Player, Sponsor } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+export default function EditMatch() {
+  const { t } = useLanguage();
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const [, params] = useRoute("/match/:id/edit");
+  const matchId = params?.id;
+
+  const [matchData, setMatchData] = useState({
+    homeTeam: "",
+    awayTeam: "",
+    date: "",
+    time: "",
+    venue: "",
+  });
+
+  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+  const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
+
+  const positions = [
+    "GK - Keeper",
+    "RB - Rechtsback",
+    "RCB - Rechtse centrale verdediger",
+    "LCB - Linkse centrale verdediger",
+    "LB - Linksback",
+    "RWB - Rechtse wingback",
+    "LWB - Linkse wingback",
+    "CDM - Verdedigende middenvelder",
+    "CM - Centrale middenvelder",
+    "CAM - Aanvallende middenvelder",
+    "RM - Rechtshalf",
+    "LM - Linkshalf",
+    "Regista",
+    "Box-to-box middenvelder",
+    "RW - Rechtsbuiten",
+    "LW - Linksbuiten",
+    "SS - Schaduwspits",
+    "ST - Spits",
+    "Valse 9",
+    "Sweeper / Libero",
+  ];
+
+  // Fetch match data
+  const { data, isLoading } = useQuery<{ match: Match; players: Player[]; sponsors: Sponsor[] }>({
+    queryKey: ["/api/matches", matchId],
+    enabled: !!matchId,
+  });
+
+  // Initialize form with existing data
+  useEffect(() => {
+    if (data?.match) {
+      const match = data.match;
+      let date = "";
+      let time = "";
+      
+      if (match.matchDateTime) {
+        // New format: parse matchDateTime
+        const dateObj = new Date(match.matchDateTime);
+        date = dateObj.toISOString().split('T')[0];
+        const hours = String(dateObj.getHours()).padStart(2, '0');
+        const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+        time = `${hours}:${minutes}`;
+      } else if (match.date) {
+        // Legacy format: try to parse the date string
+        // Format is usually "YYYY-MM-DD HH:MM" or similar
+        const trimmedDate = match.date.trim();
+        const dateParts = trimmedDate.split(' ').filter(part => part.length > 0);
+        if (dateParts.length >= 2) {
+          date = dateParts[0]; // Date part
+          time = dateParts[1]; // Time part
+        } else if (dateParts.length === 1) {
+          date = dateParts[0]; // Just date, no time
+        }
+      }
+
+      setMatchData({
+        homeTeam: match.homeTeam,
+        awayTeam: match.awayTeam,
+        date,
+        time,
+        venue: match.venue,
+      });
+    }
+  }, [data]);
+
+  // Update match mutation
+  const updateMatchMutation = useMutation({
+    mutationFn: async (updates: any) => {
+      return await apiRequest(`/api/matches/${matchId}`, {
+        method: "PATCH",
+        body: JSON.stringify(updates),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matches"] });
+      toast({
+        title: "Wedstrijd bijgewerkt!",
+        description: "De wedstrijd is succesvol bijgewerkt.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Fout",
+        description: "Kon wedstrijd niet bijwerken.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Add player mutation
+  const addPlayerMutation = useMutation({
+    mutationFn: async (player: any) => {
+      return await apiRequest("/api/players", {
+        method: "POST",
+        body: JSON.stringify(player),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
+      toast({
+        title: "Speler toegevoegd!",
+      });
+    },
+  });
+
+  // Delete player mutation
+  const deletePlayerMutation = useMutation({
+    mutationFn: async (playerId: string) => {
+      return await apiRequest(`/api/players/${playerId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
+      toast({
+        title: "Speler verwijderd",
+      });
+    },
+  });
+
+  // Add sponsor mutation
+  const addSponsorMutation = useMutation({
+    mutationFn: async (sponsor: any) => {
+      return await apiRequest("/api/sponsors", {
+        method: "POST",
+        body: JSON.stringify(sponsor),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
+      toast({
+        title: "Sponsor toegevoegd!",
+      });
+    },
+  });
+
+  // Delete sponsor mutation
+  const deleteSponsorMutation = useMutation({
+    mutationFn: async (sponsorId: string) => {
+      return await apiRequest(`/api/sponsors/${sponsorId}`, {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
+      toast({
+        title: "Sponsor verwijderd",
+      });
+    },
+  });
+
+  const handleUpdateMatch = async () => {
+    const updates: any = {
+      homeTeam: matchData.homeTeam,
+      awayTeam: matchData.awayTeam,
+      venue: matchData.venue,
+    };
+
+    // Only include date/matchDateTime if valid values are present
+    if (matchData.date && matchData.time) {
+      const matchDateTime = new Date(`${matchData.date}T${matchData.time}`).toISOString();
+      updates.matchDateTime = matchDateTime;
+      updates.date = `${matchData.date} ${matchData.time}`;
+    } else if (matchData.date) {
+      // Only date provided, no time
+      updates.date = matchData.date;
+    }
+    // If neither date nor time is provided, we don't include them in the update
+    // This preserves existing data in the database
+
+    updateMatchMutation.mutate(updates);
+  };
+
+  const handleAddHomePlayer = () => {
+    if (newHomePlayer.name && matchId) {
+      addPlayerMutation.mutate({
+        matchId,
+        name: newHomePlayer.name,
+        position: newHomePlayer.position,
+        jerseyNumber: newHomePlayer.jerseyNumber ? parseInt(newHomePlayer.jerseyNumber) : null,
+        team: "home",
+        photo: null,
+      });
+      setNewHomePlayer({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+    }
+  };
+
+  const handleAddAwayPlayer = () => {
+    if (newAwayPlayer.name && matchId) {
+      addPlayerMutation.mutate({
+        matchId,
+        name: newAwayPlayer.name,
+        position: newAwayPlayer.position,
+        jerseyNumber: newAwayPlayer.jerseyNumber ? parseInt(newAwayPlayer.jerseyNumber) : null,
+        team: "away",
+        photo: null,
+      });
+      setNewAwayPlayer({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+    }
+  };
+
+  const handleAddSponsor = () => {
+    if (newSponsor.name && matchId) {
+      addSponsorMutation.mutate({
+        matchId,
+        name: newSponsor.name,
+        logo: newSponsor.logo || "https://via.placeholder.com/150",
+        link: null,
+      });
+      setNewSponsor({ name: "", logo: "" });
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-2">{t("match.notFound")}</h2>
+          <Link href="/">
+            <Button>{t("common.backToHome")}</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const homePlayers = data.players.filter((p: Player) => p.team === "home");
+  const awayPlayers = data.players.filter((p: Player) => p.team === "away");
+  const sponsors = data.sponsors;
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="border-b">
+        <div className="max-w-4xl mx-auto px-4 md:px-6 py-6">
+          <Link href={`/match/${matchId}`}>
+            <Button variant="ghost" className="gap-2 mb-4" data-testid="button-back">
+              <ArrowLeft className="h-4 w-4" />
+              Terug
+            </Button>
+          </Link>
+          <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
+            Wedstrijd Bewerken
+          </h1>
+        </div>
+      </div>
+
+      <div className="max-w-4xl mx-auto px-4 md:px-6 py-8 space-y-6">
+        {/* Match Details */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Wedstrijd Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="homeTeam">Thuisploeg</Label>
+                <Input
+                  id="homeTeam"
+                  value={matchData.homeTeam}
+                  onChange={(e) => setMatchData({ ...matchData, homeTeam: e.target.value })}
+                  data-testid="input-home-team"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="awayTeam">Uitploeg</Label>
+                <Input
+                  id="awayTeam"
+                  value={matchData.awayTeam}
+                  onChange={(e) => setMatchData({ ...matchData, awayTeam: e.target.value })}
+                  data-testid="input-away-team"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="date">Datum</Label>
+                <Input
+                  id="date"
+                  type="date"
+                  value={matchData.date}
+                  onChange={(e) => setMatchData({ ...matchData, date: e.target.value })}
+                  data-testid="input-date"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="time">Tijd</Label>
+                <Input
+                  id="time"
+                  type="time"
+                  value={matchData.time}
+                  onChange={(e) => setMatchData({ ...matchData, time: e.target.value })}
+                  data-testid="input-time"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="venue">Locatie</Label>
+              <Input
+                id="venue"
+                value={matchData.venue}
+                onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
+                data-testid="input-venue"
+              />
+            </div>
+
+            <Button 
+              onClick={handleUpdateMatch} 
+              disabled={updateMatchMutation.isPending}
+              data-testid="button-update-match"
+            >
+              {updateMatchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              Wedstrijd Bijwerken
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Players */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Spelers</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Tabs defaultValue="home">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="home" data-testid="tab-home-players">
+                  {matchData.homeTeam || "Thuisploeg"}
+                </TabsTrigger>
+                <TabsTrigger value="away" data-testid="tab-away-players">
+                  {matchData.awayTeam || "Uitploeg"}
+                </TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="home" className="space-y-4">
+                <div className="space-y-2">
+                  {homePlayers.map((player) => (
+                    <div key={player.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <span className="font-semibold">{player.name}</span>
+                        {player.jerseyNumber && <Badge variant="outline" className="ml-2">#{player.jerseyNumber}</Badge>}
+                        <div className="text-sm text-muted-foreground">{player.position}</div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deletePlayerMutation.mutate(player.id)}
+                        data-testid={`button-delete-player-${player.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t pt-4 space-y-4">
+                  <h4 className="font-semibold">Speler Toevoegen</h4>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Input
+                      placeholder="Naam"
+                      value={newHomePlayer.name}
+                      onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
+                      data-testid="input-new-home-player-name"
+                    />
+                    <Select
+                      value={newHomePlayer.position}
+                      onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
+                    >
+                      <SelectTrigger data-testid="select-new-home-player-position">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {positions.map((pos) => (
+                          <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      placeholder="Nr."
+                      type="number"
+                      value={newHomePlayer.jerseyNumber}
+                      onChange={(e) => setNewHomePlayer({ ...newHomePlayer, jerseyNumber: e.target.value })}
+                      data-testid="input-new-home-player-number"
+                    />
+                  </div>
+                  <Button onClick={handleAddHomePlayer} disabled={!newHomePlayer.name || addPlayerMutation.isPending} data-testid="button-add-home-player">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Toevoegen
+                  </Button>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="away" className="space-y-4">
+                <div className="space-y-2">
+                  {awayPlayers.map((player) => (
+                    <div key={player.id} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div>
+                        <span className="font-semibold">{player.name}</span>
+                        {player.jerseyNumber && <Badge variant="outline" className="ml-2">#{player.jerseyNumber}</Badge>}
+                        <div className="text-sm text-muted-foreground">{player.position}</div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deletePlayerMutation.mutate(player.id)}
+                        data-testid={`button-delete-player-${player.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t pt-4 space-y-4">
+                  <h4 className="font-semibold">Speler Toevoegen</h4>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Input
+                      placeholder="Naam"
+                      value={newAwayPlayer.name}
+                      onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
+                      data-testid="input-new-away-player-name"
+                    />
+                    <Select
+                      value={newAwayPlayer.position}
+                      onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
+                    >
+                      <SelectTrigger data-testid="select-new-away-player-position">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {positions.map((pos) => (
+                          <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      placeholder="Nr."
+                      type="number"
+                      value={newAwayPlayer.jerseyNumber}
+                      onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, jerseyNumber: e.target.value })}
+                      data-testid="input-new-away-player-number"
+                    />
+                  </div>
+                  <Button onClick={handleAddAwayPlayer} disabled={!newAwayPlayer.name || addPlayerMutation.isPending} data-testid="button-add-away-player">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Toevoegen
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
+          </CardContent>
+        </Card>
+
+        {/* Sponsors */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Sponsors</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="space-y-2">
+              {sponsors.map((sponsor) => (
+                <div key={sponsor.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  <div className="flex items-center gap-3">
+                    {sponsor.logo && <img src={sponsor.logo} alt={sponsor.name} className="h-10 w-10 object-contain" />}
+                    <span className="font-semibold">{sponsor.name}</span>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => deleteSponsorMutation.mutate(sponsor.id)}
+                    data-testid={`button-delete-sponsor-${sponsor.id}`}
+                  >
+                    <Trash2 className="h-4 w-4 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t pt-4 space-y-4">
+              <h4 className="font-semibold">Sponsor Toevoegen</h4>
+              <div className="grid grid-cols-2 gap-2">
+                <Input
+                  placeholder="Naam"
+                  value={newSponsor.name}
+                  onChange={(e) => setNewSponsor({ ...newSponsor, name: e.target.value })}
+                  data-testid="input-new-sponsor-name"
+                />
+                <Input
+                  placeholder="Logo URL"
+                  value={newSponsor.logo}
+                  onChange={(e) => setNewSponsor({ ...newSponsor, logo: e.target.value })}
+                  data-testid="input-new-sponsor-logo"
+                />
+              </div>
+              <Button onClick={handleAddSponsor} disabled={!newSponsor.name || addSponsorMutation.isPending} data-testid="button-add-sponsor">
+                <Plus className="h-4 w-4 mr-2" />
+                Toevoegen
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

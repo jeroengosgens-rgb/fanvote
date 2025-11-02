@@ -120,8 +120,11 @@ export const commentReactions = pgTable("comment_reactions", {
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
 });
+export const updateMatchSchema = insertMatchSchema.partial();
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });
+export const updatePlayerSchema = insertPlayerSchema.omit({ matchId: true }).partial();
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
+export const updateSponsorSchema = insertSponsorSchema.omit({ matchId: true }).partial();
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
 export const insertPartnerSchema = createInsertSchema(partners).omit({ id: true });
 export const updatePartnerSchema = insertPartnerSchema.partial();
@@ -132,10 +135,13 @@ export const updateCommentSchema = insertCommentSchema.pick({ content: true });
 export const insertCommentReactionSchema = createInsertSchema(commentReactions).omit({ id: true, createdAt: true });
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
+export type UpdateMatch = z.infer<typeof updateMatchSchema>;
 export type Match = typeof matches.$inferSelect;
 export type InsertPlayer = z.infer<typeof insertPlayerSchema>;
+export type UpdatePlayer = z.infer<typeof updatePlayerSchema>;
 export type Player = typeof players.$inferSelect;
 export type InsertSponsor = z.infer<typeof insertSponsorSchema>;
+export type UpdateSponsor = z.infer<typeof updateSponsorSchema>;
 export type Sponsor = typeof sponsors.$inferSelect;
 export type InsertVote = z.infer<typeof insertVoteSchema>;
 export type Vote = typeof votes.$inferSelect;

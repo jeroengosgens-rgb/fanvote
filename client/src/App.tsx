@@ -9,6 +9,7 @@ import Home from "@/pages/Home";
 import MatchDetail from "@/pages/MatchDetail";
 import MatchResult from "@/pages/MatchResult";
 import AddMatch from "@/pages/AddMatch";
+import EditMatch from "@/pages/EditMatch";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -17,6 +18,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/match/:id" component={MatchDetail} />
       <Route path="/match/:id/results" component={MatchResult} />
+      <Route path="/match/:id/edit" component={EditMatch} />
       <Route path="/add-match" component={AddMatch} />
       <Route component={NotFound} />
     </Switch>

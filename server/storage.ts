@@ -1,10 +1,13 @@
 import { 
   type Match, 
   type InsertMatch,
+  type UpdateMatch,
   type Player,
   type InsertPlayer,
+  type UpdatePlayer,
   type Sponsor,
   type InsertSponsor,
+  type UpdateSponsor,
   type Vote,
   type InsertVote,
   type Partner,
@@ -46,14 +49,21 @@ export interface IStorage {
   getAllMatches(): Promise<Match[]>;
   getMatch(id: string): Promise<Match | undefined>;
   createMatch(match: InsertMatch): Promise<Match>;
+  updateMatch(id: string, match: UpdateMatch): Promise<Match | undefined>;
   
   // Players
   getPlayersByMatch(matchId: string): Promise<Player[]>;
+  getPlayer(id: string): Promise<Player | undefined>;
   createPlayer(player: InsertPlayer): Promise<Player>;
+  updatePlayer(id: string, player: UpdatePlayer): Promise<Player | undefined>;
+  deletePlayer(id: string): Promise<boolean>;
   
   // Sponsors
   getSponsorsByMatch(matchId: string): Promise<Sponsor[]>;
+  getSponsor(id: string): Promise<Sponsor | undefined>;
   createSponsor(sponsor: InsertSponsor): Promise<Sponsor>;
+  updateSponsor(id: string, sponsor: UpdateSponsor): Promise<Sponsor | undefined>;
+  deleteSponsor(id: string): Promise<boolean>;
   
   // Votes
   getVotesByMatch(matchId: string): Promise<Vote[]>;
@@ -158,11 +168,24 @@ export class MemStorage implements IStorage {
     return match;
   }
 
+  async updateMatch(id: string, updateMatch: UpdateMatch): Promise<Match | undefined> {
+    const existing = this.matches.get(id);
+    if (!existing) return undefined;
+    
+    const updated: Match = { ...existing, ...updateMatch };
+    this.matches.set(id, updated);
+    return updated;
+  }
+
   // Players
   async getPlayersByMatch(matchId: string): Promise<Player[]> {
     return Array.from(this.players.values()).filter(
       (player) => player.matchId === matchId
     );
+  }
+
+  async getPlayer(id: string): Promise<Player | undefined> {
+    return this.players.get(id);
   }
 
   async createPlayer(insertPlayer: InsertPlayer): Promise<Player> {
@@ -177,11 +200,28 @@ export class MemStorage implements IStorage {
     return player;
   }
 
+  async updatePlayer(id: string, updatePlayer: UpdatePlayer): Promise<Player | undefined> {
+    const existing = this.players.get(id);
+    if (!existing) return undefined;
+    
+    const updated: Player = { ...existing, ...updatePlayer };
+    this.players.set(id, updated);
+    return updated;
+  }
+
+  async deletePlayer(id: string): Promise<boolean> {
+    return this.players.delete(id);
+  }
+
   // Sponsors
   async getSponsorsByMatch(matchId: string): Promise<Sponsor[]> {
     return Array.from(this.sponsors.values()).filter(
       (sponsor) => sponsor.matchId === matchId
     );
+  }
+
+  async getSponsor(id: string): Promise<Sponsor | undefined> {
+    return this.sponsors.get(id);
   }
 
   async createSponsor(insertSponsor: InsertSponsor): Promise<Sponsor> {
@@ -193,6 +233,19 @@ export class MemStorage implements IStorage {
     };
     this.sponsors.set(id, sponsor);
     return sponsor;
+  }
+
+  async updateSponsor(id: string, updateSponsor: UpdateSponsor): Promise<Sponsor | undefined> {
+    const existing = this.sponsors.get(id);
+    if (!existing) return undefined;
+    
+    const updated: Sponsor = { ...existing, ...updateSponsor };
+    this.sponsors.set(id, updated);
+    return updated;
+  }
+
+  async deleteSponsor(id: string): Promise<boolean> {
+    return this.sponsors.delete(id);
   }
 
   // Votes
@@ -348,9 +401,23 @@ export class DbStorage implements IStorage {
     return results[0];
   }
 
+  async updateMatch(id: string, updateMatch: UpdateMatch): Promise<Match | undefined> {
+    const results = await this.db
+      .update(matches)
+      .set(updateMatch)
+      .where(eq(matches.id, id))
+      .returning();
+    return results[0];
+  }
+
   // Players
   async getPlayersByMatch(matchId: string): Promise<Player[]> {
     return await this.db.select().from(players).where(eq(players.matchId, matchId));
+  }
+
+  async getPlayer(id: string): Promise<Player | undefined> {
+    const results = await this.db.select().from(players).where(eq(players.id, id));
+    return results[0];
   }
 
   async createPlayer(insertPlayer: InsertPlayer): Promise<Player> {
@@ -358,14 +425,47 @@ export class DbStorage implements IStorage {
     return results[0];
   }
 
+  async updatePlayer(id: string, updatePlayer: UpdatePlayer): Promise<Player | undefined> {
+    const results = await this.db
+      .update(players)
+      .set(updatePlayer)
+      .where(eq(players.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deletePlayer(id: string): Promise<boolean> {
+    const results = await this.db.delete(players).where(eq(players.id, id)).returning();
+    return results.length > 0;
+  }
+
   // Sponsors
   async getSponsorsByMatch(matchId: string): Promise<Sponsor[]> {
     return await this.db.select().from(sponsors).where(eq(sponsors.matchId, matchId));
   }
 
+  async getSponsor(id: string): Promise<Sponsor | undefined> {
+    const results = await this.db.select().from(sponsors).where(eq(sponsors.id, id));
+    return results[0];
+  }
+
   async createSponsor(insertSponsor: InsertSponsor): Promise<Sponsor> {
     const results = await this.db.insert(sponsors).values(insertSponsor).returning();
     return results[0];
+  }
+
+  async updateSponsor(id: string, updateSponsor: UpdateSponsor): Promise<Sponsor | undefined> {
+    const results = await this.db
+      .update(sponsors)
+      .set(updateSponsor)
+      .where(eq(sponsors.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deleteSponsor(id: string): Promise<boolean> {
+    const results = await this.db.delete(sponsors).where(eq(sponsors.id, id)).returning();
+    return results.length > 0;
   }
 
   // Votes

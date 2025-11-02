@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2, Pencil } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -137,6 +137,11 @@ export default function MatchDetail() {
                 >
                   {t("match.voteNow")}
                 </Button>
+                <Link href={`/match/${matchId}/edit`}>
+                  <Button variant="outline" size="icon" data-testid="button-edit-match">
+                    <Pencil className="h-4 w-4" />
+                  </Button>
+                </Link>
                 <FollowButton matchId={match.id} showCount={false} variant="outline" size="icon" />
                 <ShareButton 
                   matchId={match.id}
