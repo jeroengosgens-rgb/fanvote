@@ -51,11 +51,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to fetch user" });
     }
   });
-  // Get all matches
+  // Get all matches with dynamic status
   app.get("/api/matches", async (_req, res) => {
     try {
       const matches = await storage.getAllMatches();
-      res.json(matches);
+      
+      // Update match status dynamically based on current time
+      const matchesWithStatus = matches.map(match => ({
+        ...match,
+        status: getMatchStatus(match.matchDateTime)
+      }));
+      
+      res.json(matchesWithStatus);
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch matches" });
     }

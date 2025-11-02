@@ -132,12 +132,19 @@ export default function AddMatch() {
       }))
     ];
 
+    // Construct matchDateTime from date and time
+    let matchDateTime = null;
+    if (matchData.date && matchData.time) {
+      matchDateTime = new Date(`${matchData.date}T${matchData.time}`).toISOString();
+    }
+
     const matchPayload = {
       homeTeam: homeFullName,
       awayTeam: awayFullName,
       homeTeamLogo: matchData.homeTeamLogo || null,
       awayTeamLogo: matchData.awayTeamLogo || null,
       date: `${matchData.date} ${matchData.time}`,
+      matchDateTime: matchDateTime,
       venue: matchData.venue,
       status: "upcoming",
       players,

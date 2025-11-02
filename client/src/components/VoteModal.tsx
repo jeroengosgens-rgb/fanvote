@@ -59,6 +59,21 @@ export default function VoteModal({
   const homePlayers = allPlayers.filter((p: Player) => p.team === "home");
   const awayPlayers = allPlayers.filter((p: Player) => p.team === "away");
 
+  // Check if voting is still open
+  const checkVotingOpen = (): boolean => {
+    if (!matchData?.match?.matchDateTime) {
+      return true; // Allow voting for legacy matches without datetime
+    }
+    
+    const now = new Date();
+    const matchStart = new Date(matchData.match.matchDateTime);
+    const votingDeadline = new Date(matchStart.getTime() + 3 * 60 * 60 * 1000); // Match + 2h + 1h grace
+    
+    return now >= matchStart && now < votingDeadline;
+  };
+
+  const votingOpen = checkVotingOpen();
+
   const handleVoteChange = (playerId: string, position: "best" | "secondBest" | "thirdBest") => {
     // Clear this position if another player had it
     const newSelection = { ...selectedPlayers };
@@ -222,6 +237,15 @@ export default function VoteModal({
           <div className="flex items-center justify-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <span className="ml-3 text-muted-foreground">Spelers laden...</span>
+          </div>
+        ) : !votingOpen ? (
+          <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-6 max-w-md">
+              <h3 className="text-lg font-semibold text-destructive mb-2">Stemmen Gesloten</h3>
+              <p className="text-sm text-muted-foreground">
+                Het stemmen voor deze wedstrijd is gesloten. Stemmen sluit 1 uur na het einde van de wedstrijd.
+              </p>
+            </div>
           </div>
         ) : (
         <div className="space-y-4 flex-1 overflow-hidden flex flex-col">
