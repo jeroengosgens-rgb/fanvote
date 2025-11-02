@@ -79,7 +79,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const players = await storage.getPlayersByMatch(req.params.id);
       const sponsors = await storage.getSponsorsByMatch(req.params.id);
 
-      res.json({ match, players, sponsors });
+      // Update match status dynamically based on current time
+      const matchWithStatus = {
+        ...match,
+        status: getMatchStatus(match.matchDateTime)
+      };
+
+      res.json({ match: matchWithStatus, players, sponsors });
     } catch (error) {
       res.status(500).json({ error: "Failed to fetch match" });
     }
@@ -253,8 +259,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Not enough players to show results" });
       }
 
+      // Update match status dynamically based on current time
+      const matchWithStatus = {
+        ...match,
+        status: getMatchStatus(match.matchDateTime)
+      };
+
       res.json({
-        match,
+        match: matchWithStatus,
         winner: playersWithPoints[0],
         secondPlace: playersWithPoints[1],
         thirdPlace: playersWithPoints[2],

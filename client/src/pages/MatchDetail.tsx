@@ -169,16 +169,18 @@ export default function MatchDetail() {
         </div>
 
         <div className="space-y-8">
-          <section>
-            <h2 className="text-2xl font-bold mb-4">{t("match.rankings")}</h2>
-            {rankings && rankings.length > 0 ? (
-              <RankingsLeaderboard rankings={rankings} />
-            ) : (
-              <div className="text-center py-12 bg-card rounded-md border">
-                <p className="text-muted-foreground">{t("match.noVotes")}</p>
-              </div>
-            )}
-          </section>
+          {match.status !== "upcoming" && (
+            <section>
+              <h2 className="text-2xl font-bold mb-4">{t("match.rankings")}</h2>
+              {rankings && rankings.length > 0 ? (
+                <RankingsLeaderboard rankings={rankings} />
+              ) : (
+                <div className="text-center py-12 bg-card rounded-md border">
+                  <p className="text-muted-foreground">{t("match.noVotes")}</p>
+                </div>
+              )}
+            </section>
+          )}
 
           <section>
             <h2 className="text-2xl font-bold mb-4">{t("match.teamsPlayers")}</h2>
