@@ -105,6 +105,14 @@ const translations = {
     // Hero Section
     "hero.title": "Vote for the Best Player",
     "hero.subtitle": "Join thousands of fans rating players in every match",
+    "hero.voteFor": "Vote for the",
+    "hero.bestPlayers": "Best Players",
+    "hero.description": "Join thousands of fans rating players in every match",
+    "hero.top3": "Top 3 Players",
+    "hero.voteForFavorites": "Vote for your favorites",
+    "hero.realtimeRankings": "Real-time rankings",
+    "hero.global": "Global Rankings",
+    "hero.globalCommunity": "Global community",
     "hero.top3Title": "Top 3 Players",
     "hero.top3Desc": "See who's leading the rankings",
     "hero.liveTitle": "Live Matches",
@@ -118,10 +126,19 @@ const translations = {
     "tabs.live": "Live",
     "tabs.finished": "Finished",
     
+    // Filters
+    "filter.all": "All",
+    "filter.live": "Live",
+    "filter.upcoming": "Upcoming",
+    "filter.completed": "Completed",
+    
     // Match Groups
     "group.liveMatches": "Live Matches",
     "group.upcoming": "Upcoming",
     "group.finished": "Finished Matches",
+    "match.upcomingMatches": "Upcoming Matches",
+    "match.liveMatches": "Live Matches",
+    "match.finishedMatches": "Finished Matches",
     
     // Partners
     "partners.title": "Our Partners",
@@ -231,6 +248,14 @@ const translations = {
     // Hero Section
     "hero.title": "Stem op de Beste Speler",
     "hero.subtitle": "Sluit je aan bij duizenden fans die spelers beoordelen in elke wedstrijd",
+    "hero.voteFor": "Stem op de",
+    "hero.bestPlayers": "Beste Spelers",
+    "hero.description": "Sluit je aan bij duizenden fans die spelers beoordelen in elke wedstrijd",
+    "hero.top3": "Top 3 Spelers",
+    "hero.voteForFavorites": "Stem op je favorieten",
+    "hero.realtimeRankings": "Real-time rankings",
+    "hero.global": "Wereldwijde Rankings",
+    "hero.globalCommunity": "Wereldwijde community",
     "hero.top3Title": "Top 3 Spelers",
     "hero.top3Desc": "Zie wie de rankings leidt",
     "hero.liveTitle": "Live Wedstrijden",
@@ -244,10 +269,19 @@ const translations = {
     "tabs.live": "Live",
     "tabs.finished": "Afgelopen",
     
+    // Filters
+    "filter.all": "Alle",
+    "filter.live": "Live",
+    "filter.upcoming": "Binnenkort",
+    "filter.completed": "Afgelopen",
+    
     // Match Groups
     "group.liveMatches": "Live Wedstrijden",
     "group.upcoming": "Binnenkort",
     "group.finished": "Afgelopen Wedstrijden",
+    "match.upcomingMatches": "Aankomende Wedstrijden",
+    "match.liveMatches": "Live Wedstrijden",
+    "match.finishedMatches": "Afgelopen Wedstrijden",
     
     // Partners
     "partners.title": "Onze Partners",
