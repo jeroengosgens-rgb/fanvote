@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useRoute, Link } from "wouter";
 import { ArrowLeft, Users, Loader2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -7,11 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
+import VoteModal from "@/components/VoteModal";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
 export default function MatchDetail() {
   const [, params] = useRoute("/match/:id");
   const matchId = params?.id;
+  const [voteModalOpen, setVoteModalOpen] = useState(false);
 
   // Fetch match data
   const { data: matchData, isLoading: isLoadingMatch } = useQuery<{ match: Match; players: Player[]; sponsors: Sponsor[] }>({
@@ -58,6 +61,24 @@ export default function MatchDetail() {
   const homePlayers = players.filter((p: Player) => p.team === "home");
   const awayPlayers = players.filter((p: Player) => p.team === "away");
 
+  const handleSubmitVote = async (bestId: string, secondBestId: string, thirdBestId: string) => {
+    const sessionId = sessionStorage.getItem("sessionId") || crypto.randomUUID();
+    sessionStorage.setItem("sessionId", sessionId);
+
+    const response = await fetch(`/api/matches/${matchId}/vote`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sessionId, bestPlayerId: bestId, secondBestPlayerId: secondBestId, thirdBestPlayerId: thirdBestId }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Failed to submit vote");
+    }
+
+    return response.json();
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b">
@@ -96,10 +117,26 @@ export default function MatchDetail() {
               <div className="text-sm text-muted-foreground" data-testid="text-venue">
                 {match.venue}
               </div>
+              <Button 
+                onClick={() => setVoteModalOpen(true)}
+                className="mt-2"
+                data-testid={`button-vote-${matchId}`}
+              >
+                Stem Nu
+              </Button>
             </div>
           </div>
         </div>
       </div>
+
+      <VoteModal
+        open={voteModalOpen}
+        onClose={() => setVoteModalOpen(false)}
+        matchId={matchId || ""}
+        homeTeam={match.homeTeam}
+        awayTeam={match.awayTeam}
+        onSubmitVote={handleSubmitVote}
+      />
 
       <SponsorBar sponsors={sponsors} />
 
