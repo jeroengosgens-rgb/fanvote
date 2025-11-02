@@ -96,6 +96,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { players, sponsors, ...matchData } = req.body;
 
+      console.log("Creating match with data:", JSON.stringify(matchData, null, 2));
+
       // Validate match data
       const validatedMatch = insertMatchSchema.parse(matchData);
       
@@ -125,8 +127,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.status(201).json(match);
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error creating match:", error);
+      if (error.name === 'ZodError') {
+        console.error("Zod validation errors:", JSON.stringify(error.errors, null, 2));
+        return res.status(400).json({ 
+          error: "Validatiefout", 
+          details: error.errors 
+        });
+      }
       res.status(400).json({ error: "Failed to create match" });
     }
   });
