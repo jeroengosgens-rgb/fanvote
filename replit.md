@@ -80,7 +80,7 @@ Preferred communication style: Simple, everyday language.
 - UUID primary keys using PostgreSQL's gen_random_uuid() function
 
 **Data Models**
-- **Matches**: Core entity storing team info, logos, date, venue, and status
+- **Matches**: Core entity storing team info, logos, date (text for display), matchDateTime (timestamp for calculations), venue, and status (dynamically calculated)
 - **Players**: Linked to matches, stores name, position, jersey number, team, and photo
 - **Sponsors**: Match-specific sponsors with logo and optional link
 - **Votes**: Session-based voting records with three player selections (best, second, third)
@@ -102,6 +102,9 @@ Preferred communication style: Simple, everyday language.
 - One vote per session per match (enforced by unique database index and pre-insert validation)
 - Three-tier voting system: best, second best, third best players
 - Duplicate votes rejected with clear error message
+- Voting deadline: closes 3 hours after match start (2h match duration + 1h grace period)
+- Voting opens when match starts (matchDateTime) and closes automatically based on timestamp
+- Legacy matches without matchDateTime allow voting indefinitely
 - No user authentication currently implemented
 
 ### External Dependencies
@@ -162,6 +165,14 @@ Preferred communication style: Simple, everyday language.
 - **2025-11-01**: Added `/api/matches/:id/rankings` API endpoint that returns detailed vote statistics (bestVotes, secondBestVotes, thirdBestVotes, totalPoints) for all players in a specific match
 - **2025-11-01**: Updated MatchDetail page to fetch real match-specific rankings from database instead of using hardcoded mock data
 - **2025-11-01**: Enhanced MatchDetail page to display jersey numbers in Teams & Players tab using same badge styling as VoteModal
+- **2025-11-02**: Implemented voting deadline system: added matchDateTime timestamp field to matches table for precise match start tracking
+- **2025-11-02**: Created helper functions getMatchStatus() and isVotingOpen() to automatically determine match status (upcoming/live/finished) and voting availability based on current time
+- **2025-11-02**: Voting automatically closes 3 hours after match start (2h match duration + 1h grace period) enforced by backend validation
+- **2025-11-02**: Updated VoteModal to display "Stemmen Gesloten" error message with destructive styling when voting deadline has passed
+- **2025-11-02**: Modified AddMatch form to construct ISO timestamp from date/time inputs for matchDateTime field
+- **2025-11-02**: GET /api/matches route now dynamically calculates match status based on current time vs matchDateTime (no longer relies on static status field)
+- **2025-11-02**: Added vote button to MatchDetail page header enabling users to open VoteModal directly from match detail view
+- **2025-11-02**: Verified voting deadline flow with end-to-end Playwright tests: closed matches show error, open matches show voting form
 
 ## Design Choices
 
@@ -174,3 +185,6 @@ Preferred communication style: Simple, everyday language.
 - **Footer**: F1-inspired design with dark background (#15151e), blue top border, app download badges (40px × 135px), pure white navigation links, smooth scroll to partners section, social media icons, and copyright text
 - **Match Cards**: Light blue border and shadow for visual impact, flexbox layout ensures action buttons align at equal height regardless of content variation
 - **Search Functionality**: Real-time team name search with Search icon, filters homeTeam and awayTeam fields case-insensitively, combines with status filters for precise results
+- **Voting Deadline**: Automatic time-based voting closure at 3 hours post-match start (2h duration + 1h grace), calculated server-side using matchDateTime timestamp
+- **Dual Date Fields**: date (text) for display formatting, matchDateTime (timestamp) for deadline calculations and status determination
+- **Dynamic Match Status**: Status calculated in real-time based on current time relative to matchDateTime (upcoming: before start, live: 0-2h after start, finished: 2h+ after start)
