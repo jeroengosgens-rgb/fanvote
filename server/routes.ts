@@ -4,6 +4,38 @@ import { storage } from "./storage";
 import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
+// Helper functions for match status and voting deadlines
+function getMatchStatus(matchDateTime: Date | null): 'upcoming' | 'live' | 'finished' {
+  if (!matchDateTime) {
+    return 'upcoming'; // Default to upcoming if no datetime is set
+  }
+  
+  const now = new Date();
+  const matchStart = new Date(matchDateTime);
+  const matchEnd = new Date(matchStart.getTime() + 2 * 60 * 60 * 1000); // Match + 2 hours
+  
+  if (now < matchStart) {
+    return 'upcoming';
+  } else if (now >= matchStart && now <= matchEnd) {
+    return 'live';
+  } else {
+    return 'finished';
+  }
+}
+
+function isVotingOpen(matchDateTime: Date | null): boolean {
+  if (!matchDateTime) {
+    return true; // Allow voting for legacy matches without datetime
+  }
+  
+  const now = new Date();
+  const matchStart = new Date(matchDateTime);
+  const votingDeadline = new Date(matchStart.getTime() + 3 * 60 * 60 * 1000); // Match + 2h duration + 1h grace period
+  
+  // Voting is open if match has started and deadline hasn't passed
+  return now >= matchStart && now < votingDeadline;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
   await setupAuth(app);
@@ -96,6 +128,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const match = await storage.getMatch(matchId);
       if (!match) {
         return res.status(404).json({ error: "Match not found" });
+      }
+
+      // Check if voting is still open (1 hour after match end)
+      if (!isVotingOpen(match.matchDateTime)) {
+        return res.status(403).json({ error: "Stemmen is gesloten voor deze wedstrijd" });
       }
 
       // Check if user already voted

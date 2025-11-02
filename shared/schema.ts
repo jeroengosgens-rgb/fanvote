@@ -10,6 +10,7 @@ export const matches = pgTable("matches", {
   homeTeamLogo: text("home_team_logo"),
   awayTeamLogo: text("away_team_logo"),
   date: text("date").notNull(),
+  matchDateTime: timestamp("match_date_time"),
   venue: text("venue").notNull(),
   status: text("status").notNull().default("upcoming"),
 });
