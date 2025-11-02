@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema } from "@shared/schema";
+import { insertMatchSchema, insertPlayerSchema, insertSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Helper functions for match status and voting deadlines
@@ -341,6 +341,224 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting partner:", error);
       res.status(500).json({ error: "Failed to delete partner" });
+    }
+  });
+
+  // ============== ENGAGEMENT ROUTES ==============
+
+  // Get follow status and count for a match
+  app.get("/api/matches/:matchId/follows", async (req, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = (req as any).user?.claims?.sub;
+      
+      const count = await storage.getFollowCountByMatch(matchId);
+      const isFollowing = userId ? !!(await storage.getFollowByUserAndMatch(userId, matchId)) : false;
+      
+      res.json({ count, isFollowing });
+    } catch (error) {
+      console.error("Error fetching follows:", error);
+      res.status(500).json({ error: "Failed to fetch follows" });
+    }
+  });
+
+  // Follow a match
+  app.post("/api/matches/:matchId/follow", isAuthenticated, async (req: any, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Check if already following
+      const existing = await storage.getFollowByUserAndMatch(userId, matchId);
+      if (existing) {
+        return res.status(400).json({ error: "Already following this match" });
+      }
+      
+      const validated = insertFollowSchema.parse({ userId, matchId });
+      const follow = await storage.createFollow(validated);
+      res.status(201).json(follow);
+    } catch (error: any) {
+      console.error("Error creating follow:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid follow data" });
+      }
+      res.status(500).json({ error: "Failed to follow match" });
+    }
+  });
+
+  // Unfollow a match
+  app.delete("/api/matches/:matchId/follow", isAuthenticated, async (req: any, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      const deleted = await storage.deleteFollow(userId, matchId);
+      if (!deleted) {
+        return res.status(404).json({ error: "Follow not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting follow:", error);
+      res.status(500).json({ error: "Failed to unfollow match" });
+    }
+  });
+
+  // Get reactions for a match
+  app.get("/api/matches/:matchId/reactions", async (req, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = (req as any).user?.claims?.sub;
+      
+      const counts = await storage.getReactionCountsByMatch(matchId);
+      const userReaction = userId ? await storage.getReactionByUserAndMatch(userId, matchId) : null;
+      
+      res.json({ counts, userReaction: userReaction?.type || null });
+    } catch (error) {
+      console.error("Error fetching reactions:", error);
+      res.status(500).json({ error: "Failed to fetch reactions" });
+    }
+  });
+
+  // Add or update reaction to a match
+  app.post("/api/matches/:matchId/react", isAuthenticated, async (req: any, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = req.user.claims.sub;
+      const { type } = req.body;
+      
+      if (!type || !['like', 'love', 'fire', 'clap'].includes(type)) {
+        return res.status(400).json({ error: "Invalid reaction type" });
+      }
+      
+      // Check if user already reacted
+      const existing = await storage.getReactionByUserAndMatch(userId, matchId);
+      
+      let reaction;
+      if (existing) {
+        // Update existing reaction
+        reaction = await storage.updateReaction(userId, matchId, type);
+      } else {
+        // Create new reaction
+        const validated = insertReactionSchema.parse({ userId, matchId, type });
+        reaction = await storage.createReaction(validated);
+      }
+      
+      res.status(200).json(reaction);
+    } catch (error: any) {
+      console.error("Error creating/updating reaction:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid reaction data" });
+      }
+      res.status(500).json({ error: "Failed to react to match" });
+    }
+  });
+
+  // Remove reaction from a match
+  app.delete("/api/matches/:matchId/react", isAuthenticated, async (req: any, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = req.user.claims.sub;
+      
+      const deleted = await storage.deleteReaction(userId, matchId);
+      if (!deleted) {
+        return res.status(404).json({ error: "Reaction not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting reaction:", error);
+      res.status(500).json({ error: "Failed to remove reaction" });
+    }
+  });
+
+  // Get comments for a match
+  app.get("/api/matches/:matchId/comments", async (req, res) => {
+    try {
+      const { matchId } = req.params;
+      const comments = await storage.getCommentsByMatch(matchId);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ error: "Failed to fetch comments" });
+    }
+  });
+
+  // Add comment to a match
+  app.post("/api/matches/:matchId/comments", isAuthenticated, async (req: any, res) => {
+    try {
+      const { matchId } = req.params;
+      const userId = req.user.claims.sub;
+      const { content } = req.body;
+      
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ error: "Comment content is required" });
+      }
+      
+      const validated = insertCommentSchema.parse({ userId, matchId, content: content.trim() });
+      const comment = await storage.createComment(validated);
+      
+      // Fetch user data to return complete comment object
+      const user = await storage.getUser(userId);
+      res.status(201).json({ ...comment, user });
+    } catch (error: any) {
+      console.error("Error creating comment:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid comment data" });
+      }
+      res.status(500).json({ error: "Failed to create comment" });
+    }
+  });
+
+  // Update comment
+  app.patch("/api/comments/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      const { content } = req.body;
+      
+      if (!content || content.trim().length === 0) {
+        return res.status(400).json({ error: "Comment content is required" });
+      }
+      
+      // Check if comment exists and belongs to user
+      const existing = await storage.getComment(id);
+      if (!existing) {
+        return res.status(404).json({ error: "Comment not found" });
+      }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ error: "Not authorized to update this comment" });
+      }
+      
+      const comment = await storage.updateComment(id, content.trim());
+      res.json(comment);
+    } catch (error) {
+      console.error("Error updating comment:", error);
+      res.status(500).json({ error: "Failed to update comment" });
+    }
+  });
+
+  // Delete comment
+  app.delete("/api/comments/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Check if comment exists and belongs to user
+      const existing = await storage.getComment(id);
+      if (!existing) {
+        return res.status(404).json({ error: "Comment not found" });
+      }
+      if (existing.userId !== userId) {
+        return res.status(403).json({ error: "Not authorized to delete this comment" });
+      }
+      
+      const deleted = await storage.deleteComment(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Comment not found" });
+      }
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+      res.status(500).json({ error: "Failed to delete comment" });
     }
   });
 

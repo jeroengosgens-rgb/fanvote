@@ -117,6 +117,7 @@ export class MemStorage implements IStorage {
       firstName: userData.firstName ?? null,
       lastName: userData.lastName ?? null,
       profileImageUrl: userData.profileImageUrl ?? null,
+      role: userData.role ?? null,
       createdAt: existing?.createdAt ?? new Date(),
       updatedAt: new Date(),
     };
@@ -140,6 +141,7 @@ export class MemStorage implements IStorage {
       id,
       homeTeamLogo: insertMatch.homeTeamLogo ?? null,
       awayTeamLogo: insertMatch.awayTeamLogo ?? null,
+      matchDateTime: insertMatch.matchDateTime ?? null,
       status: insertMatch.status ?? "upcoming"
     };
     this.matches.set(id, match);
@@ -158,6 +160,7 @@ export class MemStorage implements IStorage {
     const player: Player = { 
       ...insertPlayer,
       id,
+      jerseyNumber: insertPlayer.jerseyNumber ?? null,
       photo: insertPlayer.photo ?? null
     };
     this.players.set(id, player);
@@ -216,7 +219,8 @@ export class MemStorage implements IStorage {
     const partner: Partner = { 
       ...insertPartner,
       id,
-      link: insertPartner.link ?? null
+      link: insertPartner.link ?? null,
+      displayOrder: insertPartner.displayOrder ?? 0
     };
     this.partners.set(id, partner);
     return partner;
@@ -233,6 +237,56 @@ export class MemStorage implements IStorage {
 
   async deletePartner(id: string): Promise<boolean> {
     return this.partners.delete(id);
+  }
+
+  // Engagement methods (not implemented for MemStorage - use DbStorage instead)
+  async getFollowsByMatch(_matchId: string): Promise<Follow[]> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getFollowByUserAndMatch(_userId: string, _matchId: string): Promise<Follow | undefined> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async createFollow(_follow: InsertFollow): Promise<Follow> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async deleteFollow(_userId: string, _matchId: string): Promise<boolean> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getFollowCountByMatch(_matchId: string): Promise<number> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getReactionsByMatch(_matchId: string): Promise<Reaction[]> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getReactionByUserAndMatch(_userId: string, _matchId: string): Promise<Reaction | undefined> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async createReaction(_reaction: InsertReaction): Promise<Reaction> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async updateReaction(_userId: string, _matchId: string, _type: string): Promise<Reaction | undefined> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async deleteReaction(_userId: string, _matchId: string): Promise<boolean> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getReactionCountsByMatch(_matchId: string): Promise<Record<string, number>> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getCommentsByMatch(_matchId: string): Promise<Array<Comment & { user: User }>> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getComment(_id: string): Promise<Comment | undefined> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async createComment(_comment: InsertComment): Promise<Comment> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async updateComment(_id: string, _content: string): Promise<Comment | undefined> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async deleteComment(_id: string): Promise<boolean> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
   }
 }
 
