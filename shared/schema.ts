@@ -106,6 +106,17 @@ export const comments = pgTable("comments", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// Comment reactions - users can react to individual comments (like only for now)
+export const commentReactions = pgTable("comment_reactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  commentId: varchar("comment_id").notNull(),
+  type: text("type").notNull().default("like"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueUserCommentReaction: uniqueIndex("unique_user_comment_reaction").on(table.userId, table.commentId),
+}));
+
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true });
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
@@ -116,6 +127,7 @@ export const insertFollowSchema = createInsertSchema(follows).omit({ id: true, c
 export const insertReactionSchema = createInsertSchema(reactions).omit({ id: true, createdAt: true });
 export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateCommentSchema = insertCommentSchema.pick({ content: true });
+export const insertCommentReactionSchema = createInsertSchema(commentReactions).omit({ id: true, createdAt: true });
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type Match = typeof matches.$inferSelect;
@@ -135,6 +147,8 @@ export type Reaction = typeof reactions.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type UpdateComment = z.infer<typeof updateCommentSchema>;
 export type Comment = typeof comments.$inferSelect;
+export type InsertCommentReaction = z.infer<typeof insertCommentReactionSchema>;
+export type CommentReaction = typeof commentReactions.$inferSelect;
 
 // User types (Replit Auth integration)
 export type UpsertUser = typeof users.$inferInsert;

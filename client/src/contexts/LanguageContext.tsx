@@ -27,7 +27,6 @@ const translations = {
     "common.delete": "Delete",
     "common.edit": "Edit",
     "common.backToMatches": "Back to Matches",
-    "common.backToHome": "Back to Home",
     
     // Auth
     "auth.login": "Log In",
@@ -61,7 +60,6 @@ const translations = {
     "match.position": "Position",
     "match.number": "Number",
     "match.jerseyNumber": "Jersey #",
-    "common.backToHome": "Back to Home",
     
     // Voting
     "vote.title": "Vote for Best Players",
@@ -99,6 +97,8 @@ const translations = {
     "comment.deleteError": "Could not delete comment. Please try again.",
     "comment.updateError": "Could not update comment. Please try again.",
     "comment.deleteConfirm": "Are you sure you want to delete this comment?",
+    "comment.like": "Like",
+    "comment.liked": "Liked",
     
     // Follow
     "follow.success": "Followed!",
@@ -176,7 +176,6 @@ const translations = {
     "common.delete": "Verwijderen",
     "common.edit": "Bewerken",
     "common.backToMatches": "Terug naar Wedstrijden",
-    "common.backToHome": "Terug naar Home",
     
     // Auth
     "auth.login": "Inloggen",
@@ -210,7 +209,6 @@ const translations = {
     "match.position": "Positie",
     "match.number": "Nummer",
     "match.jerseyNumber": "Rugnr.",
-    "common.backToHome": "Terug naar Home",
     
     // Voting
     "vote.title": "Stem op de Beste Spelers",
@@ -248,6 +246,8 @@ const translations = {
     "comment.deleteError": "Kon reactie niet verwijderen. Probeer het opnieuw.",
     "comment.updateError": "Kon reactie niet bijwerken. Probeer het opnieuw.",
     "comment.deleteConfirm": "Weet je zeker dat je deze reactie wilt verwijderen?",
+    "comment.like": "Vind ik leuk",
+    "comment.liked": "Vind ik leuk",
     
     // Follow
     "follow.success": "Gevolgd!",

@@ -19,6 +19,8 @@ import {
   type Comment,
   type InsertComment,
   type UpdateComment,
+  type CommentReaction,
+  type InsertCommentReaction,
   matches,
   players,
   sponsors,
@@ -27,7 +29,8 @@ import {
   users,
   follows,
   reactions,
-  comments
+  comments,
+  commentReactions
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -85,6 +88,13 @@ export interface IStorage {
   createComment(comment: InsertComment): Promise<Comment>;
   updateComment(id: string, content: string): Promise<Comment | undefined>;
   deleteComment(id: string): Promise<boolean>;
+  
+  // Comment Reactions
+  getCommentReactionsByComment(commentId: string): Promise<CommentReaction[]>;
+  getCommentReactionByUserAndComment(userId: string, commentId: string): Promise<CommentReaction | undefined>;
+  createCommentReaction(reaction: InsertCommentReaction): Promise<CommentReaction>;
+  deleteCommentReaction(userId: string, commentId: string): Promise<boolean>;
+  getCommentReactionCountsByComment(commentId: string): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -521,6 +531,35 @@ export class DbStorage implements IStorage {
   async deleteComment(id: string): Promise<boolean> {
     const results = await this.db.delete(comments).where(eq(comments.id, id)).returning();
     return results.length > 0;
+  }
+
+  // Comment Reactions
+  async getCommentReactionsByComment(commentId: string): Promise<CommentReaction[]> {
+    return await this.db.select().from(commentReactions).where(eq(commentReactions.commentId, commentId));
+  }
+
+  async getCommentReactionByUserAndComment(userId: string, commentId: string): Promise<CommentReaction | undefined> {
+    const results = await this.db.select().from(commentReactions).where(
+      and(eq(commentReactions.userId, userId), eq(commentReactions.commentId, commentId))
+    );
+    return results[0];
+  }
+
+  async createCommentReaction(insertReaction: InsertCommentReaction): Promise<CommentReaction> {
+    const results = await this.db.insert(commentReactions).values(insertReaction).returning();
+    return results[0];
+  }
+
+  async deleteCommentReaction(userId: string, commentId: string): Promise<boolean> {
+    const results = await this.db.delete(commentReactions).where(
+      and(eq(commentReactions.userId, userId), eq(commentReactions.commentId, commentId))
+    ).returning();
+    return results.length > 0;
+  }
+
+  async getCommentReactionCountsByComment(commentId: string): Promise<number> {
+    const results = await this.db.select().from(commentReactions).where(eq(commentReactions.commentId, commentId));
+    return results.length;
   }
 }
 

@@ -9,6 +9,7 @@ import { apiRequest, queryClient, getQueryFn } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
 import { nl } from "date-fns/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { CommentLikeButton } from "@/components/CommentLikeButton";
 
 interface CommentSectionProps {
   matchId: string;
@@ -296,30 +297,33 @@ export function CommentSection({ matchId }: CommentSectionProps) {
                         <p className="text-sm" data-testid={`comment-content-${comment.id}`}>
                           {comment.content}
                         </p>
-                        {isOwner && (
-                          <div className="flex gap-2 pt-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEditComment(comment)}
-                              data-testid={`button-edit-comment-${comment.id}`}
-                              className="h-7 gap-1.5"
-                            >
-                              <Edit2 className="h-3 w-3" />
-                              {t("common.edit")}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleDeleteComment(comment.id)}
-                              data-testid={`button-delete-comment-${comment.id}`}
-                              className="h-7 gap-1.5 text-destructive hover:text-destructive"
-                            >
-                              <Trash2 className="h-3 w-3" />
-                              {t("common.delete")}
-                            </Button>
-                          </div>
-                        )}
+                        <div className="flex gap-2 pt-1 flex-wrap">
+                          <CommentLikeButton commentId={comment.id} matchId={matchId} />
+                          {isOwner && (
+                            <>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleEditComment(comment)}
+                                data-testid={`button-edit-comment-${comment.id}`}
+                                className="h-7 gap-1.5"
+                              >
+                                <Edit2 className="h-3 w-3" />
+                                {t("common.edit")}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => handleDeleteComment(comment.id)}
+                                data-testid={`button-delete-comment-${comment.id}`}
+                                className="h-7 gap-1.5 text-destructive hover:text-destructive"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                {t("common.delete")}
+                              </Button>
+                            </>
+                          )}
+                        </div>
                       </>
                     )}
                   </div>

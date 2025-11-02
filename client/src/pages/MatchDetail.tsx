@@ -118,7 +118,14 @@ export default function MatchDetail() {
                 {t(`status.${match.status}`)}
               </Badge>
               <div className="text-sm text-muted-foreground" data-testid="text-date">
-                {match.date}
+                {match.matchDateTime ? new Date(match.matchDateTime).toLocaleString(undefined, {
+                  weekday: 'short',
+                  year: 'numeric',
+                  month: 'short',
+                  day: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                }) : match.date}
               </div>
               <div className="text-sm text-muted-foreground" data-testid="text-venue">
                 {match.venue}

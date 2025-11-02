@@ -570,6 +570,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get reaction count for a comment
+  app.get("/api/comments/:commentId/reactions", async (req, res) => {
+    try {
+      const { commentId } = req.params;
+      const userId = (req as any).user?.claims?.sub;
+      
+      const count = await storage.getCommentReactionCountsByComment(commentId);
+      const userReaction = userId ? await storage.getCommentReactionByUserAndComment(userId, commentId) : null;
+      
+      res.json({ count, hasReacted: !!userReaction });
+    } catch (error) {
+      console.error("Error fetching comment reactions:", error);
+      res.status(500).json({ error: "Failed to fetch comment reactions" });
+    }
+  });
+
+  // Add or toggle reaction to a comment
+  app.post("/api/comments/:commentId/react", isAuthenticated, async (req: any, res) => {
+    try {
+      const { commentId } = req.params;
+      const userId = req.user.claims.sub;
+      const type = "like"; // Only like for now
+      
+      // Check if user already reacted
+      const existing = await storage.getCommentReactionByUserAndComment(userId, commentId);
+      
+      if (existing) {
+        // Remove reaction (toggle off)
+        await storage.deleteCommentReaction(userId, commentId);
+        res.status(200).json({ removed: true });
+      } else {
+        // Create new reaction
+        const reaction = await storage.createCommentReaction({ userId, commentId, type });
+        res.status(201).json(reaction);
+      }
+    } catch (error: any) {
+      console.error("Error creating/removing comment reaction:", error);
+      res.status(500).json({ error: "Failed to react to comment" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
