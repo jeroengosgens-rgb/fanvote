@@ -49,6 +49,7 @@ Preferred communication style: Simple, everyday language.
 - **Footer**: F1-inspired design with app download badges, navigation, social media.
 - **Voting Deadline**: Automatic closure 3 hours post-match start, calculated server-side using `matchDateTime`.
 - **Dynamic Match Status**: Real-time status (upcoming, live, finished) based on `matchDateTime`.
+- **Match Editing**: Full CRUD support for matches, players, and sponsors. Edit page accessible via pencil icon on match detail page. Handles both legacy (date string) and new (matchDateTime) formats. Conditional updates preserve existing data when fields are empty.
 
 ## External Dependencies
 

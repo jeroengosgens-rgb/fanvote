@@ -108,10 +108,8 @@ export default function EditMatch() {
   // Update match mutation
   const updateMatchMutation = useMutation({
     mutationFn: async (updates: any) => {
-      return await apiRequest(`/api/matches/${matchId}`, {
-        method: "PATCH",
-        body: JSON.stringify(updates),
-      });
+      const response = await apiRequest("PATCH", `/api/matches/${matchId}`, updates);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
@@ -121,10 +119,10 @@ export default function EditMatch() {
         description: "De wedstrijd is succesvol bijgewerkt.",
       });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
         title: "Fout",
-        description: "Kon wedstrijd niet bijwerken.",
+        description: error?.message || "Kon wedstrijd niet bijwerken.",
         variant: "destructive",
       });
     },
@@ -133,10 +131,8 @@ export default function EditMatch() {
   // Add player mutation
   const addPlayerMutation = useMutation({
     mutationFn: async (player: any) => {
-      return await apiRequest("/api/players", {
-        method: "POST",
-        body: JSON.stringify(player),
-      });
+      const response = await apiRequest("POST", "/api/players", player);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
@@ -149,9 +145,8 @@ export default function EditMatch() {
   // Delete player mutation
   const deletePlayerMutation = useMutation({
     mutationFn: async (playerId: string) => {
-      return await apiRequest(`/api/players/${playerId}`, {
-        method: "DELETE",
-      });
+      const response = await apiRequest("DELETE", `/api/players/${playerId}`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
@@ -164,10 +159,8 @@ export default function EditMatch() {
   // Add sponsor mutation
   const addSponsorMutation = useMutation({
     mutationFn: async (sponsor: any) => {
-      return await apiRequest("/api/sponsors", {
-        method: "POST",
-        body: JSON.stringify(sponsor),
-      });
+      const response = await apiRequest("POST", "/api/sponsors", sponsor);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
@@ -180,9 +173,8 @@ export default function EditMatch() {
   // Delete sponsor mutation
   const deleteSponsorMutation = useMutation({
     mutationFn: async (sponsorId: string) => {
-      return await apiRequest(`/api/sponsors/${sponsorId}`, {
-        method: "DELETE",
-      });
+      const response = await apiRequest("DELETE", `/api/sponsors/${sponsorId}`);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
