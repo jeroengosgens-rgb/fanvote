@@ -30,9 +30,10 @@ function isVotingOpen(matchDateTime: Date | null): boolean {
   
   const now = new Date();
   const matchStart = new Date(matchDateTime);
-  const votingDeadline = new Date(matchStart.getTime() + 3 * 60 * 60 * 1000); // Match + 2h duration + 1h grace period
+  const matchEnd = new Date(matchStart.getTime() + 2 * 60 * 60 * 1000); // Match ends 2 hours after start
+  const votingDeadline = new Date(matchEnd.getTime() + 1 * 60 * 60 * 1000); // Voting closes 1 hour after match end
   
-  // Voting is open if match has started and deadline hasn't passed
+  // Voting is open from match start until 1 hour after match end
   return now >= matchStart && now < votingDeadline;
 }
 
