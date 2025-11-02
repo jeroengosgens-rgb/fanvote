@@ -4,6 +4,8 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShareButton } from "@/components/ShareButton";
+import { FollowButton } from "@/components/FollowButton";
+import { ReactionBar } from "@/components/ReactionBar";
 import type { Match, Player } from "@shared/schema";
 
 interface MatchCardProps {
@@ -115,31 +117,39 @@ export default function MatchCard({ match, playerCount, topPlayers = [], onVoteC
         )}
       </CardContent>
 
-      <CardFooter className="flex gap-2">
-        {match.status === "completed" ? (
-          <Link href={`/match/${match.id}/results`} className="flex-1">
+      <CardFooter className="flex flex-col gap-3">
+        <div className="flex gap-2 w-full">
+          {match.status === "completed" ? (
+            <Link href={`/match/${match.id}/results`} className="flex-1">
+              <Button 
+                className="w-full" 
+                variant="default"
+                data-testid={`button-view-results-${match.id}`}
+              >
+                Bekijk Winnaar
+              </Button>
+            </Link>
+          ) : (
             <Button 
-              className="w-full" 
-              variant="default"
-              data-testid={`button-view-results-${match.id}`}
+              className="flex-1" 
+              onClick={onVoteClick}
+              data-testid={`button-vote-${match.id}`}
             >
-              Bekijk Winnaar
+              Stem Nu
+            </Button>
+          )}
+          <Link href={`/match/${match.id}`}>
+            <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>
+              Rankings
             </Button>
           </Link>
-        ) : (
-          <Button 
-            className="flex-1" 
-            onClick={onVoteClick}
-            data-testid={`button-vote-${match.id}`}
-          >
-            Stem Nu
-          </Button>
-        )}
-        <Link href={`/match/${match.id}`}>
-          <Button variant="outline" data-testid={`button-view-rankings-${match.id}`}>
-            Rankings
-          </Button>
-        </Link>
+        </div>
+        <div className="flex items-center gap-2 w-full pt-2 border-t">
+          <FollowButton matchId={match.id} showCount={true} variant="ghost" size="sm" />
+          <div className="flex-1">
+            <ReactionBar matchId={match.id} variant="ghost" size="sm" />
+          </div>
+        </div>
       </CardFooter>
     </Card>
   );

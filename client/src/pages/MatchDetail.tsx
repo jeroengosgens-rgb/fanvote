@@ -7,6 +7,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { ShareButton } from "@/components/ShareButton";
+import { FollowButton } from "@/components/FollowButton";
+import { ReactionBar } from "@/components/ReactionBar";
+import { CommentSection } from "@/components/CommentSection";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
@@ -152,6 +155,15 @@ export default function MatchDetail() {
       <SponsorBar sponsors={sponsors} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        <div className="mb-8 pb-6 border-b">
+          <div className="flex flex-wrap items-center gap-4 justify-between">
+            <div className="flex items-center gap-3">
+              <FollowButton matchId={match.id} showCount={true} size="default" />
+              <ReactionBar matchId={match.id} />
+            </div>
+          </div>
+        </div>
+
         <Tabs defaultValue="rankings" className="w-full">
           <TabsList className="grid w-full grid-cols-2 mb-6">
             <TabsTrigger value="rankings" data-testid="tab-rankings">
@@ -248,6 +260,10 @@ export default function MatchDetail() {
             </div>
           </TabsContent>
         </Tabs>
+
+        <div className="mt-12">
+          <CommentSection matchId={match.id} />
+        </div>
       </div>
     </div>
   );
