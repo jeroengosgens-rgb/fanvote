@@ -39,11 +39,11 @@ export default function Header() {
               </Link>
               <Link href="/add-match" data-testid="link-add-match">
                 <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
-                  Add Match
+                  {t("match.addMatch")}
                 </Button>
               </Link>
               <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide" data-testid="link-blog">
-                Blog
+                {t("nav.blog")}
               </Button>
             </nav>
 

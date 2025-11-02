@@ -13,6 +13,7 @@ const translations = {
     // Navigation
     "nav.home": "Home",
     "nav.matches": "Matches",
+    "nav.blog": "Blog",
     "nav.backToMatches": "Back to Matches",
     
     // Common
@@ -25,6 +26,8 @@ const translations = {
     "common.save": "Save",
     "common.delete": "Delete",
     "common.edit": "Edit",
+    "common.backToMatches": "Back to Matches",
+    "common.backToHome": "Back to Home",
     
     // Auth
     "auth.login": "Log In",
@@ -46,6 +49,8 @@ const translations = {
     "match.currentTop3": "Current Top 3",
     "match.points": "pts",
     "match.notFound": "Match not found",
+    "match.searchPlaceholder": "Search matches...",
+    "match.addMatch": "Add Match",
     
     // Match Detail
     "match.teams": "Teams & Players",
@@ -138,6 +143,7 @@ const translations = {
     "group.finished": "Finished Matches",
     "match.upcomingMatches": "Upcoming Matches",
     "match.liveMatches": "Live Matches",
+    "match.completedMatches": "Completed Matches",
     "match.finishedMatches": "Finished Matches",
     
     // Partners
@@ -156,6 +162,7 @@ const translations = {
     // Navigation
     "nav.home": "Home",
     "nav.matches": "Wedstrijden",
+    "nav.blog": "Blog",
     "nav.backToMatches": "Terug naar Wedstrijden",
     
     // Common
@@ -168,6 +175,8 @@ const translations = {
     "common.save": "Opslaan",
     "common.delete": "Verwijderen",
     "common.edit": "Bewerken",
+    "common.backToMatches": "Terug naar Wedstrijden",
+    "common.backToHome": "Terug naar Home",
     
     // Auth
     "auth.login": "Inloggen",
@@ -189,6 +198,8 @@ const translations = {
     "match.currentTop3": "Huidige Top 3",
     "match.points": "ptn",
     "match.notFound": "Wedstrijd niet gevonden",
+    "match.searchPlaceholder": "Zoek wedstrijden...",
+    "match.addMatch": "Wedstrijd Toevoegen",
     
     // Match Detail
     "match.teams": "Teams & Spelers",
@@ -281,6 +292,7 @@ const translations = {
     "group.finished": "Afgelopen Wedstrijden",
     "match.upcomingMatches": "Aankomende Wedstrijden",
     "match.liveMatches": "Live Wedstrijden",
+    "match.completedMatches": "Afgelopen Wedstrijden",
     "match.finishedMatches": "Afgelopen Wedstrijden",
     
     // Partners
