@@ -116,6 +116,8 @@ const translations = {
     "timeline.eventType": "Event Type",
     "timeline.home": "Home",
     "timeline.away": "Away",
+    "timeline.selectTeamFirst": "Select team first",
+    "timeline.noPlayers": "No players available",
     
     // How it Works
     "howItWorks.title": "How it Works",
@@ -130,7 +132,6 @@ const translations = {
     // Match Detail
     "match.teams": "Teams & Players",
     "match.teamsPlayers": "Teams & Players",
-    "match.players": "players",
     "match.comments": "Comments",
     "match.noVotes": "No votes yet for this match",
     "match.position": "Position",
@@ -323,9 +324,11 @@ const translations = {
     "timeline.minute": "Minuut",
     "timeline.team": "Team",
     "timeline.playerName": "Speler Naam",
-    "timeline.eventType": "Type Gebeurtenis",
+    "timeline.eventType": "Gebeurtenis Type",
     "timeline.home": "Thuis",
     "timeline.away": "Uit",
+    "timeline.selectTeamFirst": "Selecteer eerst een team",
+    "timeline.noPlayers": "Geen spelers beschikbaar",
     
     // How it Works
     "howItWorks.title": "Hoe het Werkt",

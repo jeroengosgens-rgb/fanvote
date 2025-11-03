@@ -1,9 +1,14 @@
 import { useState } from "react";
 import { useRoute, Link } from "wouter";
-import { ArrowLeft, Loader2, Pencil } from "lucide-react";
+import { ArrowLeft, Loader2, Pencil, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { ShareButton } from "@/components/ShareButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
@@ -180,43 +185,83 @@ export default function MatchDetail() {
           <ReactionBar matchId={match.id} />
         </div>
 
-        <div className="space-y-8">
-          {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
-            <section>
-              <h2 className="text-2xl font-bold mb-4">{t("match.rankings")}</h2>
-              <RankingsLeaderboard rankings={rankings} />
-            </section>
-          )}
+        <div className="space-y-4">
+          {/* Opstelling (Teams & Players) - Collapsible */}
+          <Collapsible>
+            <CollapsibleTrigger className="w-full" data-testid="toggle-teams">
+              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+                <h2 className="text-xl font-bold">{t("match.teamsPlayers")}</h2>
+                <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
+                <TeamRosterCard
+                  teamName={match.homeTeam}
+                  teamLogo={match.homeTeamLogo}
+                  players={homePlayers}
+                  testIdPrefix="home"
+                />
+                <TeamRosterCard
+                  teamName={match.awayTeam}
+                  teamLogo={match.awayTeamLogo}
+                  players={awayPlayers}
+                  testIdPrefix="away"
+                />
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
-          <MatchTimeline matchId={match.id} />
+          {/* Timeline - Collapsible */}
+          <Collapsible>
+            <CollapsibleTrigger className="w-full" data-testid="toggle-timeline">
+              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+                <h2 className="text-xl font-bold">{t("timeline.title")}</h2>
+                <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2">
+              <div className="p-4 space-y-6">
+                <MatchTimeline matchId={match.id} />
+                {user && <TimelineAdmin matchId={match.id} />}
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
-          {user && (
-            <section>
-              <TimelineAdmin matchId={match.id} />
-            </section>
-          )}
+          {/* Vote Now - Collapsible */}
+          <Collapsible>
+            <CollapsibleTrigger className="w-full" data-testid="toggle-vote">
+              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+                <h2 className="text-xl font-bold">{t("vote.title")}</h2>
+                <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2">
+              <div className="p-4">
+                {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
+                  <div className="mb-6">
+                    <h3 className="text-lg font-semibold mb-3">{t("match.rankings")}</h3>
+                    <RankingsLeaderboard rankings={rankings} />
+                  </div>
+                )}
+                <Button
+                  onClick={() => setVoteModalOpen(true)}
+                  className="w-full"
+                  size="lg"
+                  data-testid="button-vote-now"
+                >
+                  {t("vote.title")}
+                </Button>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
 
+          {/* Comments - Always Open */}
           <section>
-            <h2 className="text-2xl font-bold mb-4">{t("match.teamsPlayers")}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <TeamRosterCard
-                teamName={match.homeTeam}
-                teamLogo={match.homeTeamLogo}
-                players={homePlayers}
-                testIdPrefix="home"
-              />
-              <TeamRosterCard
-                teamName={match.awayTeam}
-                teamLogo={match.awayTeamLogo}
-                players={awayPlayers}
-                testIdPrefix="away"
-              />
+            <div className="p-4 bg-card border rounded-lg">
+              <h2 className="text-xl font-bold mb-4">{t("match.comments")}</h2>
+              <CommentSection matchId={match.id} />
             </div>
-          </section>
-
-          <section>
-            <h2 className="text-2xl font-bold mb-4">{t("match.comments")}</h2>
-            <CommentSection matchId={match.id} />
           </section>
         </div>
       </div>

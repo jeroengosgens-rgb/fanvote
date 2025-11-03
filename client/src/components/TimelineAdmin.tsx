@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -25,7 +25,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { apiRequest } from "@/lib/queryClient";
-import type { TimelineEvent } from "@shared/schema";
+import type { TimelineEvent, Match, Player } from "@shared/schema";
 
 interface TimelineAdminProps {
   matchId: string;
@@ -55,10 +55,24 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
     queryKey: ["/api/auth/user"],
   });
 
+  const { data: matchData } = useQuery<{ match: Match; players: Player[] }>({
+    queryKey: ["/api/matches", matchId],
+    enabled: !!matchId,
+  });
+
   const { data: events } = useQuery<TimelineEvent[]>({
     queryKey: ["/api/matches", matchId, "timeline"],
     enabled: !!matchId,
   });
+
+  const match = matchData?.match;
+  const players = matchData?.players || [];
+
+  // Filter players by selected team
+  const availablePlayers = useMemo(() => {
+    if (!team || !players) return [];
+    return players.filter(player => player.team === team);
+  }, [team, players]);
 
   const createMutation = useMutation({
     mutationFn: async (eventData: {
@@ -178,20 +192,26 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
             />
           </div>
 
-          {eventType === "goal" && (
+          {eventType === "goal" && match && (
             <>
               <div className="space-y-2">
                 <Label htmlFor="team">{t("timeline.team")}</Label>
-                <Select value={team} onValueChange={setTeam}>
+                <Select 
+                  value={team} 
+                  onValueChange={(value) => {
+                    setTeam(value);
+                    setPlayerName(""); // Reset player when team changes
+                  }}
+                >
                   <SelectTrigger id="team" data-testid="select-team">
                     <SelectValue placeholder={t("timeline.team")} />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="home" data-testid="option-team-home">
-                      {t("timeline.home")}
+                      {match.homeTeam}
                     </SelectItem>
                     <SelectItem value="away" data-testid="option-team-away">
-                      {t("timeline.away")}
+                      {match.awayTeam}
                     </SelectItem>
                   </SelectContent>
                 </Select>
@@ -199,13 +219,32 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
 
               <div className="space-y-2">
                 <Label htmlFor="playerName">{t("timeline.playerName")}</Label>
-                <Input
-                  id="playerName"
-                  value={playerName}
-                  onChange={(e) => setPlayerName(e.target.value)}
-                  placeholder={t("timeline.playerName")}
-                  data-testid="input-player-name"
-                />
+                <Select 
+                  value={playerName} 
+                  onValueChange={setPlayerName}
+                  disabled={!team || availablePlayers.length === 0}
+                >
+                  <SelectTrigger id="playerName" data-testid="select-player-name">
+                    <SelectValue placeholder={
+                      !team 
+                        ? t("timeline.selectTeamFirst") 
+                        : availablePlayers.length === 0 
+                        ? t("timeline.noPlayers")
+                        : t("timeline.playerName")
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availablePlayers.map((player) => (
+                      <SelectItem 
+                        key={player.id} 
+                        value={player.name}
+                        data-testid={`option-player-${player.id}`}
+                      >
+                        {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
             </>
           )}
