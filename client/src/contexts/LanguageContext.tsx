@@ -227,6 +227,15 @@ const translations = {
     // Partners
     "partners.title": "Our Partners",
     
+    // Share
+    "share.title": "Share Match",
+    "share.failed": "Share failed",
+    "share.copyLink": "Copy the link manually to share.",
+    "share.copied": "Link copied!",
+    "share.pasteInstagram": "Paste the link on Instagram to share.",
+    "share.copyFailed": "Copy failed",
+    "share.tryAgain": "Please try again.",
+    
     // Footer
     "footer.about": "About Us",
     "footer.contact": "Contact",
@@ -455,6 +464,15 @@ const translations = {
     
     // Partners
     "partners.title": "Onze Partners",
+    
+    // Share
+    "share.title": "Deel Wedstrijd",
+    "share.failed": "Delen mislukt",
+    "share.copyLink": "Kopieer de link handmatig om te delen.",
+    "share.copied": "Link gekopieerd!",
+    "share.pasteInstagram": "Plak de link in Instagram om te delen.",
+    "share.copyFailed": "Kopiëren mislukt",
+    "share.tryAgain": "Probeer het opnieuw.",
     
     // Footer
     "footer.about": "Over Ons",

@@ -8,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ShareButtonProps {
   matchId: string;
@@ -27,6 +28,7 @@ export function ShareButton({
   size = "icon"
 }: ShareButtonProps) {
   const { toast } = useToast();
+  const { t } = useLanguage();
   
   const getShareUrl = () => {
     const baseUrl = window.location.origin;
@@ -66,8 +68,8 @@ export function ShareButton({
         // User cancelled or error occurred
         if ((error as Error).name !== 'AbortError') {
           toast({
-            title: "Delen mislukt",
-            description: "Kopieer de link handmatig om te delen.",
+            title: t("share.failed"),
+            description: t("share.copyLink"),
             variant: "destructive",
           });
         }
@@ -77,13 +79,13 @@ export function ShareButton({
       try {
         await navigator.clipboard.writeText(`${text}\n${url}`);
         toast({
-          title: "Link gekopieerd!",
-          description: "Plak de link in Instagram om te delen.",
+          title: t("share.copied"),
+          description: t("share.pasteInstagram"),
         });
       } catch (error) {
         toast({
-          title: "Kopiëren mislukt",
-          description: "Probeer het opnieuw.",
+          title: t("share.copyFailed"),
+          description: t("share.tryAgain"),
           variant: "destructive",
         });
       }
@@ -98,7 +100,7 @@ export function ShareButton({
           size={size}
           data-testid={`button-share-${matchId}`}
           className="hover-elevate active-elevate-2"
-          aria-label="Deel wedstrijd"
+          aria-label={t("share.title")}
         >
           <Share2 className="h-4 w-4" />
         </Button>
@@ -110,7 +112,7 @@ export function ShareButton({
           className="cursor-pointer"
         >
           <SiWhatsapp className="mr-2 h-4 w-4 text-green-600" />
-          <span>Deel via WhatsApp</span>
+          <span>Share via WhatsApp</span>
         </DropdownMenuItem>
         <DropdownMenuItem 
           onClick={handleXShare}
@@ -118,7 +120,7 @@ export function ShareButton({
           className="cursor-pointer"
         >
           <SiX className="mr-2 h-4 w-4" />
-          <span>Deel via X</span>
+          <span>Share via X</span>
         </DropdownMenuItem>
         <DropdownMenuItem 
           onClick={handleInstagramShare}
@@ -126,7 +128,7 @@ export function ShareButton({
           className="cursor-pointer"
         >
           <SiInstagram className="mr-2 h-4 w-4 text-pink-600" />
-          <span>Deel via Instagram</span>
+          <span>Share via Instagram</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

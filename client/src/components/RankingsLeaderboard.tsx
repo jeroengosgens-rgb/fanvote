@@ -2,6 +2,7 @@ import { Trophy, Medal, Award } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/contexts/LanguageContext";
 import type { Player } from "@shared/schema";
 
 interface PlayerRanking {
@@ -17,6 +18,7 @@ interface RankingsLeaderboardProps {
 }
 
 export default function RankingsLeaderboard({ rankings }: RankingsLeaderboardProps) {
+  const { t } = useLanguage();
   const topThree = rankings.slice(0, 3);
   const rest = rankings.slice(3);
 
@@ -56,7 +58,7 @@ export default function RankingsLeaderboard({ rankings }: RankingsLeaderboardPro
               </h3>
               <p className="text-xs text-muted-foreground mb-1.5">{ranking.player.position}</p>
               <div className="text-lg font-bold text-primary" data-testid={`text-total-points-${actualIndex + 1}`}>
-                {ranking.totalPoints} pts
+                {ranking.totalPoints} {t("match.points")}
               </div>
               <div className="text-xs text-muted-foreground">
                 {ranking.bestVotes} / {ranking.secondBestVotes} / {ranking.thirdBestVotes}
@@ -68,7 +70,7 @@ export default function RankingsLeaderboard({ rankings }: RankingsLeaderboardPro
 
       {rest.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-lg font-semibold mb-4">Full Rankings</h3>
+          <h3 className="text-lg font-semibold mb-4">{t("match.fullRankings")}</h3>
           {rest.map((ranking, index) => {
             const position = index + 4;
             return (
