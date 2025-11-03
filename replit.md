@@ -34,7 +34,7 @@ Preferred communication style: Simple, everyday language.
     - **Follows**: User-match relationships.
     - **Reactions**: User reactions (like, love, fire, clap) to matches.
     - **Comments**: User comments on matches with CRUD support.
-    - **Timeline Events**: Match progress tracking (halves, goals with player details, halftime, full time).
+    - **Timeline Events**: Match progress tracking (halves, goals with player and assist details, halftime, full time).
 - **Schema Validation**: Zod schemas derived from Drizzle tables with nullable fields for optional data.
 
 ### Authentication and Authorization
@@ -51,7 +51,7 @@ Preferred communication style: Simple, everyday language.
 - **Voting Deadline**: Automatic closure 3 hours post-match start, calculated server-side using `matchDateTime`.
 - **Dynamic Match Status**: Real-time status (upcoming, live, finished) based on `matchDateTime`.
 - **Match Editing**: Full CRUD support for matches, players, and sponsors. Edit page accessible via pencil icon on match detail page. Handles both legacy (date string) and new (matchDateTime) formats. Conditional updates preserve existing data when fields are empty.
-- **Match Timeline**: Live match progress tracking with event types (start/end halves, halftime, goals). Goal events include team and player name. Only authenticated users can add/edit/delete events. Color-coded event display (goals in green, halftime in amber, starts in blue, ends in red). Timeline visible on match detail page in chronological order.
+- **Match Timeline**: Live match progress tracking with event types (start/end halves, halftime, goals). Goal events include team, player name, and optional assist player. Assist player selector automatically excludes goal scorer. Only authenticated users can add/edit/delete events. Color-coded event display (goals in green, halftime in amber, starts in blue, ends in red). Timeline visible on match detail page in chronological order. Goals with assists displayed on homepage match cards as "Scorer (Assist)" format.
 - **Social Sharing**: Square image (1080x1080px) generation for Instagram/Facebook/TikTok/WhatsApp. ShareImageButton with dropdown menu offers download or direct WhatsApp share. ShareImageTemplate renders match details (teams, scores, goals, top 3 players) with official BestPlayers logo integration. Uses html2canvas for image generation. WhatsApp share uses api.whatsapp.com for mobile/desktop compatibility. No emoji in templates - uses Lucide icons (Target, MapPin) for visual elements.
 
 ## External Dependencies
