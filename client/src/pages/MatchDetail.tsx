@@ -13,6 +13,7 @@ import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
 import { MatchTimeline } from "@/components/MatchTimeline";
+import { TimelineAdmin } from "@/components/TimelineAdmin";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
@@ -40,6 +41,11 @@ export default function MatchDetail() {
   const { data: rankings, isLoading: isLoadingRankings } = useQuery<PlayerRanking[]>({
     queryKey: ["/api/matches", matchId, "rankings"],
     enabled: !!matchId,
+  });
+
+  // Check if user is authenticated
+  const { data: user } = useQuery<{ id: string; role: string }>({
+    queryKey: ["/api/auth/user"],
   });
 
   if (isLoadingMatch || isLoadingRankings) {
@@ -189,6 +195,12 @@ export default function MatchDetail() {
           )}
 
           <MatchTimeline matchId={match.id} />
+
+          {user && (
+            <section>
+              <TimelineAdmin matchId={match.id} />
+            </section>
+          )}
 
           <section>
             <h2 className="text-2xl font-bold mb-4">{t("match.teamsPlayers")}</h2>
