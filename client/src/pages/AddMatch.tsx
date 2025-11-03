@@ -33,6 +33,8 @@ export default function AddMatch() {
     venue: "",
     venueUrl: "",
     gender: "male" as "male" | "female",
+    firstHalfDuration: 45,
+    secondHalfDuration: 45,
   });
 
   const homeLogoInputRef = useRef<HTMLInputElement>(null);
@@ -149,6 +151,8 @@ export default function AddMatch() {
       venue: matchData.venue,
       status: "upcoming",
       gender: matchData.gender,
+      firstHalfDuration: matchData.firstHalfDuration,
+      secondHalfDuration: matchData.secondHalfDuration,
       players,
       sponsors: sponsors.map(s => ({ ...s, link: null }))
     };
@@ -457,6 +461,32 @@ export default function AddMatch() {
                     <SelectItem value="female">Female</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="firstHalfDuration">Lengte 1e Helft (minuten)</Label>
+                  <Input
+                    id="firstHalfDuration"
+                    type="number"
+                    min="1"
+                    max="60"
+                    value={matchData.firstHalfDuration}
+                    onChange={(e) => setMatchData({ ...matchData, firstHalfDuration: parseInt(e.target.value) || 45 })}
+                    data-testid="input-first-half-duration"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="secondHalfDuration">Lengte 2e Helft (minuten)</Label>
+                  <Input
+                    id="secondHalfDuration"
+                    type="number"
+                    min="1"
+                    max="60"
+                    value={matchData.secondHalfDuration}
+                    onChange={(e) => setMatchData({ ...matchData, secondHalfDuration: parseInt(e.target.value) || 45 })}
+                    data-testid="input-second-half-duration"
+                  />
+                </div>
               </div>
               <Button
                 onClick={() => setStep(2)}

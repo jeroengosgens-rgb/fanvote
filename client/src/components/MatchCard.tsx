@@ -82,36 +82,36 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
           </div>
         </div>
         
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex flex-col items-center flex-1">
+        <div className="flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex flex-col items-center flex-1 min-w-0">
             {match.homeTeamLogo && (
               <img 
                 src={match.homeTeamLogo} 
                 alt={match.homeTeam} 
-                className="h-12 w-12 rounded-md mb-2"
+                className="h-10 w-10 sm:h-12 sm:w-12 rounded-md mb-2 object-contain"
               />
             )}
-            <h3 className="text-lg font-medium text-center" data-testid={`text-home-team-${match.id}`}>
+            <h3 className="text-sm sm:text-base font-medium text-center leading-tight break-words" data-testid={`text-home-team-${match.id}`}>
               {match.homeTeam}
             </h3>
           </div>
           
-          <div className="flex flex-col items-center gap-1">
+          <div className="flex flex-col items-center justify-center gap-1 min-w-[80px] sm:min-w-[100px]">
             {match.status === "upcoming" ? (
-              <div className="text-2xl font-bold text-muted-foreground">vs</div>
+              <div className="text-xl sm:text-2xl font-bold text-muted-foreground">vs</div>
             ) : (
               <>
-                <div className="flex items-center gap-2">
-                  <span className="text-3xl font-bold" data-testid={`text-home-score-${match.id}`}>
+                <div className="flex items-center justify-center gap-2">
+                  <span className="text-2xl sm:text-3xl font-bold tabular-nums" data-testid={`text-home-score-${match.id}`}>
                     {match.homeScore ?? 0}
                   </span>
-                  <span className="text-2xl font-bold text-muted-foreground">-</span>
-                  <span className="text-3xl font-bold" data-testid={`text-away-score-${match.id}`}>
+                  <span className="text-xl sm:text-2xl font-bold text-muted-foreground">-</span>
+                  <span className="text-2xl sm:text-3xl font-bold tabular-nums" data-testid={`text-away-score-${match.id}`}>
                     {match.awayScore ?? 0}
                   </span>
                 </div>
                 {getMinutesPlayed() && (
-                  <div className="text-sm font-medium text-muted-foreground" data-testid={`text-minutes-${match.id}`}>
+                  <div className="text-xs sm:text-sm font-medium text-muted-foreground tabular-nums" data-testid={`text-minutes-${match.id}`}>
                     {getMinutesPlayed()}
                   </div>
                 )}
@@ -119,15 +119,15 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
             )}
           </div>
           
-          <div className="flex flex-col items-center flex-1">
+          <div className="flex flex-col items-center flex-1 min-w-0">
             {match.awayTeamLogo && (
               <img 
                 src={match.awayTeamLogo} 
                 alt={match.awayTeam} 
-                className="h-12 w-12 rounded-md mb-2"
+                className="h-10 w-10 sm:h-12 sm:w-12 rounded-md mb-2 object-contain"
               />
             )}
-            <h3 className="text-lg font-medium text-center" data-testid={`text-away-team-${match.id}`}>
+            <h3 className="text-sm sm:text-base font-medium text-center leading-tight break-words" data-testid={`text-away-team-${match.id}`}>
               {match.awayTeam}
             </h3>
           </div>
