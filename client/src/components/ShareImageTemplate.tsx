@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
-import { Target } from "lucide-react";
+import { Target, MapPin } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, TimelineEvent } from "@shared/schema";
+import appLogo from "@assets/tokensports_1762012745591.jpg";
 
 interface ShareImageTemplateProps {
   match: Match;
@@ -27,13 +28,11 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
     >
       {/* BestPlayers Logo - Top Left */}
       <div className="absolute top-12 left-12">
-        <div className="flex items-center gap-3">
-          <div className="bg-white rounded-full p-4">
-            <Target className="h-12 w-12 text-primary" />
-          </div>
+        <div className="flex items-center gap-4">
+          <img src={appLogo} alt="BestPlayer" className="h-16 w-16 rounded-full object-cover" />
           <div>
-            <h1 className="text-3xl font-bold text-white">BestPlayer</h1>
-            <p className="text-sm text-white/80">Vote for the Best</p>
+            <h1 className="text-3xl font-bold text-white">BESTPLAYER</h1>
+            <p className="text-base text-white/90 font-medium">Vote for the Best</p>
           </div>
         </div>
       </div>
@@ -94,7 +93,9 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
         {goals.length > 0 && (
           <div className="w-full max-w-4xl bg-white/10 backdrop-blur rounded-3xl p-8">
             <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
-              <Target className="h-8 w-8" />
+              <div className="bg-white rounded-full p-2">
+                <Target className="h-6 w-6 text-primary" />
+              </div>
               Doelpunten
             </h3>
             <div className="grid grid-cols-2 gap-8">
@@ -138,7 +139,12 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
         {/* Top 3 Players */}
         {rankings && rankings.length > 0 && rankings.some(r => r.totalPoints > 0) && (
           <div className="w-full max-w-4xl bg-white/10 backdrop-blur rounded-3xl p-8">
-            <h3 className="text-2xl font-bold text-white mb-6">🏆 Top 3 Spelers</h3>
+            <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-3">
+              <div className="bg-amber-500 rounded-full p-2">
+                <Target className="h-6 w-6 text-white" />
+              </div>
+              Top 3 Spelers
+            </h3>
             <div className="space-y-4">
               {rankings.slice(0, 3).map((item, idx) => (
                 <div key={item.player.id} className="flex items-center justify-between bg-white/10 rounded-2xl p-6">
@@ -164,7 +170,10 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
           month: 'long', 
           year: 'numeric' 
         })}</div>
-        <div>📍 {match.venue}</div>
+        <div className="flex items-center gap-2">
+          <MapPin className="h-5 w-5" />
+          {match.venue}
+        </div>
       </div>
     </div>
   );

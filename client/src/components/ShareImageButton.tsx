@@ -65,9 +65,9 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
               description: "Je kan de afbeelding nu delen op social media.",
             });
           } else if (action === 'whatsapp') {
-            // Share via WhatsApp Web with text
-            const text = `⚽ ${match.homeTeam} ${match.homeScore ?? 0} - ${match.awayScore ?? 0} ${match.awayTeam}\n\nStem op de beste speler op BestPlayer! 🏆`;
-            const whatsappUrl = `https://web.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+            // Share via WhatsApp with text - universal API works on mobile and desktop
+            const text = `${match.homeTeam} ${match.homeScore ?? 0} - ${match.awayScore ?? 0} ${match.awayTeam}\n\nStem op de beste speler op BestPlayer!`;
+            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
             
             // Also download the image for manual sharing
             const url = URL.createObjectURL(blob);
