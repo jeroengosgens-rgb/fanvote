@@ -12,6 +12,7 @@ import { TeamRosterCard } from "@/components/TeamRosterCard";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
 import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
+import { MatchTimeline } from "@/components/MatchTimeline";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
@@ -186,6 +187,8 @@ export default function MatchDetail() {
               )}
             </section>
           )}
+
+          <MatchTimeline matchId={match.id} />
 
           <section>
             <h2 className="text-2xl font-bold mb-4">{t("match.teamsPlayers")}</h2>
