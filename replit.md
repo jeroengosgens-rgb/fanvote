@@ -34,7 +34,8 @@ Preferred communication style: Simple, everyday language.
     - **Follows**: User-match relationships.
     - **Reactions**: User reactions (like, love, fire, clap) to matches.
     - **Comments**: User comments on matches with CRUD support.
-- **Schema Validation**: Zod schemas derived from Drizzle tables.
+    - **Timeline Events**: Match progress tracking (halves, goals with player details, halftime, full time).
+- **Schema Validation**: Zod schemas derived from Drizzle tables with nullable fields for optional data.
 
 ### Authentication and Authorization
 - **User Authentication**: Replit Auth (OIDC). Custom `/api/user` endpoint for user status.
@@ -50,6 +51,7 @@ Preferred communication style: Simple, everyday language.
 - **Voting Deadline**: Automatic closure 3 hours post-match start, calculated server-side using `matchDateTime`.
 - **Dynamic Match Status**: Real-time status (upcoming, live, finished) based on `matchDateTime`.
 - **Match Editing**: Full CRUD support for matches, players, and sponsors. Edit page accessible via pencil icon on match detail page. Handles both legacy (date string) and new (matchDateTime) formats. Conditional updates preserve existing data when fields are empty.
+- **Match Timeline**: Live match progress tracking with event types (start/end halves, halftime, goals). Goal events include team and player name. Only authenticated users can add/edit/delete events. Color-coded event display (goals in green, halftime in amber, starts in blue, ends in red). Timeline visible on match detail page in chronological order.
 
 ## External Dependencies
 
