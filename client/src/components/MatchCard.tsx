@@ -13,6 +13,7 @@ interface GoalScorer {
   playerName: string;
   minute: number;
   team: string;
+  assistPlayerName?: string | null;
 }
 
 interface MatchCardProps {
@@ -157,6 +158,9 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
                   </span>
                   <span data-testid={`text-goal-scorer-${index}-${match.id}`}>
                     {goal.playerName}
+                    {goal.assistPlayerName && (
+                      <span className="text-muted-foreground"> ({goal.assistPlayerName})</span>
+                    )}
                   </span>
                 </div>
               ))}

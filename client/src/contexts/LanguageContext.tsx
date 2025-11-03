@@ -118,6 +118,9 @@ const translations = {
     "timeline.away": "Away",
     "timeline.selectTeamFirst": "Select team first",
     "timeline.noPlayers": "No players available",
+    "timeline.assist": "Assist",
+    "timeline.optional": "optional",
+    "timeline.noAssist": "No assist",
     
     // How it Works
     "howItWorks.title": "How it Works",
@@ -333,6 +336,9 @@ const translations = {
     "timeline.away": "Uit",
     "timeline.selectTeamFirst": "Selecteer eerst een team",
     "timeline.noPlayers": "Geen spelers beschikbaar",
+    "timeline.assist": "Assist",
+    "timeline.optional": "optioneel",
+    "timeline.noAssist": "Geen assist",
     
     // How it Works
     "howItWorks.title": "Hoe het Werkt",

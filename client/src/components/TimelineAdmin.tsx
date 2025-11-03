@@ -49,6 +49,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
   const [minute, setMinute] = useState<string>("");
   const [team, setTeam] = useState<string>("");
   const [playerName, setPlayerName] = useState<string>("");
+  const [assistPlayerName, setAssistPlayerName] = useState<string>("");
   const [deleteEventId, setDeleteEventId] = useState<string | null>(null);
 
   const { data: user } = useQuery<{ id: string; role: string }>({
@@ -74,12 +75,19 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
     return players.filter(player => player.team === team);
   }, [team, players]);
 
+  // Filter assist players (exclude the goal scorer)
+  const availableAssistPlayers = useMemo(() => {
+    if (!playerName) return availablePlayers;
+    return availablePlayers.filter(player => player.name !== playerName);
+  }, [availablePlayers, playerName]);
+
   const createMutation = useMutation({
     mutationFn: async (eventData: {
       type: string;
       minute: number | null;
       team: string | null;
       playerName: string | null;
+      assistPlayerName?: string | null;
     }) => {
       return await apiRequest("POST", `/api/matches/${matchId}/timeline`, eventData);
     },
@@ -95,6 +103,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       setMinute("");
       setTeam("");
       setPlayerName("");
+      setAssistPlayerName("");
     },
     onError: () => {
       toast({
@@ -144,6 +153,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       minute: minute ? parseInt(minute, 10) : null,
       team: eventType === "goal" && team ? team : null,
       playerName: eventType === "goal" && playerName ? playerName : null,
+      assistPlayerName: eventType === "goal" && assistPlayerName ? assistPlayerName : null,
     };
 
     createMutation.mutate(eventData);
@@ -243,6 +253,39 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
                         key={player.id} 
                         value={player.name}
                         data-testid={`option-player-${player.id}`}
+                      >
+                        {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="assistPlayerName">{t("timeline.assist")} ({t("timeline.optional")})</Label>
+                <Select 
+                  value={assistPlayerName} 
+                  onValueChange={setAssistPlayerName}
+                  disabled={!team || availableAssistPlayers.length === 0}
+                >
+                  <SelectTrigger id="assistPlayerName" data-testid="select-assist-player-name">
+                    <SelectValue placeholder={
+                      !team 
+                        ? t("timeline.selectTeamFirst") 
+                        : availableAssistPlayers.length === 0 
+                        ? t("timeline.noPlayers")
+                        : t("timeline.assist")
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="" data-testid="option-assist-none">
+                      {t("timeline.noAssist")}
+                    </SelectItem>
+                    {availableAssistPlayers.map((player) => (
+                      <SelectItem 
+                        key={player.id} 
+                        value={player.name}
+                        data-testid={`option-assist-player-${player.id}`}
                       >
                         {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
                       </SelectItem>

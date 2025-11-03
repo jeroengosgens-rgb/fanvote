@@ -128,6 +128,7 @@ export const timelineEvents = pgTable("timeline_events", {
   timestamp: timestamp("timestamp").defaultNow(),
   team: text("team"),
   playerName: text("player_name"),
+  assistPlayerName: text("assist_player_name"),
   minute: integer("minute"),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -153,6 +154,7 @@ export const insertTimelineEventSchema = createInsertSchema(timelineEvents).omit
   type: z.enum(["start_first_half", "end_first_half", "halftime", "start_second_half", "end_match", "goal"]),
   team: z.enum(["home", "away"]).nullable().optional(),
   playerName: z.string().nullable().optional(),
+  assistPlayerName: z.string().nullable().optional(),
   minute: z.number().nullable().optional(),
 });
 export const updateTimelineEventSchema = insertTimelineEventSchema.partial();

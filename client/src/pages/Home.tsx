@@ -35,7 +35,7 @@ export default function Home() {
 
   const [matchPlayers, setMatchPlayers] = useState<Record<string, { home: any[]; away: any[] }>>({});
   const [matchTopPlayers, setMatchTopPlayers] = useState<Record<string, Array<{ player: any; points: number; totalPoints: number }>>>({});
-  const [matchGoalScorers, setMatchGoalScorers] = useState<Record<string, Array<{ playerName: string; minute: number; team: string }>>>({});
+  const [matchGoalScorers, setMatchGoalScorers] = useState<Record<string, Array<{ playerName: string; minute: number; team: string; assistPlayerName?: string | null }>>>({});
 
   // Fetch players for all matches
   useQuery({
@@ -43,7 +43,7 @@ export default function Home() {
     queryFn: async () => {
       const playersData: Record<string, { home: any[]; away: any[] }> = {};
       const topPlayersData: Record<string, Array<{ player: any; points: number; totalPoints: number }>> = {};
-      const goalScorersData: Record<string, Array<{ playerName: string; minute: number; team: string }>> = {};
+      const goalScorersData: Record<string, Array<{ playerName: string; minute: number; team: string; assistPlayerName?: string | null }>> = {};
 
       for (const match of matches) {
         try {
@@ -83,7 +83,8 @@ export default function Home() {
                   .map((event: any) => ({
                     playerName: event.playerName,
                     minute: event.minute,
-                    team: event.team
+                    team: event.team,
+                    assistPlayerName: event.assistPlayerName || null
                   }));
                 if (goals.length > 0) {
                   goalScorersData[match.id] = goals;
