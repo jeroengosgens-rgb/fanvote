@@ -52,6 +52,7 @@ Preferred communication style: Simple, everyday language.
 - **Dynamic Match Status**: Real-time status (upcoming, live, finished) based on `matchDateTime`.
 - **Match Editing**: Full CRUD support for matches, players, and sponsors. Edit page accessible via pencil icon on match detail page. Handles both legacy (date string) and new (matchDateTime) formats. Conditional updates preserve existing data when fields are empty.
 - **Match Timeline**: Live match progress tracking with event types (start/end halves, halftime, goals). Goal events include team and player name. Only authenticated users can add/edit/delete events. Color-coded event display (goals in green, halftime in amber, starts in blue, ends in red). Timeline visible on match detail page in chronological order.
+- **Social Sharing**: Square image (1080x1080px) generation for Instagram/Facebook/TikTok/WhatsApp. ShareImageButton with dropdown menu offers download or direct WhatsApp share. ShareImageTemplate renders match details (teams, scores, goals, top 3 players) with official BestPlayers logo integration. Uses html2canvas for image generation. WhatsApp share uses api.whatsapp.com for mobile/desktop compatibility. No emoji in templates - uses Lucide icons (Target, MapPin) for visual elements.
 
 ## External Dependencies
 
@@ -71,6 +72,7 @@ Preferred communication style: Simple, everyday language.
 - Lucide React (icons)
 - embla-carousel-react (carousel)
 - recharts (potential data visualization)
+- html2canvas (image generation for social sharing)
 
 ### Development Tools
 - Replit-specific plugins: `vite-plugin-runtime-error-modal`, `vite-plugin-cartographer`, `vite-plugin-dev-banner`.
