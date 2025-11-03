@@ -779,6 +779,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { matchId } = req.params;
       const { type, team, playerName, minute } = req.body;
       
+      console.log("=== Timeline Event POST Request ===");
+      console.log("Match ID:", matchId);
+      console.log("Request body:", JSON.stringify(req.body, null, 2));
+      console.log("Extracted values:", { type, team, playerName, minute });
+      
       // Validate input
       const validated = insertTimelineEventSchema.parse({ 
         matchId, 
@@ -788,11 +793,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         minute 
       });
       
+      console.log("Validated data:", JSON.stringify(validated, null, 2));
+      
       const event = await storage.createTimelineEvent(validated);
+      
+      console.log("Created event:", JSON.stringify(event, null, 2));
+      console.log("===================================");
+      
       res.status(201).json(event);
     } catch (error: any) {
       console.error("Error creating timeline event:", error);
       if (error.name === 'ZodError') {
+        console.error("Zod validation errors:", JSON.stringify(error.errors, null, 2));
         return res.status(400).json({ error: "Invalid timeline event data", details: error.errors });
       }
       res.status(500).json({ error: "Failed to create timeline event" });
