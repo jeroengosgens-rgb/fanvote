@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema } from "@shared/schema";
+import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Helper functions for match status and voting deadlines
@@ -758,6 +758,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error: any) {
       console.error("Error creating/removing comment reaction:", error);
       res.status(500).json({ error: "Failed to react to comment" });
+    }
+  });
+
+  // Get timeline events for a match
+  app.get("/api/matches/:matchId/timeline", async (req, res) => {
+    try {
+      const { matchId } = req.params;
+      const events = await storage.getTimelineEventsByMatch(matchId);
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching timeline events:", error);
+      res.status(500).json({ error: "Failed to fetch timeline events" });
+    }
+  });
+
+  // Add timeline event to a match (requires authentication)
+  app.post("/api/matches/:matchId/timeline", isAuthenticated, async (req: any, res) => {
+    try {
+      const { matchId } = req.params;
+      const { type, team, playerName, minute } = req.body;
+      
+      // Validate input
+      const validated = insertTimelineEventSchema.parse({ 
+        matchId, 
+        type, 
+        team, 
+        playerName, 
+        minute 
+      });
+      
+      const event = await storage.createTimelineEvent(validated);
+      res.status(201).json(event);
+    } catch (error: any) {
+      console.error("Error creating timeline event:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid timeline event data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create timeline event" });
+    }
+  });
+
+  // Update timeline event (requires authentication)
+  app.patch("/api/timeline/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const updateData = req.body;
+      
+      // Check if event exists
+      const existing = await storage.getTimelineEvent(id);
+      if (!existing) {
+        return res.status(404).json({ error: "Timeline event not found" });
+      }
+      
+      // Validate update data
+      const validated = updateTimelineEventSchema.parse(updateData);
+      const event = await storage.updateTimelineEvent(id, validated);
+      
+      res.json(event);
+    } catch (error: any) {
+      console.error("Error updating timeline event:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid timeline event data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to update timeline event" });
+    }
+  });
+
+  // Delete timeline event (requires authentication)
+  app.delete("/api/timeline/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      
+      // Check if event exists
+      const existing = await storage.getTimelineEvent(id);
+      if (!existing) {
+        return res.status(404).json({ error: "Timeline event not found" });
+      }
+      
+      const deleted = await storage.deleteTimelineEvent(id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Timeline event not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting timeline event:", error);
+      res.status(500).json({ error: "Failed to delete timeline event" });
     }
   });
 
