@@ -49,6 +49,12 @@ export default function MatchDetail() {
     enabled: !!matchId,
   });
 
+  // Fetch timeline events
+  const { data: timelineEvents = [] } = useQuery<any[]>({
+    queryKey: ["/api/matches", matchId, "timeline"],
+    enabled: !!matchId,
+  });
+
   // Check if user is authenticated
   const { data: user } = useQuery<{ id: string; role: string }>({
     queryKey: ["/api/auth/user"],
@@ -79,31 +85,58 @@ export default function MatchDetail() {
   const homePlayers = players.filter((p: Player) => p.team === "home");
   const awayPlayers = players.filter((p: Player) => p.team === "away");
 
-  // Calculate minutes played
+  // Calculate minutes played based on timeline events (manual control)
   const getMinutesPlayed = () => {
-    // Always show "Full Time" for finished/completed matches
-    if (match.status === "finished" || match.status === "completed") {
+    if (match.status === "completed") {
       return t("match.fullTime");
     }
-    
-    // Don't show anything for upcoming matches
     if (match.status === "upcoming") {
       return null;
     }
     
-    // For live matches, calculate minutes if we have matchDateTime
-    if (!match.matchDateTime) {
-      return null;
+    // Check timeline events for manual match control
+    const hasStartFirstHalf = timelineEvents.some(e => e.type === "start_first_half");
+    const hasEndFirstHalf = timelineEvents.some(e => e.type === "end_first_half");
+    const hasHalftime = timelineEvents.some(e => e.type === "halftime");
+    const hasStartSecondHalf = timelineEvents.some(e => e.type === "start_second_half");
+    const hasEndMatch = timelineEvents.some(e => e.type === "end_match");
+    
+    // If match ended, show Full Time
+    if (hasEndMatch) {
+      return t("match.fullTime");
     }
     
-    const now = new Date();
-    const matchStart = new Date(match.matchDateTime);
-    const diffInMinutes = Math.floor((now.getTime() - matchStart.getTime()) / (1000 * 60));
+    // If second half started, calculate from start of second half
+    if (hasStartSecondHalf) {
+      const startSecondHalfEvent = timelineEvents.find(e => e.type === "start_second_half");
+      const now = new Date();
+      const startTime = new Date(startSecondHalfEvent.timestamp);
+      const diffMs = now.getTime() - startTime.getTime();
+      const diffMins = Math.floor(diffMs / 60000);
+      const firstHalfDuration = match.firstHalfDuration || 45;
+      // Second half starts at firstHalfDuration + 1 (e.g., 46')
+      const secondHalfMins = Math.max(1, diffMins + 1);
+      return `${firstHalfDuration + secondHalfMins}' ${t("match.minute")}`;
+    }
     
-    if (diffInMinutes < 0) return null;
-    if (diffInMinutes > 90) return t("match.fullTime");
+    // If halftime or end of first half, show first half duration
+    if (hasHalftime || hasEndFirstHalf) {
+      const firstHalfDuration = match.firstHalfDuration || 45;
+      return `${firstHalfDuration}' ${t("match.minute")}`;
+    }
     
-    return `${diffInMinutes}' ${t("match.minute")}`;
+    // If first half started, calculate from start of first half
+    if (hasStartFirstHalf) {
+      const startFirstHalfEvent = timelineEvents.find(e => e.type === "start_first_half");
+      const now = new Date();
+      const startTime = new Date(startFirstHalfEvent.timestamp);
+      const diffMs = now.getTime() - startTime.getTime();
+      const diffMins = Math.floor(diffMs / 60000);
+      return diffMins > 0 ? `${diffMins}' ${t("match.minute")}` : `0' ${t("match.minute")}`;
+    }
+    
+    // Match not started yet
+    return null;
   };
 
   const handleSubmitVote = async (bestId: string, secondBestId: string, thirdBestId: string) => {
