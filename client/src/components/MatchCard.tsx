@@ -89,7 +89,8 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
       const diffMs = now.getTime() - startTime.getTime();
       const diffMins = Math.floor(diffMs / 60000);
       const firstHalfDuration = match.firstHalfDuration || 45;
-      const secondHalfMins = Math.max(0, diffMins);
+      // Second half starts at firstHalfDuration + 1 (e.g., 46')
+      const secondHalfMins = Math.max(1, diffMins + 1);
       return `${firstHalfDuration + secondHalfMins}'`;
     }
     
