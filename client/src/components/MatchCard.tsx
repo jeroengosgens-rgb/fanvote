@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Calendar, MapPin, Users } from "lucide-react";
+import { Calendar, MapPin, Users, Target } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,14 +9,21 @@ import { ReactionBar } from "@/components/ReactionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player } from "@shared/schema";
 
+interface GoalScorer {
+  playerName: string;
+  minute: number;
+  team: string;
+}
+
 interface MatchCardProps {
   match: Match;
   playerCount: number;
   topPlayers?: Array<{ player: Player; points: number }>;
+  goalScorers?: GoalScorer[];
   onVoteClick: () => void;
 }
 
-export default function MatchCard({ match, playerCount, topPlayers = [], onVoteClick }: MatchCardProps) {
+export default function MatchCard({ match, playerCount, topPlayers = [], goalScorers = [], onVoteClick }: MatchCardProps) {
   const { t } = useLanguage();
   const getStatusColor = (status: string) => {
     switch (status) {
