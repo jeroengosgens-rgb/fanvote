@@ -147,7 +147,9 @@ export const updateCommentSchema = insertCommentSchema.pick({ content: true });
 export const insertCommentReactionSchema = createInsertSchema(commentReactions).omit({ id: true, createdAt: true });
 export const insertTimelineEventSchema = createInsertSchema(timelineEvents).omit({ id: true, createdAt: true, timestamp: true }).extend({
   type: z.enum(["start_first_half", "end_first_half", "halftime", "start_second_half", "end_match", "goal"]),
-  team: z.enum(["home", "away"]).optional(),
+  team: z.enum(["home", "away"]).nullable().optional(),
+  playerName: z.string().nullable().optional(),
+  minute: z.number().nullable().optional(),
 });
 export const updateTimelineEventSchema = insertTimelineEventSchema.partial();
 
