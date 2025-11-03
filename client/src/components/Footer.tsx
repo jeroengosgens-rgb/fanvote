@@ -1,14 +1,16 @@
 import { Facebook, Twitter, Instagram, Youtube } from "lucide-react";
 import { Link } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="bg-[#15151e] border-t-4 border-primary">
       <div className="max-w-7xl mx-auto">
         {/* Download App Section */}
         <div className="px-4 md:px-6 py-8 md:py-12 flex flex-col md:flex-row items-center justify-between gap-6 border-b border-primary/30">
           <h2 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide" data-testid="text-download-app">
-            Download de Officiële BestPlayer App
+            {t("footer.downloadApp")}
           </h2>
           <div className="flex items-center gap-4">
             <a
@@ -47,12 +49,12 @@ export default function Footer() {
           <ul className="flex flex-wrap items-center justify-center gap-4 md:gap-8 text-sm md:text-base">
             <li>
               <Link href="/" className="text-white hover:text-white/80 transition-colors" data-testid="link-footer-home">
-                Home
+                {t("footer.home")}
               </Link>
             </li>
             <li>
               <Link href="/add-match" className="text-white hover:text-white/80 transition-colors" data-testid="link-footer-add-match">
-                Wedstrijd Toevoegen
+                {t("footer.addMatch")}
               </Link>
             </li>
             <li>
@@ -66,22 +68,22 @@ export default function Footer() {
                 className="text-white hover:text-white/80 transition-colors" 
                 data-testid="link-footer-partners"
               >
-                Partners
+                {t("footer.partners")}
               </button>
             </li>
             <li>
               <span className="text-white hover:text-white/80 cursor-not-allowed" data-testid="link-footer-about">
-                Over Ons
+                {t("footer.about")}
               </span>
             </li>
             <li>
               <span className="text-white hover:text-white/80 cursor-not-allowed" data-testid="link-footer-privacy">
-                Privacy
+                {t("footer.privacy")}
               </span>
             </li>
             <li>
               <span className="text-white hover:text-white/80 cursor-not-allowed" data-testid="link-footer-contact">
-                Contact
+                {t("footer.contact")}
               </span>
             </li>
           </ul>
@@ -135,7 +137,7 @@ export default function Footer() {
 
           {/* Copyright */}
           <p className="text-white/40 text-xs md:text-sm" data-testid="text-copyright">
-            © 2024-2025 BestPlayer. Alle rechten voorbehouden.
+            {t("footer.copyright")}
           </p>
         </div>
       </div>
