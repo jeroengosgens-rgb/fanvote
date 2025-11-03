@@ -29,18 +29,21 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
     setIsGenerating(true);
 
     try {
-      // Wait for template to be available in DOM (with timeout)
-      let element = document.getElementById('share-image-template');
-      let attempts = 0;
-      while (!element && attempts < 20) {
-        await new Promise(resolve => setTimeout(resolve, 100));
-        element = document.getElementById('share-image-template');
-        attempts++;
+      // Get the container and template
+      const container = document.getElementById('share-image-container');
+      const element = document.getElementById('share-image-template');
+      
+      if (!container || !element) {
+        throw new Error('Template elements not found');
       }
 
-      if (!element) {
-        throw new Error('Template not found after waiting');
-      }
+      // Temporarily move on-screen for html2canvas
+      container.style.left = '0';
+      container.style.top = '0';
+      container.style.zIndex = '9999';
+      
+      // Wait for render
+      await new Promise(resolve => setTimeout(resolve, 300));
 
       // Wait for all images to load
       const images = element.querySelectorAll('img');
@@ -60,12 +63,15 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         scale: 1,
         width: 1080,
         height: 1080,
-        logging: true,
+        logging: false,
         useCORS: true,
         allowTaint: true,
         imageTimeout: 0,
-        removeContainer: true,
       });
+
+      // Move back off-screen
+      container.style.left = '-10000px';
+      container.style.zIndex = '-9999';
 
       // Convert to blob
       canvas.toBlob((blob) => {
@@ -161,6 +167,7 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
 
       {/* Off-screen template for rendering - positioned far left but still rendered */}
       <div 
+        id="share-image-container"
         className="fixed pointer-events-none" 
         style={{ 
           position: 'fixed',
