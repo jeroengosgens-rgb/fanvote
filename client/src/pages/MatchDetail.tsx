@@ -10,6 +10,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { ShareButton } from "@/components/ShareButton";
+import { ShareImageButton } from "@/components/ShareImageButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
 import { CommentSection } from "@/components/CommentSection";
@@ -204,6 +205,12 @@ export default function MatchDetail() {
                   homeTeam={match.homeTeam}
                   awayTeam={match.awayTeam}
                   date={match.date}
+                  variant="outline"
+                  size="icon"
+                />
+                <ShareImageButton 
+                  match={match}
+                  rankings={rankings}
                   variant="outline"
                   size="icon"
                 />
