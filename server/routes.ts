@@ -5,7 +5,26 @@ import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerS
 import { setupAuth, isAuthenticated } from "./replitAuth";
 
 // Helper functions for match status and voting deadlines
-function getMatchStatus(matchDateTime: Date | null): 'upcoming' | 'live' | 'completed' {
+function getMatchStatus(matchDateTime: Date | null, timelineEvents?: any[]): 'upcoming' | 'live' | 'completed' {
+  // Priority 1: Check timeline events for manual control
+  if (timelineEvents && timelineEvents.length > 0) {
+    const hasEndMatch = timelineEvents.some(event => event.type === 'endMatch');
+    const hasStartEvent = timelineEvents.some(event => 
+      event.type === 'startFirstHalf' || event.type === 'startSecondHalf'
+    );
+    
+    // If match has ended manually via timeline
+    if (hasEndMatch) {
+      return 'completed';
+    }
+    
+    // If match has started manually but not ended
+    if (hasStartEvent) {
+      return 'live';
+    }
+  }
+  
+  // Priority 2: Fall back to time-based status
   if (!matchDateTime) {
     return 'upcoming'; // Default to upcoming if no datetime is set
   }
@@ -57,10 +76,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const matches = await storage.getAllMatches();
       
-      // Update match status dynamically based on current time
-      const matchesWithStatus = matches.map(match => ({
-        ...match,
-        status: getMatchStatus(match.matchDateTime)
+      // Get timeline events for all matches and update status
+      const matchesWithStatus = await Promise.all(matches.map(async (match) => {
+        const timelineEvents = await storage.getTimelineEventsByMatch(match.id);
+        return {
+          ...match,
+          status: getMatchStatus(match.matchDateTime, timelineEvents)
+        };
       }));
       
       res.json(matchesWithStatus);
@@ -79,11 +101,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const players = await storage.getPlayersByMatch(req.params.id);
       const sponsors = await storage.getSponsorsByMatch(req.params.id);
+      const timelineEvents = await storage.getTimelineEventsByMatch(req.params.id);
 
-      // Update match status dynamically based on current time
+      // Update match status dynamically based on timeline events and time
       const matchWithStatus = {
         ...match,
-        status: getMatchStatus(match.matchDateTime)
+        status: getMatchStatus(match.matchDateTime, timelineEvents)
       };
 
       res.json({ match: matchWithStatus, players, sponsors });
