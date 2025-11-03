@@ -24,15 +24,13 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
   const { t } = useLanguage();
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
-  const [showTemplate, setShowTemplate] = useState(false);
 
   const generateImage = async (action: 'download' | 'whatsapp' = 'download') => {
     setIsGenerating(true);
-    setShowTemplate(true);
 
     try {
       // Wait for template to render and images to load
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 100));
 
       const element = document.getElementById('share-image-template');
       if (!element) {
@@ -117,7 +115,6 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
       });
     } finally {
       setIsGenerating(false);
-      setShowTemplate(false);
     }
   };
 
@@ -157,23 +154,21 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Hidden template for rendering */}
-      {showTemplate && (
-        <div 
-          className="fixed top-0 left-0 pointer-events-none" 
-          style={{ 
-            visibility: 'hidden',
-            position: 'absolute',
-            zIndex: -1,
-            width: '1080px',
-            height: '1080px'
-          }}
-        >
-          <div id="share-image-template">
-            <ShareImageTemplate match={match} rankings={rankings} />
-          </div>
+      {/* Hidden template for rendering - always rendered but visually hidden */}
+      <div 
+        className="fixed top-0 left-0 pointer-events-none" 
+        style={{ 
+          visibility: 'hidden',
+          position: 'absolute',
+          zIndex: -1,
+          width: '1080px',
+          height: '1080px'
+        }}
+      >
+        <div id="share-image-template">
+          <ShareImageTemplate match={match} rankings={rankings} />
         </div>
-      )}
+      </div>
     </>
   );
 }
