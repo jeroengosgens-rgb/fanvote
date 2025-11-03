@@ -31,13 +31,25 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
     setShowTemplate(true);
 
     try {
-      // Wait for template to render
-      await new Promise(resolve => setTimeout(resolve, 100));
+      // Wait for template to render and images to load
+      await new Promise(resolve => setTimeout(resolve, 500));
 
       const element = document.getElementById('share-image-template');
       if (!element) {
         throw new Error('Template not found');
       }
+
+      // Wait for all images to load
+      const images = element.querySelectorAll('img');
+      await Promise.all(
+        Array.from(images).map(img => {
+          if (img.complete) return Promise.resolve();
+          return new Promise(resolve => {
+            img.onload = resolve;
+            img.onerror = resolve; // Continue even if image fails
+          });
+        })
+      );
 
       // Generate image
       const canvas = await html2canvas(element, {
@@ -45,7 +57,11 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         scale: 1,
         width: 1080,
         height: 1080,
-        logging: false,
+        logging: true,
+        useCORS: true,
+        allowTaint: true,
+        imageTimeout: 0,
+        removeContainer: true,
       });
 
       // Convert to blob
@@ -89,9 +105,14 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
       }, 'image/png');
     } catch (error) {
       console.error('Failed to generate image:', error);
+      console.error('Error details:', {
+        message: error instanceof Error ? error.message : 'Unknown error',
+        stack: error instanceof Error ? error.stack : undefined,
+        type: typeof error,
+      });
       toast({
         title: "Fout",
-        description: "Kon afbeelding niet genereren.",
+        description: error instanceof Error ? error.message : "Kon afbeelding niet genereren.",
         variant: "destructive",
       });
     } finally {
