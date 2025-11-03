@@ -29,12 +29,17 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
     setIsGenerating(true);
 
     try {
-      // Wait for template to render and images to load
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Wait for template to be available in DOM (with timeout)
+      let element = document.getElementById('share-image-template');
+      let attempts = 0;
+      while (!element && attempts < 20) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+        element = document.getElementById('share-image-template');
+        attempts++;
+      }
 
-      const element = document.getElementById('share-image-template');
       if (!element) {
-        throw new Error('Template not found');
+        throw new Error('Template not found after waiting');
       }
 
       // Wait for all images to load
