@@ -26,6 +26,7 @@ export async function seedMockData() {
     date: "15 December 2024 - 19:00",
     venue: "National Stadium",
     status: "upcoming",
+    gender: "male",
   });
 
   const match2 = await storage.createMatch({
@@ -34,6 +35,7 @@ export async function seedMockData() {
     date: "14 December 2024 - 20:30",
     venue: "City Arena",
     status: "live",
+    gender: "female",
   });
 
   const match3 = await storage.createMatch({
@@ -42,6 +44,7 @@ export async function seedMockData() {
     date: "10 December 2024 - 18:00",
     venue: "Central Stadium",
     status: "completed",
+    gender: "male",
   });
 
   const match4 = await storage.createMatch({
@@ -50,6 +53,7 @@ export async function seedMockData() {
     date: "16 December 2024 - 18:30",
     venue: "Riverside Stadium",
     status: "upcoming",
+    gender: "male",
   });
 
   const match5 = await storage.createMatch({
@@ -58,6 +62,7 @@ export async function seedMockData() {
     date: "17 December 2024 - 20:00",
     venue: "Olympic Arena",
     status: "upcoming",
+    gender: "male",
   });
 
   const match6 = await storage.createMatch({
@@ -66,6 +71,7 @@ export async function seedMockData() {
     date: "13 December 2024 - 19:30",
     venue: "City Arena",
     status: "live",
+    gender: "male",
   });
 
   // Create players for match 1
