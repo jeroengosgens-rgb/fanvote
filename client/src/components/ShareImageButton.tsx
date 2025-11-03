@@ -159,7 +159,16 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
 
       {/* Hidden template for rendering */}
       {showTemplate && (
-        <div className="fixed -left-[9999px] top-0">
+        <div 
+          className="fixed top-0 left-0 pointer-events-none" 
+          style={{ 
+            visibility: 'hidden',
+            position: 'absolute',
+            zIndex: -1,
+            width: '1080px',
+            height: '1080px'
+          }}
+        >
           <div id="share-image-template">
             <ShareImageTemplate match={match} rankings={rankings} />
           </div>
