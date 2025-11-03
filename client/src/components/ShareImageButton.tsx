@@ -30,7 +30,7 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
 
     try {
       // Wait for template to render and images to load
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, 500));
 
       const element = document.getElementById('share-image-template');
       if (!element) {
@@ -154,15 +154,17 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Hidden template for rendering - always rendered but visually hidden */}
+      {/* Off-screen template for rendering - positioned far left but still rendered */}
       <div 
-        className="fixed top-0 left-0 pointer-events-none" 
+        className="fixed pointer-events-none" 
         style={{ 
-          visibility: 'hidden',
-          position: 'absolute',
-          zIndex: -1,
+          position: 'fixed',
+          left: '-10000px',
+          top: '0',
+          zIndex: -9999,
           width: '1080px',
-          height: '1080px'
+          height: '1080px',
+          opacity: 1
         }}
       >
         <div id="share-image-template">
