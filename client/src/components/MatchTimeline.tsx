@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Activity, Coffee, Target } from "lucide-react";
+import { Clock, Activity, Coffee, Target, ArrowLeftRight } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -21,6 +21,8 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
     switch (type) {
       case "goal":
         return <Target className="h-4 w-4" />;
+      case "substitution":
+        return <ArrowLeftRight className="h-4 w-4" />;
       case "halftime":
         return <Coffee className="h-4 w-4" />;
       case "start_first_half":
@@ -41,6 +43,24 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
       return `${baseLabel} - ${event.playerName} ${teamLabel ? `(${teamLabel})` : ""}`;
     }
     
+    if (event.type === "substitution" && (event.playerIn || event.playerOut)) {
+      return (
+        <span>
+          {baseLabel}
+          {event.playerIn && (
+            <span className="text-emerald-600 dark:text-emerald-400 ml-2">
+              ▲ {event.playerIn}
+            </span>
+          )}
+          {event.playerOut && (
+            <span className="text-red-600 dark:text-red-400 ml-2">
+              ▼ {event.playerOut}
+            </span>
+          )}
+        </span>
+      );
+    }
+    
     return baseLabel;
   };
 
@@ -48,6 +68,8 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
     switch (type) {
       case "goal":
         return "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400";
+      case "substitution":
+        return "bg-purple-500/10 border-purple-500/20 text-purple-700 dark:text-purple-400";
       case "halftime":
         return "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400";
       case "start_first_half":

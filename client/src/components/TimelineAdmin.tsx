@@ -38,6 +38,7 @@ const EVENT_TYPES = [
   "start_second_half",
   "end_match",
   "goal",
+  "substitution",
 ] as const;
 
 export function TimelineAdmin({ matchId }: TimelineAdminProps) {
@@ -50,6 +51,8 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
   const [team, setTeam] = useState<string>("");
   const [playerName, setPlayerName] = useState<string>("");
   const [assistPlayerName, setAssistPlayerName] = useState<string>("");
+  const [playerIn, setPlayerIn] = useState<string>("");
+  const [playerOut, setPlayerOut] = useState<string>("");
   const [deleteEventId, setDeleteEventId] = useState<string | null>(null);
 
   const { data: user } = useQuery<{ id: string; role: string }>({
@@ -88,6 +91,8 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       team: string | null;
       playerName: string | null;
       assistPlayerName?: string | null;
+      playerIn?: string | null;
+      playerOut?: string | null;
     }) => {
       return await apiRequest("POST", `/api/matches/${matchId}/timeline`, eventData);
     },
@@ -104,6 +109,8 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       setTeam("");
       setPlayerName("");
       setAssistPlayerName("");
+      setPlayerIn("");
+      setPlayerOut("");
     },
     onError: () => {
       toast({
@@ -151,9 +158,11 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
     const eventData = {
       type: eventType,
       minute: minute ? parseInt(minute, 10) : null,
-      team: eventType === "goal" && team ? team : null,
+      team: (eventType === "goal" || eventType === "substitution") && team ? team : null,
       playerName: eventType === "goal" && playerName ? playerName : null,
       assistPlayerName: eventType === "goal" && assistPlayerName ? assistPlayerName : null,
+      playerIn: eventType === "substitution" && playerIn ? playerIn : null,
+      playerOut: eventType === "substitution" && playerOut ? playerOut : null,
     };
 
     createMutation.mutate(eventData);
@@ -286,6 +295,94 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
                         key={player.id} 
                         value={player.name}
                         data-testid={`option-assist-player-${player.id}`}
+                      >
+                        {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+
+          {eventType === "substitution" && match && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="team">{t("timeline.team")}</Label>
+                <Select 
+                  value={team} 
+                  onValueChange={(value) => {
+                    setTeam(value);
+                    setPlayerIn("");
+                    setPlayerOut("");
+                  }}
+                >
+                  <SelectTrigger id="team" data-testid="select-team">
+                    <SelectValue placeholder={t("timeline.team")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="home" data-testid="option-team-home">
+                      {match.homeTeam}
+                    </SelectItem>
+                    <SelectItem value="away" data-testid="option-team-away">
+                      {match.awayTeam}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="playerIn">{t("timeline.playerIn")}</Label>
+                <Select 
+                  value={playerIn} 
+                  onValueChange={setPlayerIn}
+                  disabled={!team || availablePlayers.length === 0}
+                >
+                  <SelectTrigger id="playerIn" data-testid="select-player-in">
+                    <SelectValue placeholder={
+                      !team 
+                        ? t("timeline.selectTeamFirst") 
+                        : availablePlayers.length === 0 
+                        ? t("timeline.noPlayers")
+                        : t("timeline.playerIn")
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availablePlayers.map((player) => (
+                      <SelectItem 
+                        key={player.id} 
+                        value={player.name}
+                        data-testid={`option-player-in-${player.id}`}
+                      >
+                        {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="playerOut">{t("timeline.playerOut")}</Label>
+                <Select 
+                  value={playerOut} 
+                  onValueChange={setPlayerOut}
+                  disabled={!team || availablePlayers.length === 0}
+                >
+                  <SelectTrigger id="playerOut" data-testid="select-player-out">
+                    <SelectValue placeholder={
+                      !team 
+                        ? t("timeline.selectTeamFirst") 
+                        : availablePlayers.length === 0 
+                        ? t("timeline.noPlayers")
+                        : t("timeline.playerOut")
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availablePlayers.map((player) => (
+                      <SelectItem 
+                        key={player.id} 
+                        value={player.name}
+                        data-testid={`option-player-out-${player.id}`}
                       >
                         {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
                       </SelectItem>
