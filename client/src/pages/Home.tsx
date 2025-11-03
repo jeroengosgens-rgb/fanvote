@@ -36,6 +36,7 @@ export default function Home() {
   const [matchPlayers, setMatchPlayers] = useState<Record<string, { home: any[]; away: any[] }>>({});
   const [matchTopPlayers, setMatchTopPlayers] = useState<Record<string, Array<{ player: any; points: number; totalPoints: number }>>>({});
   const [matchGoalScorers, setMatchGoalScorers] = useState<Record<string, Array<{ playerName: string; minute: number; team: string; assistPlayerName?: string | null }>>>({});
+  const [matchTimelines, setMatchTimelines] = useState<Record<string, any[]>>({});
 
   // Fetch players for all matches
   useQuery({
@@ -44,6 +45,7 @@ export default function Home() {
       const playersData: Record<string, { home: any[]; away: any[] }> = {};
       const topPlayersData: Record<string, Array<{ player: any; points: number; totalPoints: number }>> = {};
       const goalScorersData: Record<string, Array<{ playerName: string; minute: number; team: string; assistPlayerName?: string | null }>> = {};
+      const timelinesData: Record<string, any[]> = {};
 
       for (const match of matches) {
         try {
@@ -73,11 +75,16 @@ export default function Home() {
               // No rankings yet, skip
             }
 
-            // Get goal scorers from timeline
+            // Get goal scorers and timeline events
             try {
               const timelineResponse = await fetch(`/api/matches/${match.id}/timeline`);
               if (timelineResponse.ok) {
                 const timeline = await timelineResponse.json();
+                
+                // Store complete timeline
+                timelinesData[match.id] = timeline;
+                
+                // Extract goals for display
                 const goals = timeline
                   .filter((event: any) => event.type === "goal" && event.playerName)
                   .map((event: any) => ({
@@ -102,7 +109,8 @@ export default function Home() {
       setMatchPlayers(playersData);
       setMatchTopPlayers(topPlayersData);
       setMatchGoalScorers(goalScorersData);
-      return { playersData, topPlayersData, goalScorersData };
+      setMatchTimelines(timelinesData);
+      return { playersData, topPlayersData, goalScorersData, timelinesData };
     },
     enabled: matches.length > 0,
   });
@@ -331,6 +339,7 @@ export default function Home() {
                       topPlayers={matchTopPlayers[match.id] || []}
                       goalScorers={matchGoalScorers[match.id] || []}
                       rankings={matchTopPlayers[match.id] || []}
+                      timelineEvents={matchTimelines[match.id] || []}
                       onVoteClick={() => handleVoteClick(match.id)}
                     />
                   ))}
@@ -353,6 +362,7 @@ export default function Home() {
                       topPlayers={matchTopPlayers[match.id] || []}
                       goalScorers={matchGoalScorers[match.id] || []}
                       rankings={matchTopPlayers[match.id] || []}
+                      timelineEvents={matchTimelines[match.id] || []}
                       onVoteClick={() => handleVoteClick(match.id)}
                     />
                   ))}
@@ -375,6 +385,7 @@ export default function Home() {
                       topPlayers={matchTopPlayers[match.id] || []}
                       goalScorers={matchGoalScorers[match.id] || []}
                       rankings={matchTopPlayers[match.id] || []}
+                      timelineEvents={matchTimelines[match.id] || []}
                       onVoteClick={() => handleVoteClick(match.id)}
                     />
                   ))}
