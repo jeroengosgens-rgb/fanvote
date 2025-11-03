@@ -24,6 +24,9 @@ import {
   type UpdateComment,
   type CommentReaction,
   type InsertCommentReaction,
+  type TimelineEvent,
+  type InsertTimelineEvent,
+  type UpdateTimelineEvent,
   matches,
   players,
   sponsors,
@@ -33,7 +36,8 @@ import {
   follows,
   reactions,
   comments,
-  commentReactions
+  commentReactions,
+  timelineEvents
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -105,6 +109,13 @@ export interface IStorage {
   createCommentReaction(reaction: InsertCommentReaction): Promise<CommentReaction>;
   deleteCommentReaction(userId: string, commentId: string): Promise<boolean>;
   getCommentReactionCountsByComment(commentId: string): Promise<number>;
+  
+  // Timeline Events
+  getTimelineEventsByMatch(matchId: string): Promise<TimelineEvent[]>;
+  getTimelineEvent(id: string): Promise<TimelineEvent | undefined>;
+  createTimelineEvent(event: InsertTimelineEvent): Promise<TimelineEvent>;
+  updateTimelineEvent(id: string, event: UpdateTimelineEvent): Promise<TimelineEvent | undefined>;
+  deleteTimelineEvent(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -660,6 +671,37 @@ export class DbStorage implements IStorage {
   async getCommentReactionCountsByComment(commentId: string): Promise<number> {
     const results = await this.db.select().from(commentReactions).where(eq(commentReactions.commentId, commentId));
     return results.length;
+  }
+
+  // Timeline Events
+  async getTimelineEventsByMatch(matchId: string): Promise<TimelineEvent[]> {
+    return await this.db.select().from(timelineEvents)
+      .where(eq(timelineEvents.matchId, matchId))
+      .orderBy(asc(timelineEvents.timestamp));
+  }
+
+  async getTimelineEvent(id: string): Promise<TimelineEvent | undefined> {
+    const results = await this.db.select().from(timelineEvents).where(eq(timelineEvents.id, id));
+    return results[0];
+  }
+
+  async createTimelineEvent(insertEvent: InsertTimelineEvent): Promise<TimelineEvent> {
+    const results = await this.db.insert(timelineEvents).values(insertEvent).returning();
+    return results[0];
+  }
+
+  async updateTimelineEvent(id: string, updateEvent: UpdateTimelineEvent): Promise<TimelineEvent | undefined> {
+    const results = await this.db
+      .update(timelineEvents)
+      .set(updateEvent)
+      .where(eq(timelineEvents.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deleteTimelineEvent(id: string): Promise<boolean> {
+    const results = await this.db.delete(timelineEvents).where(eq(timelineEvents.id, id)).returning();
+    return results.length > 0;
   }
 }
 

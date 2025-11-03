@@ -117,6 +117,18 @@ export const commentReactions = pgTable("comment_reactions", {
   uniqueUserCommentReaction: uniqueIndex("unique_user_comment_reaction").on(table.userId, table.commentId),
 }));
 
+// Timeline events - track match progress (halves, goals, etc.)
+export const timelineEvents = pgTable("timeline_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  type: text("type").notNull(),
+  timestamp: timestamp("timestamp").defaultNow(),
+  team: text("team"),
+  playerName: text("player_name"),
+  minute: integer("minute"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
 });
@@ -133,6 +145,11 @@ export const insertReactionSchema = createInsertSchema(reactions).omit({ id: tru
 export const insertCommentSchema = createInsertSchema(comments).omit({ id: true, createdAt: true, updatedAt: true });
 export const updateCommentSchema = insertCommentSchema.pick({ content: true });
 export const insertCommentReactionSchema = createInsertSchema(commentReactions).omit({ id: true, createdAt: true });
+export const insertTimelineEventSchema = createInsertSchema(timelineEvents).omit({ id: true, createdAt: true, timestamp: true }).extend({
+  type: z.enum(["start_first_half", "end_first_half", "halftime", "start_second_half", "end_match", "goal"]),
+  team: z.enum(["home", "away"]).optional(),
+});
+export const updateTimelineEventSchema = insertTimelineEventSchema.partial();
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type UpdateMatch = z.infer<typeof updateMatchSchema>;
@@ -157,6 +174,10 @@ export type UpdateComment = z.infer<typeof updateCommentSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertCommentReaction = z.infer<typeof insertCommentReactionSchema>;
 export type CommentReaction = typeof commentReactions.$inferSelect;
+export type InsertTimelineEvent = z.infer<typeof insertTimelineEventSchema>;
+export type UpdateTimelineEvent = z.infer<typeof updateTimelineEventSchema>;
+export type TimelineEvent = typeof timelineEvents.$inferSelect;
+export type TimelineEventType = "start_first_half" | "end_first_half" | "halftime" | "start_second_half" | "end_match" | "goal";
 
 // User types (Replit Auth integration)
 export type UpsertUser = typeof users.$inferInsert;
