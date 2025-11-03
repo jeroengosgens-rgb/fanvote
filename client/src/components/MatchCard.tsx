@@ -168,7 +168,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
           <div className="pt-2 border-t">
             <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
               <Target className="h-3 w-3" />
-              Doelpunten
+              {t("match.goals")}
             </h4>
             <div className="space-y-1">
               {goalScorers.map((goal, index) => (

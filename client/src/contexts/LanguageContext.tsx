@@ -93,6 +93,7 @@ const translations = {
     "match.fullRankings": "Full Rankings",
     "match.noMatches": "No matches found",
     "match.noMatchesFilter": "No matches found for this filter",
+    "match.goals": "Goals",
     
     // Timeline
     "timeline.title": "Match Timeline",
@@ -397,6 +398,7 @@ const translations = {
     "match.fullRankings": "Volledige Rankings",
     "match.noMatches": "Geen wedstrijden gevonden",
     "match.noMatchesFilter": "Geen wedstrijden gevonden voor dit filter",
+    "match.goals": "Doelpunten",
     
     // Voting
     "vote.title": "Stem op de Beste Spelers",
