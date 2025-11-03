@@ -160,7 +160,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       minute: minute ? parseInt(minute, 10) : null,
       team: (eventType === "goal" || eventType === "substitution") && team ? team : null,
       playerName: eventType === "goal" && playerName ? playerName : null,
-      assistPlayerName: eventType === "goal" && assistPlayerName ? assistPlayerName : null,
+      assistPlayerName: eventType === "goal" && assistPlayerName && assistPlayerName !== "__none__" ? assistPlayerName : null,
       playerIn: eventType === "substitution" && playerIn ? playerIn : null,
       playerOut: eventType === "substitution" && playerOut ? playerOut : null,
     };
@@ -287,7 +287,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
                     } />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="" data-testid="option-assist-none">
+                    <SelectItem value="__none__" data-testid="option-assist-none">
                       {t("timeline.noAssist")}
                     </SelectItem>
                     {availableAssistPlayers.map((player) => (
