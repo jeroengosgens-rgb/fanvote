@@ -3,7 +3,6 @@ import { Calendar, MapPin, Users, Target } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ShareButton } from "@/components/ShareButton";
 import { ShareImageButton } from "@/components/ShareImageButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
@@ -72,14 +71,6 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <ShareButton 
-              matchId={match.id}
-              homeTeam={match.homeTeam}
-              awayTeam={match.awayTeam}
-              date={match.date}
-              variant="ghost"
-              size="icon"
-            />
             <ShareImageButton 
               match={match}
               rankings={rankings}
@@ -176,7 +167,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
         {topPlayers.length > 0 && (
           <div className="pt-2 border-t">
             <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
-              {t("match.currentTop3")}
+              Man of the Match
             </h4>
             <div className="space-y-1">
               {topPlayers.slice(0, 3).map((item, index) => (
