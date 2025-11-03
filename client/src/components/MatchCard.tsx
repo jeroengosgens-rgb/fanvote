@@ -4,6 +4,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShareButton } from "@/components/ShareButton";
+import { ShareImageButton } from "@/components/ShareImageButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -18,12 +19,13 @@ interface GoalScorer {
 interface MatchCardProps {
   match: Match;
   playerCount: number;
-  topPlayers?: Array<{ player: Player; points: number }>;
+  topPlayers?: Array<{ player: Player; points: number; totalPoints: number }>;
   goalScorers?: GoalScorer[];
+  rankings?: Array<{ player: Player; points: number; totalPoints: number }>;
   onVoteClick: () => void;
 }
 
-export default function MatchCard({ match, playerCount, topPlayers = [], goalScorers = [], onVoteClick }: MatchCardProps) {
+export default function MatchCard({ match, playerCount, topPlayers = [], goalScorers = [], rankings = [], onVoteClick }: MatchCardProps) {
   const { t } = useLanguage();
   const getStatusColor = (status: string) => {
     switch (status) {
@@ -36,6 +38,23 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
       default:
         return "bg-secondary text-secondary-foreground";
     }
+  };
+
+  const getMinutesPlayed = () => {
+    if (match.status === "completed") {
+      return "Full Time";
+    }
+    if (match.status === "upcoming") {
+      return null;
+    }
+    if (match.matchDateTime) {
+      const start = new Date(match.matchDateTime);
+      const now = new Date();
+      const diffMs = now.getTime() - start.getTime();
+      const diffMins = Math.floor(diffMs / 60000);
+      return diffMins > 0 ? `${diffMins}'` : null;
+    }
+    return null;
   };
 
   return (
@@ -61,6 +80,12 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
               variant="ghost"
               size="icon"
             />
+            <ShareImageButton 
+              match={match}
+              rankings={rankings}
+              variant="ghost"
+              size="icon"
+            />
             <FollowButton matchId={match.id} showCount={false} variant="ghost" size="icon" />
           </div>
         </div>
@@ -79,7 +104,28 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
             </h3>
           </div>
           
-          <div className="text-2xl font-bold text-muted-foreground">vs</div>
+          <div className="flex flex-col items-center gap-1">
+            {match.status === "upcoming" ? (
+              <div className="text-2xl font-bold text-muted-foreground">vs</div>
+            ) : (
+              <>
+                <div className="flex items-center gap-2">
+                  <span className="text-3xl font-bold" data-testid={`text-home-score-${match.id}`}>
+                    {match.homeScore ?? 0}
+                  </span>
+                  <span className="text-2xl font-bold text-muted-foreground">-</span>
+                  <span className="text-3xl font-bold" data-testid={`text-away-score-${match.id}`}>
+                    {match.awayScore ?? 0}
+                  </span>
+                </div>
+                {getMinutesPlayed() && (
+                  <div className="text-sm font-medium text-muted-foreground" data-testid={`text-minutes-${match.id}`}>
+                    {getMinutesPlayed()}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
           
           <div className="flex flex-col items-center flex-1">
             {match.awayTeamLogo && (
@@ -105,6 +151,27 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
           <MapPin className="h-4 w-4" />
           <span data-testid={`text-venue-${match.id}`}>{match.venue}</span>
         </div>
+
+        {goalScorers.length > 0 && (
+          <div className="pt-2 border-t">
+            <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
+              <Target className="h-3 w-3" />
+              Doelpunten
+            </h4>
+            <div className="space-y-1">
+              {goalScorers.map((goal, index) => (
+                <div key={index} className="flex items-center gap-2 text-sm">
+                  <span className="font-medium text-primary" data-testid={`text-goal-minute-${index}-${match.id}`}>
+                    {goal.minute}'
+                  </span>
+                  <span data-testid={`text-goal-scorer-${index}-${match.id}`}>
+                    {goal.playerName}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {topPlayers.length > 0 && (
           <div className="pt-2 border-t">

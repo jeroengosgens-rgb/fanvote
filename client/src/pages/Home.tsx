@@ -34,14 +34,16 @@ export default function Home() {
   });
 
   const [matchPlayers, setMatchPlayers] = useState<Record<string, { home: any[]; away: any[] }>>({});
-  const [matchTopPlayers, setMatchTopPlayers] = useState<Record<string, Array<{ player: any; points: number }>>>({});
+  const [matchTopPlayers, setMatchTopPlayers] = useState<Record<string, Array<{ player: any; points: number; totalPoints: number }>>>({});
+  const [matchGoalScorers, setMatchGoalScorers] = useState<Record<string, Array<{ playerName: string; minute: number; team: string }>>>({});
 
   // Fetch players for all matches
   useQuery({
     queryKey: ["/api/matches", "players"],
     queryFn: async () => {
       const playersData: Record<string, { home: any[]; away: any[] }> = {};
-      const topPlayersData: Record<string, Array<{ player: any; points: number }>> = {};
+      const topPlayersData: Record<string, Array<{ player: any; points: number; totalPoints: number }>> = {};
+      const goalScorersData: Record<string, Array<{ playerName: string; minute: number; team: string }>> = {};
 
       for (const match of matches) {
         try {
@@ -53,21 +55,42 @@ export default function Home() {
               away: data.players.filter((p: any) => p.team === "away"),
             };
 
-            // Get results to show top players
-            if (match.status === "live" || match.status === "completed") {
-              try {
-                const resultsResponse = await fetch(`/api/matches/${match.id}/results`);
-                if (resultsResponse.ok) {
-                  const results = await resultsResponse.json();
-                  topPlayersData[match.id] = [
-                    { player: results.winner, points: results.winner.points },
-                    { player: results.secondPlace, points: results.secondPlace.points },
-                    { player: results.thirdPlace, points: results.thirdPlace.points },
-                  ];
+            // Get rankings to show top 3 players for all matches
+            try {
+              const rankingsResponse = await fetch(`/api/matches/${match.id}/rankings`);
+              if (rankingsResponse.ok) {
+                const rankings = await rankingsResponse.json();
+                // Only show top 3 if there are votes
+                if (rankings.length > 0 && rankings[0].totalPoints > 0) {
+                  topPlayersData[match.id] = rankings.slice(0, 3).map((r: any) => ({
+                    player: r.player,
+                    points: r.totalPoints,
+                    totalPoints: r.totalPoints
+                  }));
                 }
-              } catch (error) {
-                // No results yet, skip
               }
+            } catch (error) {
+              // No rankings yet, skip
+            }
+
+            // Get goal scorers from timeline
+            try {
+              const timelineResponse = await fetch(`/api/matches/${match.id}/timeline`);
+              if (timelineResponse.ok) {
+                const timeline = await timelineResponse.json();
+                const goals = timeline
+                  .filter((event: any) => event.type === "goal" && event.playerName)
+                  .map((event: any) => ({
+                    playerName: event.playerName,
+                    minute: event.minute,
+                    team: event.team
+                  }));
+                if (goals.length > 0) {
+                  goalScorersData[match.id] = goals;
+                }
+              }
+            } catch (error) {
+              // No timeline yet, skip
             }
           }
         } catch (error) {
@@ -77,7 +100,8 @@ export default function Home() {
 
       setMatchPlayers(playersData);
       setMatchTopPlayers(topPlayersData);
-      return { playersData, topPlayersData };
+      setMatchGoalScorers(goalScorersData);
+      return { playersData, topPlayersData, goalScorersData };
     },
     enabled: matches.length > 0,
   });
@@ -304,6 +328,8 @@ export default function Home() {
                       match={match}
                       playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
                       topPlayers={matchTopPlayers[match.id] || []}
+                      goalScorers={matchGoalScorers[match.id] || []}
+                      rankings={matchTopPlayers[match.id] || []}
                       onVoteClick={() => handleVoteClick(match.id)}
                     />
                   ))}
@@ -324,6 +350,8 @@ export default function Home() {
                       match={match}
                       playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
                       topPlayers={matchTopPlayers[match.id] || []}
+                      goalScorers={matchGoalScorers[match.id] || []}
+                      rankings={matchTopPlayers[match.id] || []}
                       onVoteClick={() => handleVoteClick(match.id)}
                     />
                   ))}
@@ -344,6 +372,8 @@ export default function Home() {
                       match={match}
                       playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
                       topPlayers={matchTopPlayers[match.id] || []}
+                      goalScorers={matchGoalScorers[match.id] || []}
+                      rankings={matchTopPlayers[match.id] || []}
                       onVoteClick={() => handleVoteClick(match.id)}
                     />
                   ))}
@@ -368,6 +398,8 @@ export default function Home() {
                   match={match}
                   playerCount={(matchPlayers[match.id]?.home.length || 0) + (matchPlayers[match.id]?.away.length || 0)}
                   topPlayers={matchTopPlayers[match.id] || []}
+                  goalScorers={matchGoalScorers[match.id] || []}
+                  rankings={matchTopPlayers[match.id] || []}
                   onVoteClick={() => handleVoteClick(match.id)}
                 />
               ))}
