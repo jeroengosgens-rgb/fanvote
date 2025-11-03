@@ -793,9 +793,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
         minute 
       });
       
+      // Additional validation: goals must have a team
+      if (type === "goal" && !team) {
+        return res.status(400).json({ error: "Goal events must specify a team" });
+      }
+      
       console.log("Validated data:", JSON.stringify(validated, null, 2));
       
       const event = await storage.createTimelineEvent(validated);
+      
+      // If this is a goal, automatically update the score
+      if (type === "goal" && team) {
+        const match = await storage.getMatch(matchId);
+        if (match) {
+          const updates: any = {};
+          if (team === "home") {
+            updates.homeScore = (match.homeScore ?? 0) + 1;
+          } else if (team === "away") {
+            updates.awayScore = (match.awayScore ?? 0) + 1;
+          }
+          await storage.updateMatch(matchId, updates);
+          console.log("Score updated:", updates);
+        }
+      }
       
       console.log("Created event:", JSON.stringify(event, null, 2));
       console.log("===================================");
@@ -846,6 +866,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const existing = await storage.getTimelineEvent(id);
       if (!existing) {
         return res.status(404).json({ error: "Timeline event not found" });
+      }
+      
+      // If this is a goal, automatically update the score (decrement)
+      if (existing.type === "goal" && existing.team) {
+        const match = await storage.getMatch(existing.matchId);
+        if (match) {
+          const updates: any = {};
+          if (existing.team === "home") {
+            updates.homeScore = Math.max(0, (match.homeScore ?? 0) - 1);
+          } else if (existing.team === "away") {
+            updates.awayScore = Math.max(0, (match.awayScore ?? 0) - 1);
+          }
+          await storage.updateMatch(existing.matchId, updates);
+          console.log("Score decremented:", updates);
+        }
       }
       
       const deleted = await storage.deleteTimelineEvent(id);

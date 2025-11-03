@@ -85,6 +85,8 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "timeline"] });
+      // Invalidate match data to update score display
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
         title: t("timeline.eventAdded"),
         description: t("timeline.eventAddedDesc"),
@@ -109,6 +111,8 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "timeline"] });
+      // Invalidate match data to update score display
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
         title: t("timeline.eventDeleted"),
         description: t("timeline.eventDeletedDesc"),

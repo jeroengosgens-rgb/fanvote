@@ -13,6 +13,8 @@ export const matches = pgTable("matches", {
   matchDateTime: timestamp("match_date_time"),
   venue: text("venue").notNull(),
   status: text("status").notNull().default("upcoming"),
+  homeScore: integer("home_score").default(0),
+  awayScore: integer("away_score").default(0),
 });
 
 export const players = pgTable("players", {

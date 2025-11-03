@@ -78,6 +78,33 @@ export default function MatchDetail() {
   const homePlayers = players.filter((p: Player) => p.team === "home");
   const awayPlayers = players.filter((p: Player) => p.team === "away");
 
+  // Calculate minutes played
+  const getMinutesPlayed = () => {
+    // Always show "Full Time" for finished/completed matches
+    if (match.status === "finished" || match.status === "completed") {
+      return t("match.fullTime");
+    }
+    
+    // Don't show anything for upcoming matches
+    if (match.status === "upcoming") {
+      return null;
+    }
+    
+    // For live matches, calculate minutes if we have matchDateTime
+    if (!match.matchDateTime) {
+      return null;
+    }
+    
+    const now = new Date();
+    const matchStart = new Date(match.matchDateTime);
+    const diffInMinutes = Math.floor((now.getTime() - matchStart.getTime()) / (1000 * 60));
+    
+    if (diffInMinutes < 0) return null;
+    if (diffInMinutes > 90) return t("match.fullTime");
+    
+    return `${diffInMinutes}' ${t("match.minute")}`;
+  };
+
   const handleSubmitVote = async (bestId: string, secondBestId: string, thirdBestId: string) => {
     const sessionId = sessionStorage.getItem("sessionId") || crypto.randomUUID();
     sessionStorage.setItem("sessionId", sessionId);
@@ -115,7 +142,24 @@ export default function MatchDetail() {
                   {match.homeTeam}
                 </h2>
               </div>
-              <div className="text-3xl font-bold text-muted-foreground">vs</div>
+              
+              <div className="flex flex-col items-center gap-2">
+                <div className="flex items-center gap-3">
+                  <div className="text-4xl font-bold" data-testid="text-home-score">
+                    {match.homeScore ?? 0}
+                  </div>
+                  <div className="text-2xl font-bold text-muted-foreground">-</div>
+                  <div className="text-4xl font-bold" data-testid="text-away-score">
+                    {match.awayScore ?? 0}
+                  </div>
+                </div>
+                {getMinutesPlayed() && (
+                  <div className="text-sm font-medium text-muted-foreground" data-testid="text-minutes-played">
+                    {getMinutesPlayed()}
+                  </div>
+                )}
+              </div>
+              
               <div className="flex flex-col items-center">
                 {match.awayTeamLogo && <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-16 w-16 rounded-md mb-2 object-cover" />}
                 <h2 className="text-xl font-bold text-center" data-testid="text-away-team">

@@ -33,6 +33,8 @@ export default function EditMatch() {
     date: "",
     time: "",
     venue: "",
+    homeScore: 0,
+    awayScore: 0,
   });
 
   const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
@@ -101,6 +103,8 @@ export default function EditMatch() {
         date,
         time,
         venue: match.venue,
+        homeScore: match.homeScore ?? 0,
+        awayScore: match.awayScore ?? 0,
       });
     }
   }, [data]);
@@ -189,6 +193,8 @@ export default function EditMatch() {
       homeTeam: matchData.homeTeam,
       awayTeam: matchData.awayTeam,
       venue: matchData.venue,
+      homeScore: matchData.homeScore,
+      awayScore: matchData.awayScore,
     };
 
     // Only include date/matchDateTime if valid values are present
@@ -346,6 +352,31 @@ export default function EditMatch() {
                 onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
                 data-testid="input-venue"
               />
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="homeScore">Thuisstand</Label>
+                <Input
+                  id="homeScore"
+                  type="number"
+                  min="0"
+                  value={matchData.homeScore}
+                  onChange={(e) => setMatchData({ ...matchData, homeScore: parseInt(e.target.value) || 0 })}
+                  data-testid="input-home-score"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="awayScore">Uitstand</Label>
+                <Input
+                  id="awayScore"
+                  type="number"
+                  min="0"
+                  value={matchData.awayScore}
+                  onChange={(e) => setMatchData({ ...matchData, awayScore: parseInt(e.target.value) || 0 })}
+                  data-testid="input-away-score"
+                />
+              </div>
             </div>
 
             <Button 

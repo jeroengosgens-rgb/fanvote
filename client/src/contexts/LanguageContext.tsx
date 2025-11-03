@@ -137,6 +137,10 @@ const translations = {
     "match.position": "Position",
     "match.number": "Number",
     "match.jerseyNumber": "Jersey #",
+    "match.minutesPlayed": "Minutes Played",
+    "match.finalScore": "Final Score",
+    "match.fullTime": "Full Time",
+    "match.minute": "min",
     
     // Voting
     "vote.title": "Vote for Best Players",
@@ -349,6 +353,10 @@ const translations = {
     "match.position": "Positie",
     "match.number": "Nummer",
     "match.jerseyNumber": "Rugnr.",
+    "match.minutesPlayed": "Minuten Gespeeld",
+    "match.finalScore": "Eindstand",
+    "match.fullTime": "Afgelopen",
+    "match.minute": "min",
     "match.newMatch": "Nieuwe Wedstrijd Toevoegen",
     "match.teamName": "Team Naam",
     "match.teamNamePlaceholder": "Bijv. Ajax, Feyenoord",
