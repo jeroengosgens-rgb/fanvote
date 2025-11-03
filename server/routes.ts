@@ -777,12 +777,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/matches/:matchId/timeline", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const { type, team, playerName, assistPlayerName, minute } = req.body;
+      const { type, team, playerName, assistPlayerName, playerIn, playerOut, minute } = req.body;
       
       console.log("=== Timeline Event POST Request ===");
       console.log("Match ID:", matchId);
       console.log("Request body:", JSON.stringify(req.body, null, 2));
-      console.log("Extracted values:", { type, team, playerName, assistPlayerName, minute });
+      console.log("Extracted values:", { type, team, playerName, assistPlayerName, playerIn, playerOut, minute });
       
       // Validate input
       const validated = insertTimelineEventSchema.parse({ 
@@ -790,7 +790,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         type, 
         team, 
         playerName,
-        assistPlayerName, 
+        assistPlayerName,
+        playerIn,
+        playerOut,
         minute 
       });
       
