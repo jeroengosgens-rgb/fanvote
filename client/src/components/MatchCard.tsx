@@ -40,6 +40,26 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
     }
   };
 
+  const getBaseTeamName = (fullTeamName: string) => {
+    // Extract base team name (remove U17-1, Senioren-1, etc.)
+    // Example: "Ajax U17-1" -> "Ajax", "Feyenoord Senioren-1" -> "Feyenoord"
+    const parts = fullTeamName.split(' ');
+    // Remove the last part if it looks like an age category or team number
+    if (parts.length > 1 && /^(U\d+|Senioren|JO\d+|MO\d+)-\d+$/.test(parts[parts.length - 1])) {
+      return parts.slice(0, -1).join(' ');
+    }
+    return fullTeamName;
+  };
+
+  const getTeamNameForGoal = (team: string) => {
+    if (team === "home") {
+      return getBaseTeamName(match.homeTeam);
+    } else if (team === "away") {
+      return getBaseTeamName(match.awayTeam);
+    }
+    return "";
+  };
+
   const getMinutesPlayed = () => {
     if (match.status === "completed") {
       return "Full Time";
@@ -153,7 +173,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
             <div className="space-y-1">
               {goalScorers.map((goal, index) => (
                 <div key={index} className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-primary" data-testid={`text-goal-minute-${index}-${match.id}`}>
+                  <span className="font-medium text-primary tabular-nums" data-testid={`text-goal-minute-${index}-${match.id}`}>
                     {goal.minute}'
                   </span>
                   <span data-testid={`text-goal-scorer-${index}-${match.id}`}>
@@ -161,6 +181,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
                     {goal.assistPlayerName && (
                       <span className="text-muted-foreground"> ({goal.assistPlayerName})</span>
                     )}
+                    <span className="text-muted-foreground"> - {getTeamNameForGoal(goal.team)}</span>
                   </span>
                 </div>
               ))}
