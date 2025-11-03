@@ -143,7 +143,7 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
               <div className="bg-amber-500 rounded-full p-2">
                 <Target className="h-6 w-6 text-white" />
               </div>
-              Top 3 Spelers
+              {match.gender === "female" ? "Woman of the Match" : "Man of the Match"}
             </h3>
             <div className="space-y-4">
               {rankings.slice(0, 3).map((item, idx) => (

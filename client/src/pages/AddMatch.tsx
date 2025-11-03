@@ -32,6 +32,7 @@ export default function AddMatch() {
     time: "",
     venue: "",
     venueUrl: "",
+    gender: "male" as "male" | "female",
   });
 
   const homeLogoInputRef = useRef<HTMLInputElement>(null);
@@ -147,6 +148,7 @@ export default function AddMatch() {
       matchDateTime: matchDateTime,
       venue: matchData.venue,
       status: "upcoming",
+      gender: matchData.gender,
       players,
       sponsors: sponsors.map(s => ({ ...s, link: null }))
     };
@@ -440,6 +442,21 @@ export default function AddMatch() {
                 <p className="text-xs text-muted-foreground">
                   Voer de locatienaam of adres in
                 </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="gender">Geslacht</Label>
+                <Select
+                  value={matchData.gender}
+                  onValueChange={(value: "male" | "female") => setMatchData({ ...matchData, gender: value })}
+                >
+                  <SelectTrigger id="gender" data-testid="select-gender">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="male">Man</SelectItem>
+                    <SelectItem value="female">Vrouw</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <Button
                 onClick={() => setStep(2)}

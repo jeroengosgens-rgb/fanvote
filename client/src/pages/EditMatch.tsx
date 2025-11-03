@@ -35,6 +35,7 @@ export default function EditMatch() {
     venue: "",
     homeScore: 0,
     awayScore: 0,
+    gender: "male" as "male" | "female",
   });
 
   const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
@@ -105,6 +106,7 @@ export default function EditMatch() {
         venue: match.venue,
         homeScore: match.homeScore ?? 0,
         awayScore: match.awayScore ?? 0,
+        gender: (match.gender as "male" | "female") || "male",
       });
     }
   }, [data]);
@@ -195,6 +197,7 @@ export default function EditMatch() {
       venue: matchData.venue,
       homeScore: matchData.homeScore,
       awayScore: matchData.awayScore,
+      gender: matchData.gender,
     };
 
     // Only include date/matchDateTime if valid values are present
@@ -352,6 +355,22 @@ export default function EditMatch() {
                 onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
                 data-testid="input-venue"
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="gender">Geslacht</Label>
+              <Select
+                value={matchData.gender}
+                onValueChange={(value: "male" | "female") => setMatchData({ ...matchData, gender: value })}
+              >
+                <SelectTrigger id="gender" data-testid="select-gender">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Man</SelectItem>
+                  <SelectItem value="female">Vrouw</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

@@ -15,6 +15,7 @@ export const matches = pgTable("matches", {
   status: text("status").notNull().default("upcoming"),
   homeScore: integer("home_score").default(0),
   awayScore: integer("away_score").default(0),
+  gender: text("gender").notNull().default("male"),
 });
 
 export const players = pgTable("players", {
@@ -133,6 +134,7 @@ export const timelineEvents = pgTable("timeline_events", {
 
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
+  gender: z.enum(["male", "female"]).default("male"),
 });
 export const updateMatchSchema = insertMatchSchema.partial();
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });

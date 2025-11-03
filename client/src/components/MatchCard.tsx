@@ -167,7 +167,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
         {topPlayers.length > 0 && (
           <div className="pt-2 border-t">
             <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2">
-              Man of the Match
+              {match.gender === "female" ? "Woman of the Match" : "Man of the Match"}
             </h4>
             <div className="space-y-1">
               {topPlayers.slice(0, 3).map((item, index) => (
