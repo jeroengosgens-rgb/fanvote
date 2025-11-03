@@ -181,16 +181,10 @@ export default function MatchDetail() {
         </div>
 
         <div className="space-y-8">
-          {match.status !== "upcoming" && (
+          {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
             <section>
               <h2 className="text-2xl font-bold mb-4">{t("match.rankings")}</h2>
-              {rankings && rankings.length > 0 ? (
-                <RankingsLeaderboard rankings={rankings} />
-              ) : (
-                <div className="text-center py-12 bg-card rounded-md border">
-                  <p className="text-muted-foreground">{t("match.noVotes")}</p>
-                </div>
-              )}
+              <RankingsLeaderboard rankings={rankings} />
             </section>
           )}
 
