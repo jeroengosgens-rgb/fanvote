@@ -24,15 +24,19 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
 
-  // Fetch timeline events for goals
-  const { data: timelineEvents = [] } = useQuery<TimelineEvent[]>({
-    queryKey: ['/api/timeline', match.id],
-  });
-
   const generateImage = async (action: 'download' | 'whatsapp' = 'download') => {
     setIsGenerating(true);
 
     try {
+      // Fetch timeline events synchronously
+      const timelineResponse = await fetch(`/api/matches/${match.id}/timeline`);
+      const timelineEvents: TimelineEvent[] = timelineResponse.ok ? await timelineResponse.json() : [];
+      
+      // Helper to clean team names (remove "Senioren-1", "Senioren-2" etc.)
+      const cleanTeamName = (name: string) => {
+        return name.replace(/\s*Senioren-?\d+$/i, '').trim();
+      };
+
       // Create canvas
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
@@ -106,11 +110,11 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         ctx.drawImage(homeLogo, 150, centerY - 60, 120, 120);
       }
       
-      // Home team name
+      // Home team name (cleaned)
       ctx.fillStyle = '#1a1a1a';
       ctx.font = 'bold 42px Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(match.homeTeam, 210, centerY + 100);
+      ctx.fillText(cleanTeamName(match.homeTeam), 210, centerY + 100);
 
       // SCORE
       ctx.font = 'bold 96px Arial, sans-serif';
@@ -124,16 +128,29 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         ctx.drawImage(awayLogo, 810, centerY - 60, 120, 120);
       }
       
-      // Away team name
+      // Away team name (cleaned)
       ctx.fillStyle = '#1a1a1a';
       ctx.font = 'bold 42px Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(match.awayTeam, 870, centerY + 100);
+      ctx.fillText(cleanTeamName(match.awayTeam), 870, centerY + 100);
+
+      // VENUE AND DATE (directly under score)
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '22px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(match.venue, 540, 365);
+      
+      const dateStr = new Date(match.date).toLocaleDateString('nl-NL', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      });
+      ctx.fillText(dateStr, 540, 395);
 
       // GOALS SECTION
-      const goals = timelineEvents.filter(e => e.type === 'goal');
+      const goals = timelineEvents.filter(e => e.type === 'goal').sort((a, b) => (a.minute || 0) - (b.minute || 0));
       if (goals.length > 0) {
-        let goalsY = 400;
+        let goalsY = 470;
         
         // Goals header
         ctx.fillStyle = '#6B7280';
@@ -162,10 +179,10 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
           }
           ctx.fillText(goalText, 140, goalsY);
           
-          // Team indicator
+          // Team indicator (cleaned)
           ctx.fillStyle = '#6B7280';
           ctx.font = '22px Arial, sans-serif';
-          const teamName = goal.team === 'home' ? match.homeTeam : match.awayTeam;
+          const teamName = goal.team === 'home' ? cleanTeamName(match.homeTeam) : cleanTeamName(match.awayTeam);
           ctx.textAlign = 'right';
           ctx.fillText(teamName, 1020, goalsY);
           ctx.textAlign = 'left';
@@ -203,32 +220,13 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
           ctx.textAlign = 'center';
           ctx.fillText(`${idx + 1}`, 90, y);
           
-          // Player name
+          // Player name (no points)
           ctx.fillStyle = '#1a1a1a';
           ctx.font = idx === 0 ? 'bold 30px Arial, sans-serif' : '28px Arial, sans-serif';
           ctx.textAlign = 'left';
           ctx.fillText(item.player.name, 130, y);
-          
-          // Points
-          ctx.fillStyle = '#6B7280';
-          ctx.font = '24px Arial, sans-serif';
-          ctx.textAlign = 'right';
-          ctx.fillText(`${item.totalPoints} pts`, 1020, y);
         });
       }
-
-      // VENUE AND DATE (bottom)
-      ctx.fillStyle = '#6B7280';
-      ctx.font = '24px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(match.venue, 540, 1000);
-      
-      const dateStr = new Date(match.date).toLocaleDateString('nl-NL', { 
-        day: 'numeric', 
-        month: 'long', 
-        year: 'numeric' 
-      });
-      ctx.fillText(dateStr, 540, 1035);
 
       // Convert canvas to blob
       const blob = await new Promise<Blob>((resolve, reject) => {
@@ -239,10 +237,10 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
       });
 
       if (action === 'download') {
-        // Download image
+        // Download image (with clean team names)
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = `bestplayer-${match.homeTeam}-vs-${match.awayTeam}.png`;
+        link.download = `bestplayer-${cleanTeamName(match.homeTeam)}-vs-${cleanTeamName(match.awayTeam)}.png`;
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
@@ -259,7 +257,7 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         // Also download the image for manual sharing
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = `bestplayer-${match.homeTeam}-vs-${match.awayTeam}.png`;
+        link.download = `bestplayer-${cleanTeamName(match.homeTeam)}-vs-${cleanTeamName(match.awayTeam)}.png`;
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
