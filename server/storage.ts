@@ -161,6 +161,10 @@ export class MemStorage implements IStorage {
   private sponsors: Map<string, Sponsor>;
   private votes: Map<string, Vote>;
   private partners: Map<string, Partner>;
+  private matchRoles: Map<string, MatchRole>;
+  private invites: Map<string, Invite>;
+  private auditLogs: Map<string, AuditLog>;
+  private matchLocks: Map<string, MatchLock>;
 
   constructor() {
     this.users = new Map();
@@ -169,6 +173,10 @@ export class MemStorage implements IStorage {
     this.sponsors = new Map();
     this.votes = new Map();
     this.partners = new Map();
+    this.matchRoles = new Map();
+    this.invites = new Map();
+    this.auditLogs = new Map();
+    this.matchLocks = new Map();
   }
 
   // Users (Replit Auth integration)
@@ -404,6 +412,86 @@ export class MemStorage implements IStorage {
   }
   async deleteComment(_id: string): Promise<boolean> {
     throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getCommentReactionsByComment(_commentId: string): Promise<CommentReaction[]> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getCommentReactionByUserAndComment(_userId: string, _commentId: string): Promise<CommentReaction | undefined> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async createCommentReaction(_reaction: InsertCommentReaction): Promise<CommentReaction> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async deleteCommentReaction(_userId: string, _commentId: string): Promise<boolean> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getCommentReactionCountsByComment(_commentId: string): Promise<number> {
+    throw new Error("MemStorage engagement methods not implemented. Use DbStorage.");
+  }
+  async getTimelineEventsByMatch(_matchId: string): Promise<TimelineEvent[]> {
+    throw new Error("MemStorage timeline methods not implemented. Use DbStorage.");
+  }
+  async getTimelineEvent(_id: string): Promise<TimelineEvent | undefined> {
+    throw new Error("MemStorage timeline methods not implemented. Use DbStorage.");
+  }
+  async createTimelineEvent(_event: InsertTimelineEvent): Promise<TimelineEvent> {
+    throw new Error("MemStorage timeline methods not implemented. Use DbStorage.");
+  }
+  async updateTimelineEvent(_id: string, _event: UpdateTimelineEvent): Promise<TimelineEvent | undefined> {
+    throw new Error("MemStorage timeline methods not implemented. Use DbStorage.");
+  }
+  async deleteTimelineEvent(_id: string): Promise<boolean> {
+    throw new Error("MemStorage timeline methods not implemented. Use DbStorage.");
+  }
+  
+  // Match Roles (not implemented - use DbStorage)
+  async getMatchRolesByMatch(_matchId: string): Promise<MatchRole[]> {
+    throw new Error("MemStorage role methods not implemented. Use DbStorage.");
+  }
+  async getMatchRolesByUser(_userId: string, _matchId: string): Promise<MatchRole[]> {
+    throw new Error("MemStorage role methods not implemented. Use DbStorage.");
+  }
+  async createMatchRole(_role: InsertMatchRole): Promise<MatchRole> {
+    throw new Error("MemStorage role methods not implemented. Use DbStorage.");
+  }
+  async deleteMatchRole(_userId: string, _matchId: string, _role: string): Promise<boolean> {
+    throw new Error("MemStorage role methods not implemented. Use DbStorage.");
+  }
+  
+  // Invites (not implemented - use DbStorage)
+  async getInvitesByMatch(_matchId: string): Promise<Invite[]> {
+    throw new Error("MemStorage invite methods not implemented. Use DbStorage.");
+  }
+  async getInviteByToken(_tokenHash: string): Promise<Invite | undefined> {
+    throw new Error("MemStorage invite methods not implemented. Use DbStorage.");
+  }
+  async createInvite(_invite: InsertInvite & { tokenHash: string }): Promise<Invite> {
+    throw new Error("MemStorage invite methods not implemented. Use DbStorage.");
+  }
+  async acceptInvite(_tokenHash: string, _userId: string): Promise<Invite | undefined> {
+    throw new Error("MemStorage invite methods not implemented. Use DbStorage.");
+  }
+  async revokeInvite(_id: string, _userId: string): Promise<Invite | undefined> {
+    throw new Error("MemStorage invite methods not implemented. Use DbStorage.");
+  }
+  
+  // Audit Log (not implemented - use DbStorage)
+  async getAuditLogByMatch(_matchId: string): Promise<AuditLog[]> {
+    throw new Error("MemStorage audit log methods not implemented. Use DbStorage.");
+  }
+  async createAuditLog(_log: InsertAuditLog): Promise<AuditLog> {
+    throw new Error("MemStorage audit log methods not implemented. Use DbStorage.");
+  }
+  
+  // Match Locks (not implemented - use DbStorage)
+  async getMatchLock(_matchId: string): Promise<MatchLock | undefined> {
+    throw new Error("MemStorage match lock methods not implemented. Use DbStorage.");
+  }
+  async createMatchLock(_lock: InsertMatchLock): Promise<MatchLock> {
+    throw new Error("MemStorage match lock methods not implemented. Use DbStorage.");
+  }
+  async updateMatchLock(_matchId: string, _lock: UpdateMatchLock): Promise<MatchLock | undefined> {
+    throw new Error("MemStorage match lock methods not implemented. Use DbStorage.");
   }
 }
 
@@ -770,6 +858,96 @@ export class DbStorage implements IStorage {
   async deleteTimelineEvent(id: string): Promise<boolean> {
     const results = await this.db.delete(timelineEvents).where(eq(timelineEvents.id, id)).returning();
     return results.length > 0;
+  }
+
+  // Match Roles
+  async getMatchRolesByMatch(matchId: string): Promise<MatchRole[]> {
+    return await this.db.select().from(matchRoles).where(eq(matchRoles.matchId, matchId));
+  }
+
+  async getMatchRolesByUser(userId: string, matchId: string): Promise<MatchRole[]> {
+    return await this.db.select().from(matchRoles)
+      .where(and(eq(matchRoles.userId, userId), eq(matchRoles.matchId, matchId)));
+  }
+
+  async createMatchRole(role: InsertMatchRole): Promise<MatchRole> {
+    const results = await this.db.insert(matchRoles).values(role).returning();
+    return results[0];
+  }
+
+  async deleteMatchRole(userId: string, matchId: string, role: string): Promise<boolean> {
+    const results = await this.db.delete(matchRoles)
+      .where(and(
+        eq(matchRoles.userId, userId),
+        eq(matchRoles.matchId, matchId),
+        eq(matchRoles.role, role)
+      ))
+      .returning();
+    return results.length > 0;
+  }
+
+  // Invites
+  async getInvitesByMatch(matchId: string): Promise<Invite[]> {
+    return await this.db.select().from(invites)
+      .where(eq(invites.matchId, matchId))
+      .orderBy(asc(invites.createdAt));
+  }
+
+  async getInviteByToken(tokenHash: string): Promise<Invite | undefined> {
+    const results = await this.db.select().from(invites).where(eq(invites.tokenHash, tokenHash));
+    return results[0];
+  }
+
+  async createInvite(invite: InsertInvite & { tokenHash: string }): Promise<Invite> {
+    const results = await this.db.insert(invites).values(invite).returning();
+    return results[0];
+  }
+
+  async acceptInvite(tokenHash: string, userId: string): Promise<Invite | undefined> {
+    const results = await this.db.update(invites)
+      .set({ acceptedAt: new Date(), acceptedBy: userId })
+      .where(eq(invites.tokenHash, tokenHash))
+      .returning();
+    return results[0];
+  }
+
+  async revokeInvite(id: string, userId: string): Promise<Invite | undefined> {
+    const results = await this.db.update(invites)
+      .set({ revokedAt: new Date(), revokedBy: userId })
+      .where(eq(invites.id, id))
+      .returning();
+    return results[0];
+  }
+
+  // Audit Log
+  async getAuditLogByMatch(matchId: string): Promise<AuditLog[]> {
+    return await this.db.select().from(auditLog)
+      .where(eq(auditLog.matchId, matchId))
+      .orderBy(asc(auditLog.createdAt));
+  }
+
+  async createAuditLog(log: InsertAuditLog): Promise<AuditLog> {
+    const results = await this.db.insert(auditLog).values(log).returning();
+    return results[0];
+  }
+
+  // Match Locks
+  async getMatchLock(matchId: string): Promise<MatchLock | undefined> {
+    const results = await this.db.select().from(matchLocks).where(eq(matchLocks.matchId, matchId));
+    return results[0];
+  }
+
+  async createMatchLock(lock: InsertMatchLock): Promise<MatchLock> {
+    const results = await this.db.insert(matchLocks).values(lock).returning();
+    return results[0];
+  }
+
+  async updateMatchLock(matchId: string, lock: UpdateMatchLock): Promise<MatchLock | undefined> {
+    const results = await this.db.update(matchLocks)
+      .set(lock)
+      .where(eq(matchLocks.matchId, matchId))
+      .returning();
+    return results[0];
   }
 }
 
