@@ -1,5 +1,4 @@
 import { useState } from "react";
-import html2canvas from "html2canvas";
 import { Download, Loader2, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -8,7 +7,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { ShareImageTemplate } from "@/components/ShareImageTemplate";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player } from "@shared/schema";
@@ -29,119 +27,121 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
     setIsGenerating(true);
 
     try {
-      // Get the container and template
-      const container = document.getElementById('share-image-container');
-      const element = document.getElementById('share-image-template');
+      // Create canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
       
-      if (!container) {
-        throw new Error('Share container niet gevonden');
-      }
-      
-      if (!element) {
-        throw new Error('Share template niet gevonden');
+      if (!ctx) {
+        throw new Error('Kan canvas context niet maken');
       }
 
-      // Remove any iframes from the template before rendering
-      const iframes = element.querySelectorAll('iframe');
-      console.log(`Found ${iframes.length} iframes, removing them...`);
-      iframes.forEach(iframe => iframe.remove());
-      
-      // Temporarily move on-screen for html2canvas
-      container.style.position = 'fixed';
-      container.style.left = '0';
-      container.style.top = '0';
-      container.style.zIndex = '9999';
-      container.style.opacity = '1';
-      
-      // Wait for render
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Draw gradient background
+      const gradient = ctx.createLinearGradient(0, 0, 1080, 1080);
+      gradient.addColorStop(0, '#00A8E8');
+      gradient.addColorStop(0.5, '#0087BA');
+      gradient.addColorStop(1, '#006B95');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 1080, 1080);
 
-      // Wait for all images to load
-      const images = element.querySelectorAll('img');
-      const imagePromises = Array.from(images).map(img => {
-        if (img.complete) return Promise.resolve();
-        return new Promise((resolve) => {
-          img.onload = () => resolve(null);
-          img.onerror = () => resolve(null); // Continue even if image fails
-          // Timeout after 3 seconds
-          setTimeout(() => resolve(null), 3000);
+      // Set default text style
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'center';
+
+      // Draw team names and scores
+      ctx.font = 'bold 72px Arial, sans-serif';
+      ctx.fillText(match.homeTeam, 270, 400);
+      ctx.fillText(match.awayTeam, 810, 400);
+
+      // Draw score
+      ctx.font = 'bold 120px Arial, sans-serif';
+      const score = `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`;
+      ctx.fillText(score, 540, 540);
+
+      // Draw status badge
+      ctx.font = 'bold 32px Arial, sans-serif';
+      ctx.fillStyle = '#EF4444'; // red color
+      ctx.fillText(match.status.toUpperCase(), 540, 200);
+
+      // Draw venue at bottom
+      ctx.font = '28px Arial, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fillText(match.venue, 540, 1000);
+
+      // Draw BestPlayer logo/text
+      ctx.font = 'bold 48px Arial, sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.textAlign = 'left';
+      ctx.fillText('BESTPLAYER', 80, 120);
+      
+      ctx.font = '24px Arial, sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.fillText('Vote for the Best', 80, 160);
+
+      // Draw rankings if available
+      if (rankings && rankings.length > 0 && rankings.some(r => r.totalPoints > 0)) {
+        ctx.font = 'bold 32px Arial, sans-serif';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'left';
+        ctx.fillText('Top Players', 80, 680);
+
+        rankings.slice(0, 3).forEach((item, idx) => {
+          const y = 740 + (idx * 80);
+          ctx.font = '28px Arial, sans-serif';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.fillText(`${idx + 1}. ${item.player.name}`, 100, y);
+          ctx.textAlign = 'right';
+          ctx.fillText(`${item.totalPoints} pts`, 1000, y);
+          ctx.textAlign = 'left';
         });
-      });
-      
-      await Promise.all(imagePromises);
-
-      // Generate image with simplified settings to avoid iframe issues
-      const canvas = await html2canvas(element, {
-        backgroundColor: '#00A8E8',
-        scale: 1,
-        width: 1080,
-        height: 1080,
-        logging: false,
-        useCORS: true,
-        allowTaint: true,
-        foreignObjectRendering: false,
-        imageTimeout: 5000,
-        removeContainer: false,
-        scrollX: 0,
-        scrollY: 0,
-        windowWidth: 1080,
-        windowHeight: 1080
-      });
-
-      // Move back off-screen
-      container.style.left = '-10000px';
-      container.style.zIndex = '-9999';
-
-      // Convert to blob
-      canvas.toBlob((blob) => {
-        if (blob) {
-          if (action === 'download') {
-            // Download image
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.download = `bestplayer-${match.homeTeam}-vs-${match.awayTeam}.png`;
-            link.href = url;
-            link.click();
-            URL.revokeObjectURL(url);
-
-            toast({
-              title: "Afbeelding gedownload!",
-              description: "Je kan de afbeelding nu delen op social media.",
-            });
-          } else if (action === 'whatsapp') {
-            // Share via WhatsApp with text - universal API works on mobile and desktop
-            const text = `${match.homeTeam} ${match.homeScore ?? 0} - ${match.awayScore ?? 0} ${match.awayTeam}\n\nStem op de beste speler op BestPlayer!`;
-            const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-            
-            // Also download the image for manual sharing
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.download = `bestplayer-${match.homeTeam}-vs-${match.awayTeam}.png`;
-            link.href = url;
-            link.click();
-            URL.revokeObjectURL(url);
-            
-            // Open WhatsApp
-            window.open(whatsappUrl, '_blank');
-
-            toast({
-              title: "Afbeelding gedownload!",
-              description: "De afbeelding is gedownload. Upload deze in WhatsApp om te delen.",
-            });
-          }
-        }
-      }, 'image/png');
-    } catch (error) {
-      console.error('========= IMAGE GENERATION ERROR =========');
-      console.error('Error object:', error);
-      console.error('Error type:', typeof error);
-      console.error('Error instanceof Error:', error instanceof Error);
-      if (error instanceof Error) {
-        console.error('Error message:', error.message);
-        console.error('Error stack:', error.stack);
-        console.error('Error name:', error.name);
       }
-      console.error('========= END ERROR =========');
+
+      // Convert canvas to blob
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((b) => {
+          if (b) resolve(b);
+          else reject(new Error('Kon blob niet maken'));
+        }, 'image/png');
+      });
+
+      if (action === 'download') {
+        // Download image
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = `bestplayer-${match.homeTeam}-vs-${match.awayTeam}.png`;
+        link.href = url;
+        link.click();
+        URL.revokeObjectURL(url);
+
+        toast({
+          title: "Afbeelding gedownload!",
+          description: "Je kan de afbeelding nu delen op social media.",
+        });
+      } else if (action === 'whatsapp') {
+        // Share via WhatsApp with text
+        const text = `${match.homeTeam} ${match.homeScore ?? 0} - ${match.awayScore ?? 0} ${match.awayTeam}\n\nStem op de beste speler op BestPlayer!`;
+        const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+        
+        // Also download the image for manual sharing
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.download = `bestplayer-${match.homeTeam}-vs-${match.awayTeam}.png`;
+        link.href = url;
+        link.click();
+        URL.revokeObjectURL(url);
+        
+        // Open WhatsApp
+        window.open(whatsappUrl, '_blank');
+
+        toast({
+          title: "Afbeelding gedownload!",
+          description: "De afbeelding is gedownload. Upload deze in WhatsApp om te delen.",
+        });
+      }
+    } catch (error) {
+      console.error('Image generation error:', error);
       
       toast({
         title: "Fout",
@@ -189,24 +189,6 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Off-screen template for rendering - positioned far left but still rendered */}
-      <div 
-        id="share-image-container"
-        className="fixed pointer-events-none" 
-        style={{ 
-          position: 'fixed',
-          left: '-10000px',
-          top: '0',
-          zIndex: -9999,
-          width: '1080px',
-          height: '1080px',
-          opacity: 1
-        }}
-      >
-        <div id="share-image-template">
-          <ShareImageTemplate match={match} rankings={rankings} />
-        </div>
-      </div>
     </>
   );
 }

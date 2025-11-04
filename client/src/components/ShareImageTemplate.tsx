@@ -25,7 +25,7 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
     <div 
       className="relative w-[1080px] h-[1080px] p-16 flex flex-col"
       style={{ 
-        fontFamily: 'Inter, system-ui, sans-serif',
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
         background: 'linear-gradient(to bottom right, #00A8E8, #0087BA, #006B95)',
         width: '1080px',
         height: '1080px'
