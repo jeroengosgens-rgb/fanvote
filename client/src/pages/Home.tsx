@@ -17,7 +17,7 @@ import redTeam from "@assets/generated_images/Red_team_logo_2bcf0e63.png";
 import greenTeam from "@assets/generated_images/Green_team_logo_7c0043a9.png";
 import orangeTeam from "@assets/generated_images/Orange_team_logo_bf9bb0d1.png";
 import playerPhoto from "@assets/generated_images/Football_player_headshot_96b8b310.png";
-import heroBackground from "@assets/generated_images/Fans_watching_match_from_sideline_8e233b87.png";
+import heroBackground from "@assets/generated_images/Crowd_of_fans_watching_nearby_match_7d307abb.png";
 import trophyBackground from "@assets/stock_images/golden_trophy_award__f63dba17.jpg";
 import liveBackground from "@assets/stock_images/live_sports_action_s_6b0f7bf8.jpg";
 import globalBackground from "@assets/stock_images/global_world_communi_c0948fde.jpg";
@@ -177,19 +177,16 @@ export default function Home() {
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden bg-gradient-to-br from-[#003566] via-[#005a9c] to-[#00A8E8] text-white">
         <div 
-          className="absolute inset-0 opacity-50"
+          className="absolute inset-0 opacity-60"
           style={{
             backgroundImage: `url(${heroBackground})`,
             backgroundSize: 'cover',
             backgroundPosition: 'center',
           }}
         />
-        {/* Spotlight on player to make contours visible */}
+        {/* Subtle dark gradient for text readability */}
         <div 
-          className="absolute inset-0"
-          style={{
-            background: 'radial-gradient(circle at 25% 50%, transparent 0%, transparent 30%, rgba(0, 53, 102, 0.7) 60%, rgba(0, 53, 102, 0.9) 100%)',
-          }}
+          className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40"
         />
         
         <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
