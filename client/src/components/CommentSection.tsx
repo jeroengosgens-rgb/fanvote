@@ -154,7 +154,8 @@ export function CommentSection({ matchId }: CommentSectionProps) {
     }
   };
 
-  const getUserInitials = (user: User) => {
+  const getUserInitials = (user: User | null | undefined) => {
+    if (!user) return "?";
     if (user.firstName && user.lastName) {
       return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
     }
@@ -163,7 +164,8 @@ export function CommentSection({ matchId }: CommentSectionProps) {
     return "?";
   };
 
-  const getUserDisplayName = (user: User) => {
+  const getUserDisplayName = (user: User | null | undefined) => {
+    if (!user) return "Anoniem";
     if (user.firstName && user.lastName) {
       return `${user.firstName} ${user.lastName}`;
     }
@@ -240,7 +242,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
               >
                 <div className="flex items-start gap-3">
                   <Avatar className="h-8 w-8">
-                    <AvatarImage src={comment.user.profileImageUrl || undefined} />
+                    <AvatarImage src={comment.user?.profileImageUrl || undefined} />
                     <AvatarFallback className="text-xs">
                       {getUserInitials(comment.user)}
                     </AvatarFallback>
@@ -251,7 +253,7 @@ export function CommentSection({ matchId }: CommentSectionProps) {
                         <span className="font-medium text-sm" data-testid={`comment-author-${comment.id}`}>
                           {getUserDisplayName(comment.user)}
                         </span>
-                        {comment.user.role && (
+                        {comment.user?.role && (
                           <span className="ml-2 text-xs text-muted-foreground">
                             • {comment.user.role}
                           </span>
