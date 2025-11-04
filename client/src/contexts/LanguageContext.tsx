@@ -315,6 +315,10 @@ const translations = {
     "access.expires": "Expires",
     "access.createdBy": "Created by",
     "access.loading": "Loading access information...",
+
+    // Permissions
+    "permissions.lineupLocked": "Lineup is locked. Only moderators can make changes within 10 minutes of kick-off.",
+    "permissions.noEditPermission": "You do not have permission to edit this match.",
   },
   nl: {
     // Navigation
@@ -622,6 +626,10 @@ const translations = {
     "access.expires": "Verloopt",
     "access.createdBy": "Gemaakt door",
     "access.loading": "Toegangsinformatie laden...",
+
+    // Permissions
+    "permissions.lineupLocked": "Lineup is vergrendeld. Alleen moderators kunnen wijzigingen maken binnen 10 minuten voor aftrap.",
+    "permissions.noEditPermission": "Je hebt geen toestemming om deze wedstrijd te bewerken.",
   },
 };
 

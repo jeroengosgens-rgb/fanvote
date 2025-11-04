@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { getUserPermissions, canManageInvites } from "./permissions";
+import { getUserPermissions, canManageInvites, canEditLineup, canManageTimeline, canDeleteMatch } from "./permissions";
 import crypto from "crypto";
 
 // Helper functions for match status and voting deadlines
@@ -138,7 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createMatchRole({
         userId,
         matchId: match.id,
-        role: 'moderator',
+        role: 'matchModerator',
         grantedBy: userId,
       });
 
@@ -146,7 +146,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createMatchRole({
         userId,
         matchId: match.id,
-        role: 'team_a_editor',
+        role: 'teamAEditor',
         grantedBy: userId,
       });
 
@@ -155,7 +155,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         matchId: match.id,
         userId,
         action: 'match_created',
-        details: `Match created: ${match.teamAName} vs ${match.teamBName}`,
       });
 
       // Create players
@@ -218,9 +217,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete match
-  app.delete("/api/matches/:id", async (req, res) => {
+  // Delete match (requires authentication and moderator role)
+  app.delete("/api/matches/:id", isAuthenticated, async (req: any, res) => {
     try {
+      // Check if user is moderator for this match
+      const canDelete = await canDeleteMatch(req.user.id, req.params.id);
+      if (!canDelete) {
+        return res.status(403).json({ error: "Only moderators can delete matches" });
+      }
+      
       const deleted = await storage.deleteMatch(req.params.id);
       if (!deleted) {
         return res.status(404).json({ error: "Match not found" });
@@ -233,9 +238,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create player
-  app.post("/api/players", async (req, res) => {
+  app.post("/api/players", isAuthenticated, async (req: any, res) => {
     try {
       const validatedPlayer = insertPlayerSchema.parse(req.body);
+      
+      // Check permission to edit this team
+      const hasPermission = await canEditLineup(
+        req.user.id,
+        validatedPlayer.matchId,
+        validatedPlayer.team
+      );
+      
+      if (!hasPermission) {
+        return res.status(403).json({ error: "You do not have permission to edit this team's lineup" });
+      }
+      
       const player = await storage.createPlayer(validatedPlayer);
       res.status(201).json(player);
     } catch (error: any) {
@@ -248,7 +265,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update player
-  app.patch("/api/players/:id", async (req, res) => {
+  app.patch("/api/players/:id", isAuthenticated, async (req: any, res) => {
     try {
       const validatedPlayer = updatePlayerSchema.parse(req.body);
       
@@ -256,10 +273,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "At least one field must be provided for update" });
       }
       
-      const player = await storage.updatePlayer(req.params.id, validatedPlayer);
-      if (!player) {
+      // Get existing player to check team and matchId
+      const existingPlayer = await storage.getPlayer(req.params.id);
+      if (!existingPlayer) {
         return res.status(404).json({ error: "Player not found" });
       }
+      
+      // Check permission to edit this team
+      const hasPermission = await canEditLineup(
+        req.user.id,
+        existingPlayer.matchId,
+        existingPlayer.team
+      );
+      
+      if (!hasPermission) {
+        return res.status(403).json({ error: "You do not have permission to edit this team's lineup" });
+      }
+      
+      const player = await storage.updatePlayer(req.params.id, validatedPlayer);
       res.json(player);
     } catch (error: any) {
       console.error("Error updating player:", error);
@@ -271,12 +302,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Delete player
-  app.delete("/api/players/:id", async (req, res) => {
+  app.delete("/api/players/:id", isAuthenticated, async (req: any, res) => {
     try {
-      const success = await storage.deletePlayer(req.params.id);
-      if (!success) {
+      // Get existing player to check team and matchId
+      const existingPlayer = await storage.getPlayer(req.params.id);
+      if (!existingPlayer) {
         return res.status(404).json({ error: "Player not found" });
       }
+      
+      // Check permission to edit this team
+      const hasPermission = await canEditLineup(
+        req.user.id,
+        existingPlayer.matchId,
+        existingPlayer.team
+      );
+      
+      if (!hasPermission) {
+        return res.status(403).json({ error: "You do not have permission to edit this team's lineup" });
+      }
+      
+      const success = await storage.deletePlayer(req.params.id);
       res.status(204).send();
     } catch (error: any) {
       console.error("Error deleting player:", error);
@@ -840,11 +885,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Add timeline event to a match (requires authentication)
+  // Add timeline event to a match (requires authentication and moderator role)
   app.post("/api/matches/:matchId/timeline", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
       const { type, team, playerName, assistPlayerName, playerIn, playerOut, minute } = req.body;
+      
+      // Check if user is moderator for this match
+      const canManage = await canManageTimeline(req.user.id, matchId);
+      if (!canManage) {
+        return res.status(403).json({ error: "Only moderators can manage the match timeline" });
+      }
       
       console.log("=== Timeline Event POST Request ===");
       console.log("Match ID:", matchId);
@@ -901,7 +952,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update timeline event (requires authentication)
+  // Update timeline event (requires authentication and moderator role)
   app.patch("/api/timeline/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
@@ -911,6 +962,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const existing = await storage.getTimelineEvent(id);
       if (!existing) {
         return res.status(404).json({ error: "Timeline event not found" });
+      }
+      
+      // Check if user is moderator for this match
+      const canManage = await canManageTimeline(req.user.id, existing.matchId);
+      if (!canManage) {
+        return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
       
       // Validate update data
@@ -927,7 +984,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Delete timeline event (requires authentication)
+  // Delete timeline event (requires authentication and moderator role)
   app.delete("/api/timeline/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
@@ -936,6 +993,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const existing = await storage.getTimelineEvent(id);
       if (!existing) {
         return res.status(404).json({ error: "Timeline event not found" });
+      }
+      
+      // Check if user is moderator for this match
+      const canManage = await canManageTimeline(req.user.id, existing.matchId);
+      if (!canManage) {
+        return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
       
       // If this is a goal, automatically update the score (decrement)
@@ -1105,7 +1168,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         matchId: invite.matchId,
         userId,
         action: 'role_granted',
-        details: `User accepted invite for role: ${invite.role}`,
       });
       
       res.json({ 
@@ -1146,7 +1208,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         matchId: invite.matchId,
         userId,
         action: 'invite_revoked',
-        details: `Invite ${id} revoked`,
       });
       
       res.status(204).send();

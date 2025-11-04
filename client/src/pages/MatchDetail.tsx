@@ -62,7 +62,12 @@ export default function MatchDetail() {
   });
 
   // Fetch user permissions for this match
-  const { data: permissions } = useQuery<{ isModerator: boolean; canManageInvites: boolean }>({
+  const { data: permissions } = useQuery<{
+    isModerator: boolean;
+    canManageInvites: boolean;
+    canManageTimeline: boolean;
+    canDeleteMatch: boolean;
+  }>({
     queryKey: ["/api/matches", matchId, "permissions"],
     enabled: !!matchId && !!user,
   });
@@ -317,7 +322,7 @@ export default function MatchDetail() {
             <CollapsibleContent className="mt-2">
               <div className="p-4 space-y-6">
                 <MatchTimeline matchId={match.id} />
-                {user && <TimelineAdmin matchId={match.id} />}
+                {permissions?.canManageTimeline && <TimelineAdmin matchId={match.id} />}
               </div>
             </CollapsibleContent>
           </Collapsible>

@@ -83,6 +83,23 @@ export default function EditMatch() {
     enabled: !!matchId,
   });
 
+  // Fetch user permissions for this match
+  const { data: permissions } = useQuery<{
+    roles: string[];
+    isModerator: boolean;
+    isTeamAEditor: boolean;
+    isTeamBEditor: boolean;
+    lineupLocked: boolean;
+    canEditTeamA: boolean;
+    canEditTeamB: boolean;
+    canManageTimeline: boolean;
+    canManageInvites: boolean;
+    canDeleteMatch: boolean;
+  }>({
+    queryKey: ["/api/matches", matchId, "permissions"],
+    enabled: !!matchId,
+  });
+
   // Initialize form with existing data
   useEffect(() => {
     if (data?.match) {
@@ -467,36 +484,38 @@ export default function EditMatch() {
                 {t("match.updateMatch")}
               </Button>
               
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button 
-                    variant="destructive"
-                    disabled={deleteMatchMutation.isPending}
-                    data-testid="button-delete-match"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>{t("match.deleteConfirm")}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      {t("match.deleteConfirmDesc")}
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                    <AlertDialogAction 
-                      onClick={() => deleteMatchMutation.mutate()}
-                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                      data-testid="button-confirm-delete"
+              {permissions?.canDeleteMatch && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button 
+                      variant="destructive"
+                      disabled={deleteMatchMutation.isPending}
+                      data-testid="button-delete-match"
                     >
-                      {deleteMatchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-                      {t("match.deleteMatch")}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>{t("match.deleteConfirm")}</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        {t("match.deleteConfirmDesc")}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                      <AlertDialogAction 
+                        onClick={() => deleteMatchMutation.mutate()}
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        data-testid="button-confirm-delete"
+                      >
+                        {deleteMatchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                        {t("match.deleteMatch")}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -507,15 +526,24 @@ export default function EditMatch() {
             <CardTitle>{t("player.players")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Tabs defaultValue="home">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="home" data-testid="tab-home-players">
-                  {matchData.homeTeam || t("match.homeTeam")}
-                </TabsTrigger>
-                <TabsTrigger value="away" data-testid="tab-away-players">
-                  {matchData.awayTeam || t("match.awayTeam")}
-                </TabsTrigger>
-              </TabsList>
+            {permissions?.lineupLocked && !permissions?.isModerator && (
+              <div className="mb-4 p-4 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg">
+                <p className="text-sm text-amber-800 dark:text-amber-200">
+                  {t("permissions.lineupLocked")}
+                </p>
+              </div>
+            )}
+            {/* If user can edit both teams, show tabs. If only one team, show that team without tabs */}
+            {permissions?.canEditTeamA && permissions?.canEditTeamB ? (
+              <Tabs defaultValue="home">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="home" data-testid="tab-home-players">
+                    {matchData.homeTeam || t("match.homeTeam")}
+                  </TabsTrigger>
+                  <TabsTrigger value="away" data-testid="tab-away-players">
+                    {matchData.awayTeam || t("match.awayTeam")}
+                  </TabsTrigger>
+                </TabsList>
               
               <TabsContent value="home" className="space-y-4">
                 <div className="space-y-2">
@@ -677,6 +705,173 @@ export default function EditMatch() {
                 </div>
               </TabsContent>
             </Tabs>
+            ) : permissions?.canEditTeamA ? (
+              // Only Team A editable (Team A Editor)
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">{matchData.homeTeam || t("match.homeTeam")}</h3>
+                <div className="space-y-2">
+                  {homePlayers.map((player, index) => (
+                    <div key={player.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                      <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold">{player.name}</span>
+                          {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
+                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                            {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
+                          </Badge>
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deletePlayerMutation.mutate(player.id)}
+                        data-testid={`button-delete-player-${player.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t pt-4 space-y-4">
+                  <h4 className="font-semibold">{t("player.addPlayer")}</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <Input
+                      placeholder={t("player.name")}
+                      value={newHomePlayer.name}
+                      onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
+                      data-testid="input-new-home-player-name"
+                    />
+                    <Select
+                      value={newHomePlayer.position}
+                      onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
+                    >
+                      <SelectTrigger data-testid="select-new-home-player-position">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {positions.map((pos) => (
+                          <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      placeholder={t("player.number")}
+                      type="number"
+                      value={newHomePlayer.jerseyNumber}
+                      onChange={(e) => setNewHomePlayer({ ...newHomePlayer, jerseyNumber: e.target.value })}
+                      data-testid="input-new-home-player-number"
+                    />
+                    <Select
+                      value={newHomePlayer.isStarting.toString()}
+                      onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, isStarting: parseInt(value) })}
+                    >
+                      <SelectTrigger data-testid="select-new-home-player-status">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">{t("player.starting")}</SelectItem>
+                        <SelectItem value="0">{t("player.substitute")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button onClick={handleAddHomePlayer} disabled={!newHomePlayer.name || addPlayerMutation.isPending} data-testid="button-add-home-player">
+                    <Plus className="h-4 w-4 mr-2" />
+                    {t("common.add")}
+                  </Button>
+                </div>
+              </div>
+            ) : permissions?.canEditTeamB ? (
+              // Only Team B editable (Team B Editor)
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">{matchData.awayTeam || t("match.awayTeam")}</h3>
+                <div className="space-y-2">
+                  {awayPlayers.map((player, index) => (
+                    <div key={player.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                      <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+                        {index + 1}
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold">{player.name}</span>
+                          {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
+                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                            {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
+                          </Badge>
+                        </div>
+                        <div className="text-sm text-muted-foreground">
+                          {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deletePlayerMutation.mutate(player.id)}
+                        data-testid={`button-delete-player-${player.id}`}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="border-t pt-4 space-y-4">
+                  <h4 className="font-semibold">{t("player.addPlayer")}</h4>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                    <Input
+                      placeholder={t("player.name")}
+                      value={newAwayPlayer.name}
+                      onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
+                      data-testid="input-new-away-player-name"
+                    />
+                    <Select
+                      value={newAwayPlayer.position}
+                      onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
+                    >
+                      <SelectTrigger data-testid="select-new-away-player-position">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {positions.map((pos) => (
+                          <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Input
+                      placeholder={t("player.number")}
+                      type="number"
+                      value={newAwayPlayer.jerseyNumber}
+                      onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, jerseyNumber: e.target.value })}
+                      data-testid="input-new-away-player-number"
+                    />
+                    <Select
+                      value={newAwayPlayer.isStarting.toString()}
+                      onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, isStarting: parseInt(value) })}
+                    >
+                      <SelectTrigger data-testid="select-new-away-player-status">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">{t("player.starting")}</SelectItem>
+                        <SelectItem value="0">{t("player.substitute")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button onClick={handleAddAwayPlayer} disabled={!newAwayPlayer.name || addPlayerMutation.isPending} data-testid="button-add-away-player">
+                    <Plus className="h-4 w-4 mr-2" />
+                    {t("common.add")}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("permissions.noEditPermission")}</p>
+            )}
           </CardContent>
         </Card>
 
