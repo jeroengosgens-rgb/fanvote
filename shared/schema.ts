@@ -72,12 +72,13 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
-// User storage table (Replit Auth integration)
+// User storage table (Email/Password Authentication)
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email").unique(),
-  firstName: varchar("first_name"),
-  lastName: varchar("last_name"),
+  email: varchar("email").unique().notNull(),
+  password: text("password").notNull(),
+  firstName: varchar("first_name").notNull(),
+  lastName: varchar("last_name").notNull(),
   profileImageUrl: varchar("profile_image_url"),
   role: text("role").default("fan"),
   createdAt: timestamp("created_at").defaultNow(),
@@ -236,6 +237,19 @@ export const insertInviteSchema = createInsertSchema(invites).omit({ id: true, c
 export const insertAuditLogSchema = createInsertSchema(auditLog).omit({ id: true, createdAt: true });
 export const insertMatchLockSchema = createInsertSchema(matchLocks).omit({ id: true });
 export const updateMatchLockSchema = insertMatchLockSchema.partial();
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
+export const registerUserSchema = insertUserSchema.extend({
+  email: z.string().email(),
+  password: z.string().min(8).regex(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/, {
+    message: "Password must contain uppercase, lowercase, and number"
+  }),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+});
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type UpdateMatch = z.infer<typeof updateMatchSchema>;
@@ -283,8 +297,10 @@ export type InsertMatchLock = z.infer<typeof insertMatchLockSchema>;
 export type UpdateMatchLock = z.infer<typeof updateMatchLockSchema>;
 export type MatchLock = typeof matchLocks.$inferSelect;
 
-// User types (Replit Auth integration)
-export type UpsertUser = typeof users.$inferInsert;
+// User types (Email/Password Authentication)
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type RegisterUser = z.infer<typeof registerUserSchema>;
+export type LoginUser = z.infer<typeof loginSchema>;
 export type User = typeof users.$inferSelect;
 
 // User role types
