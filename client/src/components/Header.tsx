@@ -1,4 +1,4 @@
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Menu, LogIn, LogOut, User, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,13 +11,41 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LanguageSelector } from "@/components/LanguageSelector";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import type { User as UserType } from "@shared/schema";
 import appLogo from "@assets/tokensports_1762012745591.jpg";
 
 export default function Header() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { t } = useLanguage();
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
   const typedUser = user as UserType | undefined;
+
+  const logoutMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("/api/logout", {
+        method: "POST",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      toast({
+        title: t("auth.logoutSuccess") || "Logged out",
+        description: t("auth.goodbye") || "See you soon!",
+      });
+      navigate("/");
+    },
+    onError: () => {
+      toast({
+        variant: "destructive",
+        title: t("auth.logoutFailed") || "Logout failed",
+        description: t("common.tryAgain") || "Please try again",
+      });
+    },
+  });
 
   return (
     <header className="sticky top-0 z-50 bg-gradient-to-r from-[#001d3d] via-[#003566] to-[#005a9c] border-b border-primary/30">
@@ -75,20 +103,23 @@ export default function Header() {
                         {typedUser?.email}
                       </div>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild>
-                        <a href="/api/logout" data-testid="button-logout" className="w-full flex items-center gap-2">
-                          <LogOut className="h-4 w-4" />
-                          {t("auth.logout")}
-                        </a>
+                      <DropdownMenuItem 
+                        onClick={() => logoutMutation.mutate()}
+                        data-testid="button-logout"
+                      >
+                        <LogOut className="h-4 w-4 mr-2" />
+                        {t("auth.logout")}
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 ) : (
                   <Button asChild className="bg-primary hover:bg-primary/90 text-white" data-testid="button-login">
-                    <a href="/api/login" className="gap-2">
-                      <LogIn className="h-4 w-4" />
-                      {t("auth.login")}
-                    </a>
+                    <Link href="/login">
+                      <div className="flex items-center gap-2">
+                        <LogIn className="h-4 w-4" />
+                        {t("auth.login")}
+                      </div>
+                    </Link>
                   </Button>
                 )
               )}

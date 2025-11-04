@@ -11,12 +11,16 @@ import MatchResult from "@/pages/MatchResult";
 import AddMatch from "@/pages/AddMatch";
 import EditMatch from "@/pages/EditMatch";
 import AcceptInvite from "@/pages/AcceptInvite";
+import Login from "@/pages/Login";
+import Register from "@/pages/Register";
 import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/login" component={Login} />
+      <Route path="/register" component={Register} />
       <Route path="/match/:id" component={MatchDetail} />
       <Route path="/match/:id/results" component={MatchResult} />
       <Route path="/match/:id/edit" component={EditMatch} />
