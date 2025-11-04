@@ -504,16 +504,16 @@ export default function EditMatch() {
         {/* Players */}
         <Card>
           <CardHeader>
-            <CardTitle>Spelers</CardTitle>
+            <CardTitle>{t("player.players")}</CardTitle>
           </CardHeader>
           <CardContent>
             <Tabs defaultValue="home">
               <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="home" data-testid="tab-home-players">
-                  {matchData.homeTeam || "Thuisploeg"}
+                  {matchData.homeTeam || t("match.homeTeam")}
                 </TabsTrigger>
                 <TabsTrigger value="away" data-testid="tab-away-players">
-                  {matchData.awayTeam || "Uitploeg"}
+                  {matchData.awayTeam || t("match.awayTeam")}
                 </TabsTrigger>
               </TabsList>
               
@@ -529,7 +529,7 @@ export default function EditMatch() {
                           <span className="font-semibold">{player.name}</span>
                           {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
                           <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
-                            {player.isStarting === 1 ? "Basis" : "Wissel"}
+                            {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
                         <div className="text-sm text-muted-foreground">{player.position}</div>
@@ -547,10 +547,10 @@ export default function EditMatch() {
                 </div>
 
                 <div className="border-t pt-4 space-y-4">
-                  <h4 className="font-semibold">Speler Toevoegen</h4>
+                  <h4 className="font-semibold">{t("player.addPlayer")}</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <Input
-                      placeholder="Naam"
+                      placeholder={t("player.name")}
                       value={newHomePlayer.name}
                       onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
                       data-testid="input-new-home-player-name"
@@ -569,7 +569,7 @@ export default function EditMatch() {
                       </SelectContent>
                     </Select>
                     <Input
-                      placeholder="Nr."
+                      placeholder={t("player.number")}
                       type="number"
                       value={newHomePlayer.jerseyNumber}
                       onChange={(e) => setNewHomePlayer({ ...newHomePlayer, jerseyNumber: e.target.value })}
@@ -583,14 +583,14 @@ export default function EditMatch() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">Basis</SelectItem>
-                        <SelectItem value="0">Wissel</SelectItem>
+                        <SelectItem value="1">{t("player.starting")}</SelectItem>
+                        <SelectItem value="0">{t("player.substitute")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <Button onClick={handleAddHomePlayer} disabled={!newHomePlayer.name || addPlayerMutation.isPending} data-testid="button-add-home-player">
                     <Plus className="h-4 w-4 mr-2" />
-                    Toevoegen
+                    {t("common.add")}
                   </Button>
                 </div>
               </TabsContent>
@@ -607,7 +607,7 @@ export default function EditMatch() {
                           <span className="font-semibold">{player.name}</span>
                           {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
                           <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
-                            {player.isStarting === 1 ? "Basis" : "Wissel"}
+                            {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
                         <div className="text-sm text-muted-foreground">{player.position}</div>
@@ -625,10 +625,10 @@ export default function EditMatch() {
                 </div>
 
                 <div className="border-t pt-4 space-y-4">
-                  <h4 className="font-semibold">Speler Toevoegen</h4>
+                  <h4 className="font-semibold">{t("player.addPlayer")}</h4>
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <Input
-                      placeholder="Naam"
+                      placeholder={t("player.name")}
                       value={newAwayPlayer.name}
                       onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
                       data-testid="input-new-away-player-name"
@@ -647,7 +647,7 @@ export default function EditMatch() {
                       </SelectContent>
                     </Select>
                     <Input
-                      placeholder="Nr."
+                      placeholder={t("player.number")}
                       type="number"
                       value={newAwayPlayer.jerseyNumber}
                       onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, jerseyNumber: e.target.value })}
@@ -661,14 +661,14 @@ export default function EditMatch() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="1">Basis</SelectItem>
-                        <SelectItem value="0">Wissel</SelectItem>
+                        <SelectItem value="1">{t("player.starting")}</SelectItem>
+                        <SelectItem value="0">{t("player.substitute")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   <Button onClick={handleAddAwayPlayer} disabled={!newAwayPlayer.name || addPlayerMutation.isPending} data-testid="button-add-away-player">
                     <Plus className="h-4 w-4 mr-2" />
-                    Toevoegen
+                    {t("common.add")}
                   </Button>
                 </div>
               </TabsContent>
@@ -679,7 +679,7 @@ export default function EditMatch() {
         {/* Sponsors */}
         <Card>
           <CardHeader>
-            <CardTitle>Sponsors</CardTitle>
+            <CardTitle>{t("sponsor.sponsors")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
@@ -702,16 +702,16 @@ export default function EditMatch() {
             </div>
 
             <div className="border-t pt-4 space-y-4">
-              <h4 className="font-semibold">Sponsor Toevoegen</h4>
+              <h4 className="font-semibold">{t("sponsor.addSponsor")}</h4>
               <div className="grid grid-cols-2 gap-2">
                 <Input
-                  placeholder="Naam"
+                  placeholder={t("sponsor.name")}
                   value={newSponsor.name}
                   onChange={(e) => setNewSponsor({ ...newSponsor, name: e.target.value })}
                   data-testid="input-new-sponsor-name"
                 />
                 <Input
-                  placeholder="Logo URL"
+                  placeholder={t("sponsor.logoUrl")}
                   value={newSponsor.logo}
                   onChange={(e) => setNewSponsor({ ...newSponsor, logo: e.target.value })}
                   data-testid="input-new-sponsor-logo"
@@ -719,7 +719,7 @@ export default function EditMatch() {
               </div>
               <Button onClick={handleAddSponsor} disabled={!newSponsor.name || addSponsorMutation.isPending} data-testid="button-add-sponsor">
                 <Plus className="h-4 w-4 mr-2" />
-                Toevoegen
+                {t("common.add")}
               </Button>
             </div>
           </CardContent>
