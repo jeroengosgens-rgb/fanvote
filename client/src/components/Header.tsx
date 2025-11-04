@@ -26,9 +26,7 @@ export default function Header() {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("/api/logout", {
-        method: "POST",
-      });
+      return await apiRequest("POST", "/api/logout");
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
