@@ -94,6 +94,8 @@ const translations = {
     "match.noMatches": "No matches found",
     "match.noMatchesFilter": "No matches found for this filter",
     "match.goals": "Goals",
+    "match.starting": "Basis",
+    "match.substitute": "Wissel",
     
     // Timeline
     "timeline.title": "Match Timeline",
@@ -399,6 +401,8 @@ const translations = {
     "match.noMatches": "Geen wedstrijden gevonden",
     "match.noMatchesFilter": "Geen wedstrijden gevonden voor dit filter",
     "match.goals": "Doelpunten",
+    "match.starting": "Basisspeler",
+    "match.substitute": "Wissel",
     
     // Voting
     "vote.title": "Stem op de Beste Spelers",

@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Player } from "@shared/schema";
 
@@ -35,13 +36,22 @@ export function TeamRosterCard({ teamName, teamLogo, players, testIdPrefix }: Te
             data-testid={`player-${testIdPrefix}-${index}`}
           >
             <div className="flex-1">
-              <div className="font-medium flex items-center gap-2">
+              <div className="font-medium flex items-center gap-2 flex-wrap">
                 {player.jerseyNumber && (
                   <span className="inline-flex items-center justify-center min-w-[24px] h-6 px-1.5 bg-primary/10 text-primary rounded text-xs font-bold">
                     {player.jerseyNumber}
                   </span>
                 )}
                 <span>{player.name}</span>
+                {player.isStarting === 1 ? (
+                  <Badge variant="default" className="text-xs">
+                    {t("match.starting")}
+                  </Badge>
+                ) : (
+                  <Badge variant="secondary" className="text-xs">
+                    {t("match.substitute")}
+                  </Badge>
+                )}
               </div>
               <div className="text-sm text-muted-foreground">{player.position}</div>
             </div>
