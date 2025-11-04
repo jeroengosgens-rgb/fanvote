@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Download, Loader2, Share2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -9,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { Match, Player } from "@shared/schema";
+import type { Match, Player, TimelineEvent } from "@shared/schema";
 
 interface ShareImageButtonProps {
   match: Match;
@@ -22,6 +23,11 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
   const { t } = useLanguage();
   const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
+
+  // Fetch timeline events for goals
+  const { data: timelineEvents = [] } = useQuery<TimelineEvent[]>({
+    queryKey: ['/api/timeline', match.id],
+  });
 
   const generateImage = async (action: 'download' | 'whatsapp' = 'download') => {
     setIsGenerating(true);
@@ -37,66 +43,192 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         throw new Error('Kan canvas context niet maken');
       }
 
-      // Draw gradient background
-      const gradient = ctx.createLinearGradient(0, 0, 1080, 1080);
-      gradient.addColorStop(0, '#00A8E8');
-      gradient.addColorStop(0.5, '#0087BA');
-      gradient.addColorStop(1, '#006B95');
-      ctx.fillStyle = gradient;
+      // WHITE BACKGROUND
+      ctx.fillStyle = '#FFFFFF';
       ctx.fillRect(0, 0, 1080, 1080);
 
-      // Set default text style
-      ctx.fillStyle = '#FFFFFF';
-      ctx.textAlign = 'center';
+      // Load club logos if available
+      const loadImage = (src: string): Promise<HTMLImageElement> => {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = src;
+        });
+      };
 
-      // Draw team names and scores
-      ctx.font = 'bold 72px Arial, sans-serif';
-      ctx.fillText(match.homeTeam, 270, 400);
-      ctx.fillText(match.awayTeam, 810, 400);
+      let homeLogo: HTMLImageElement | null = null;
+      let awayLogo: HTMLImageElement | null = null;
 
-      // Draw score
-      ctx.font = 'bold 120px Arial, sans-serif';
-      const score = `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`;
-      ctx.fillText(score, 540, 540);
+      try {
+        if (match.homeTeamLogo) {
+          homeLogo = await loadImage(match.homeTeamLogo);
+        }
+      } catch (e) {
+        console.warn('Could not load home logo');
+      }
 
-      // Draw status badge
-      ctx.font = 'bold 32px Arial, sans-serif';
-      ctx.fillStyle = '#EF4444'; // red color
-      ctx.fillText(match.status.toUpperCase(), 540, 200);
+      try {
+        if (match.awayTeamLogo) {
+          awayLogo = await loadImage(match.awayTeamLogo);
+        }
+      } catch (e) {
+        console.warn('Could not load away logo');
+      }
 
-      // Draw venue at bottom
-      ctx.font = '28px Arial, sans-serif';
-      ctx.fillStyle = '#FFFFFF';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.fillText(match.venue, 540, 1000);
+      // Draw subtle top accent bar
+      ctx.fillStyle = '#00A8E8';
+      ctx.fillRect(0, 0, 1080, 8);
 
-      // Draw BestPlayer logo/text
-      ctx.font = 'bold 48px Arial, sans-serif';
-      ctx.fillStyle = '#FFFFFF';
+      // Draw BESTPLAYER header
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = 'bold 36px Arial, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('BESTPLAYER', 80, 120);
+      ctx.fillText('BESTPLAYER', 60, 80);
+
+      // Draw status badge (top right)
+      const statusText = match.status === 'completed' ? 'FULL TIME' : match.status.toUpperCase();
+      ctx.font = 'bold 20px Arial, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      const statusWidth = ctx.measureText(statusText).width;
+      ctx.fillStyle = match.status === 'live' ? '#EF4444' : '#6B7280';
+      ctx.fillRect(1080 - statusWidth - 100, 50, statusWidth + 40, 36);
+      ctx.fillStyle = '#ffffff';
+      ctx.textAlign = 'center';
+      ctx.fillText(statusText, 1080 - statusWidth / 2 - 80, 75);
+
+      // TEAM LOGOS AND NAMES
+      const centerY = 220;
       
-      ctx.font = '24px Arial, sans-serif';
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-      ctx.fillText('Vote for the Best', 80, 160);
+      // Home team logo
+      if (homeLogo) {
+        ctx.drawImage(homeLogo, 150, centerY - 60, 120, 120);
+      }
+      
+      // Home team name
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = 'bold 42px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(match.homeTeam, 210, centerY + 100);
 
-      // Draw rankings if available
-      if (rankings && rankings.length > 0 && rankings.some(r => r.totalPoints > 0)) {
-        ctx.font = 'bold 32px Arial, sans-serif';
-        ctx.fillStyle = '#FFFFFF';
+      // SCORE
+      ctx.font = 'bold 96px Arial, sans-serif';
+      ctx.fillStyle = '#1a1a1a';
+      ctx.textAlign = 'center';
+      const score = `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`;
+      ctx.fillText(score, 540, centerY + 30);
+
+      // Away team logo
+      if (awayLogo) {
+        ctx.drawImage(awayLogo, 810, centerY - 60, 120, 120);
+      }
+      
+      // Away team name
+      ctx.fillStyle = '#1a1a1a';
+      ctx.font = 'bold 42px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(match.awayTeam, 870, centerY + 100);
+
+      // GOALS SECTION
+      const goals = timelineEvents.filter(e => e.type === 'goal');
+      if (goals.length > 0) {
+        let goalsY = 400;
+        
+        // Goals header
+        ctx.fillStyle = '#6B7280';
+        ctx.font = 'bold 24px Arial, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('Top Players', 80, 680);
+        ctx.fillText('GOALS', 60, goalsY);
+        goalsY += 40;
 
-        rankings.slice(0, 3).forEach((item, idx) => {
-          const y = 740 + (idx * 80);
+        // Draw goals
+        goals.forEach((goal) => {
+          ctx.fillStyle = '#1a1a1a';
           ctx.font = '28px Arial, sans-serif';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-          ctx.fillText(`${idx + 1}. ${item.player.name}`, 100, y);
-          ctx.textAlign = 'right';
-          ctx.fillText(`${item.totalPoints} pts`, 1000, y);
+          
+          // Minute
+          ctx.fillStyle = '#00A8E8';
+          ctx.font = 'bold 26px Arial, sans-serif';
           ctx.textAlign = 'left';
+          ctx.fillText(`${goal.minute}'`, 60, goalsY);
+          
+          // Player name
+          ctx.fillStyle = '#1a1a1a';
+          ctx.font = '26px Arial, sans-serif';
+          let goalText = goal.playerName || 'Unknown';
+          if (goal.assistPlayerName) {
+            goalText += ` (${goal.assistPlayerName})`;
+          }
+          ctx.fillText(goalText, 140, goalsY);
+          
+          // Team indicator
+          ctx.fillStyle = '#6B7280';
+          ctx.font = '22px Arial, sans-serif';
+          const teamName = goal.team === 'home' ? match.homeTeam : match.awayTeam;
+          ctx.textAlign = 'right';
+          ctx.fillText(teamName, 1020, goalsY);
+          ctx.textAlign = 'left';
+          
+          goalsY += 45;
+        });
+
+        goalsY += 20;
+      }
+
+      // WOMAN/MAN OF THE MATCH
+      if (rankings && rankings.length > 0 && rankings.some(r => r.totalPoints > 0)) {
+        const womanOfMatchY = goals.length > 0 ? 650 : 450;
+        
+        // Title
+        const titleText = match.gender === 'female' ? 'WOMAN OF THE MATCH' : 'MAN OF THE MATCH';
+        ctx.fillStyle = '#6B7280';
+        ctx.font = 'bold 24px Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(titleText, 60, womanOfMatchY);
+
+        // Top 3 players
+        rankings.slice(0, 3).forEach((item, idx) => {
+          const y = womanOfMatchY + 50 + (idx * 55);
+          
+          // Rank circle
+          ctx.fillStyle = idx === 0 ? '#FFD700' : idx === 1 ? '#C0C0C0' : '#CD7F32';
+          ctx.beginPath();
+          ctx.arc(90, y - 8, 20, 0, Math.PI * 2);
+          ctx.fill();
+          
+          // Rank number
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${idx + 1}`, 90, y);
+          
+          // Player name
+          ctx.fillStyle = '#1a1a1a';
+          ctx.font = idx === 0 ? 'bold 30px Arial, sans-serif' : '28px Arial, sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(item.player.name, 130, y);
+          
+          // Points
+          ctx.fillStyle = '#6B7280';
+          ctx.font = '24px Arial, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${item.totalPoints} pts`, 1020, y);
         });
       }
+
+      // VENUE AND DATE (bottom)
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '24px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(match.venue, 540, 1000);
+      
+      const dateStr = new Date(match.date).toLocaleDateString('nl-NL', { 
+        day: 'numeric', 
+        month: 'long', 
+        year: 'numeric' 
+      });
+      ctx.fillText(dateStr, 540, 1035);
 
       // Convert canvas to blob
       const blob = await new Promise<Blob>((resolve, reject) => {
