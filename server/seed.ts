@@ -1,6 +1,13 @@
 import { storage } from "./storage";
 
 export async function seedMockData() {
+  // DISABLED: Auto-seeding turned off to allow fresh start
+  // Only seed if explicitly enabled via environment variable
+  if (process.env.ENABLE_MOCK_DATA !== 'true') {
+    console.log("Mock data seeding disabled - database ready for production use");
+    return;
+  }
+
   // Check if data already exists
   const existingMatches = await storage.getAllMatches();
   const existingPartners = await storage.getAllPartners();
