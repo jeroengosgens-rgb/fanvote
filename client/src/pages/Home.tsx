@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Plus, Trophy, Users, TrendingUp, Search } from "lucide-react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -12,12 +12,15 @@ import Footer from "@/components/Footer";
 import HowItWorks from "@/components/HowItWorks";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match } from "@shared/schema";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 import blueTeam from "@assets/generated_images/Blue_team_logo_ede428b7.png";
 import redTeam from "@assets/generated_images/Red_team_logo_2bcf0e63.png";
 import greenTeam from "@assets/generated_images/Green_team_logo_7c0043a9.png";
 import orangeTeam from "@assets/generated_images/Orange_team_logo_bf9bb0d1.png";
 import playerPhoto from "@assets/generated_images/Football_player_headshot_96b8b310.png";
-import heroBackground from "@assets/generated_images/Fans_with_smartphones_watching_match_e10c130d.png";
+import heroStadium from "@assets/generated_images/Fans_with_smartphones_watching_match_e10c130d.png";
+import heroYouth from "@assets/generated_images/Parents_behind_fence_watching_youth_match_a3d1522d.png";
 import trophyBackground from "@assets/stock_images/golden_trophy_award__f63dba17.jpg";
 import liveBackground from "@assets/stock_images/live_sports_action_s_6b0f7bf8.jpg";
 import globalBackground from "@assets/stock_images/global_world_communi_c0948fde.jpg";
@@ -28,6 +31,31 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [selectedMatchId, setSelectedMatchId] = useState<string | null>(null);
+  
+  // Hero carousel setup
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [
+    Autoplay({ delay: 5000, stopOnInteraction: false })
+  ]);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  const heroImages = [
+    { src: heroYouth, alt: "Youth football match" },
+    { src: heroStadium, alt: "Stadium match" }
+  ];
+
+  const onSelect = useCallback(() => {
+    if (!emblaApi) return;
+    setSelectedIndex(emblaApi.selectedScrollSnap());
+  }, [emblaApi]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    onSelect();
+    emblaApi.on("select", onSelect);
+    return () => {
+      emblaApi.off("select", onSelect);
+    };
+  }, [emblaApi, onSelect]);
 
   const { data: matches = [], isLoading } = useQuery<Match[]>({
     queryKey: ["/api/matches"]
@@ -176,18 +204,45 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background">
       <div className="relative overflow-hidden bg-gradient-to-br from-[#003566] via-[#005a9c] to-[#00A8E8] text-white">
-        <div 
-          className="absolute inset-0 opacity-60"
-          style={{
-            backgroundImage: `url(${heroBackground})`,
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
+        {/* Hero Image Carousel */}
+        <div className="absolute inset-0 overflow-hidden" ref={emblaRef}>
+          <div className="flex h-full">
+            {heroImages.map((image, index) => (
+              <div key={index} className="relative flex-[0_0_100%] min-w-0">
+                <div 
+                  className="absolute inset-0 opacity-60"
+                  style={{
+                    backgroundImage: `url(${image.src})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+        
         {/* Subtle dark gradient for text readability */}
         <div 
           className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/40"
         />
+        
+        {/* Carousel indicators */}
+        <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
+          {heroImages.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => emblaApi?.scrollTo(index)}
+              className={`h-2 rounded-full transition-all ${
+                index === selectedIndex 
+                  ? 'w-8 bg-white' 
+                  : 'w-2 bg-white/50 hover:bg-white/75'
+              }`}
+              aria-label={`Go to slide ${index + 1}`}
+              data-testid={`hero-indicator-${index}`}
+            />
+          ))}
+        </div>
         
         <div className="relative max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-24">
           <div className="flex flex-col items-center text-center space-y-8">
