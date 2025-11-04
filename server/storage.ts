@@ -14,7 +14,7 @@ import {
   type InsertPartner,
   type UpdatePartner,
   type User,
-  type UpsertUser,
+  type InsertUser,
   type Follow,
   type InsertFollow,
   type Reaction,
@@ -58,9 +58,10 @@ import { neon } from "@neondatabase/serverless";
 import { eq, and, asc } from "drizzle-orm";
 
 export interface IStorage {
-  // Users (Replit Auth integration)
+  // Users (Email/Password Authentication)
   getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
 
   // Matches
   getAllMatches(): Promise<Match[]>;
@@ -179,21 +180,26 @@ export class MemStorage implements IStorage {
     this.matchLocks = new Map();
   }
 
-  // Users (Replit Auth integration)
+  // Users (Email/Password Authentication)
   async getUser(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const existing = userData.id ? this.users.get(userData.id) : undefined;
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(u => u.email === email);
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
+    const id = randomUUID();
     const user: User = {
-      id: userData.id || randomUUID(),
-      email: userData.email ?? null,
-      firstName: userData.firstName ?? null,
-      lastName: userData.lastName ?? null,
+      id,
+      email: userData.email,
+      password: userData.password,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
       profileImageUrl: userData.profileImageUrl ?? null,
-      role: userData.role ?? null,
-      createdAt: existing?.createdAt ?? new Date(),
+      role: userData.role ?? "fan",
+      createdAt: new Date(),
       updatedAt: new Date(),
     };
     this.users.set(user.id, user);
@@ -507,43 +513,21 @@ export class DbStorage implements IStorage {
     this.db = drizzle(sql);
   }
 
-  // Users (Replit Auth integration)
+  // Users (Email/Password Authentication)
   async getUser(id: string): Promise<User | undefined> {
     const results = await this.db.select().from(users).where(eq(users.id, id));
     return results[0];
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    // First, check if a user exists with this email
-    const existingByEmail = await this.db
-      .select()
-      .from(users)
-      .where(eq(users.email, userData.email || ''));
-    
-    if (existingByEmail.length > 0 && existingByEmail[0].id !== userData.id) {
-      // Update existing user with new ID and data
-      const results = await this.db
-        .update(users)
-        .set({
-          ...userData,
-          updatedAt: new Date(),
-        })
-        .where(eq(users.email, userData.email || ''))
-        .returning();
-      return results[0];
-    }
-    
-    // Normal upsert on id
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const results = await this.db.select().from(users).where(eq(users.email, email));
+    return results[0];
+  }
+
+  async createUser(userData: InsertUser): Promise<User> {
     const results = await this.db
       .insert(users)
       .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
       .returning();
     return results[0];
   }
