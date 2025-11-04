@@ -47,8 +47,12 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         throw new Error('Kan canvas context niet maken');
       }
 
-      // WHITE BACKGROUND
-      ctx.fillStyle = '#FFFFFF';
+      // GRADIENT BACKGROUND (Light Blue to White - website style)
+      const gradient = ctx.createLinearGradient(0, 0, 0, 1080);
+      gradient.addColorStop(0, '#E0F7FF');  // Light cyan
+      gradient.addColorStop(0.3, '#F0FBFF');
+      gradient.addColorStop(1, '#FFFFFF');
+      ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, 1080, 1080);
 
       // Load club logos if available
@@ -81,150 +85,247 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         console.warn('Could not load away logo');
       }
 
-      // Draw subtle top accent bar
+      // Draw modern header card with shadow
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(40, 40, 1000, 120);
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+
+      // BESTPLAYER header with primary color
       ctx.fillStyle = '#00A8E8';
-      ctx.fillRect(0, 0, 1080, 8);
-
-      // Draw BESTPLAYER header
-      ctx.fillStyle = '#1a1a1a';
-      ctx.font = 'bold 36px Arial, sans-serif';
+      ctx.font = 'bold 48px Roboto, Arial, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('BESTPLAYER', 60, 80);
+      ctx.fillText('BESTPLAYER', 70, 105);
 
-      // Draw status badge (top right)
+      // Draw status badge (modern rounded style)
       const statusText = match.status === 'completed' ? 'FULL TIME' : match.status.toUpperCase();
-      ctx.font = 'bold 20px Arial, sans-serif';
-      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px Roboto, Arial, sans-serif';
       const statusWidth = ctx.measureText(statusText).width;
-      ctx.fillStyle = match.status === 'live' ? '#EF4444' : '#6B7280';
-      ctx.fillRect(1080 - statusWidth - 100, 50, statusWidth + 40, 36);
-      ctx.fillStyle = '#ffffff';
+      
+      // Rounded rectangle for badge
+      const badgeX = 870;
+      const badgeY = 75;
+      const badgeWidth = statusWidth + 30;
+      const badgeHeight = 36;
+      const badgeRadius = 18;
+      
+      ctx.fillStyle = match.status === 'live' ? '#EF4444' : '#003566';
+      ctx.beginPath();
+      ctx.moveTo(badgeX + badgeRadius, badgeY);
+      ctx.lineTo(badgeX + badgeWidth - badgeRadius, badgeY);
+      ctx.quadraticCurveTo(badgeX + badgeWidth, badgeY, badgeX + badgeWidth, badgeY + badgeRadius);
+      ctx.lineTo(badgeX + badgeWidth, badgeY + badgeHeight - badgeRadius);
+      ctx.quadraticCurveTo(badgeX + badgeWidth, badgeY + badgeHeight, badgeX + badgeWidth - badgeRadius, badgeY + badgeHeight);
+      ctx.lineTo(badgeX + badgeRadius, badgeY + badgeHeight);
+      ctx.quadraticCurveTo(badgeX, badgeY + badgeHeight, badgeX, badgeY + badgeHeight - badgeRadius);
+      ctx.lineTo(badgeX, badgeY + badgeRadius);
+      ctx.quadraticCurveTo(badgeX, badgeY, badgeX + badgeRadius, badgeY);
+      ctx.closePath();
+      ctx.fill();
+      
+      ctx.fillStyle = '#FFFFFF';
       ctx.textAlign = 'center';
-      ctx.fillText(statusText, 1080 - statusWidth / 2 - 80, 75);
+      ctx.fillText(statusText, badgeX + badgeWidth / 2, badgeY + 24);
+
+      // MATCH CARD - Main score section with shadow
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+      ctx.shadowBlur = 25;
+      ctx.shadowOffsetY = 6;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(60, 200, 960, 200);
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
 
       // TEAM LOGOS AND NAMES
-      const centerY = 220;
+      const centerY = 280;
       
-      // Home team logo
+      // Home team logo with subtle shadow
       if (homeLogo) {
-        ctx.drawImage(homeLogo, 150, centerY - 60, 120, 120);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+        ctx.shadowBlur = 10;
+        ctx.drawImage(homeLogo, 140, centerY - 50, 100, 100);
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
       }
       
-      // Home team name (cleaned)
-      ctx.fillStyle = '#1a1a1a';
-      ctx.font = 'bold 42px Arial, sans-serif';
+      // Home team name (cleaned) - Dark Blue
+      ctx.fillStyle = '#003566';
+      ctx.font = 'bold 38px Roboto, Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(cleanTeamName(match.homeTeam), 210, centerY + 100);
+      ctx.fillText(cleanTeamName(match.homeTeam), 190, centerY + 85);
 
-      // SCORE
-      ctx.font = 'bold 96px Arial, sans-serif';
-      ctx.fillStyle = '#1a1a1a';
+      // SCORE - Primary color gradient
+      const scoreGradient = ctx.createLinearGradient(0, centerY - 20, 0, centerY + 50);
+      scoreGradient.addColorStop(0, '#00A8E8');
+      scoreGradient.addColorStop(1, '#003566');
+      ctx.fillStyle = scoreGradient;
+      ctx.font = 'bold 110px Roboto, Arial, sans-serif';
       ctx.textAlign = 'center';
       const score = `${match.homeScore ?? 0} - ${match.awayScore ?? 0}`;
       ctx.fillText(score, 540, centerY + 30);
 
-      // Away team logo
+      // Away team logo with subtle shadow
       if (awayLogo) {
-        ctx.drawImage(awayLogo, 810, centerY - 60, 120, 120);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.1)';
+        ctx.shadowBlur = 10;
+        ctx.drawImage(awayLogo, 840, centerY - 50, 100, 100);
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
       }
       
-      // Away team name (cleaned)
-      ctx.fillStyle = '#1a1a1a';
-      ctx.font = 'bold 42px Arial, sans-serif';
+      // Away team name (cleaned) - Dark Blue
+      ctx.fillStyle = '#003566';
+      ctx.font = 'bold 38px Roboto, Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(cleanTeamName(match.awayTeam), 870, centerY + 100);
+      ctx.fillText(cleanTeamName(match.awayTeam), 890, centerY + 85);
 
-      // VENUE AND DATE (directly under score)
-      ctx.fillStyle = '#6B7280';
-      ctx.font = '22px Arial, sans-serif';
+      // VENUE AND DATE card (modern style)
+      ctx.fillStyle = 'rgba(0, 168, 232, 0.08)';
+      ctx.fillRect(240, 420, 600, 60);
+      
+      ctx.fillStyle = '#003566';
+      ctx.font = '24px Roboto, Arial, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(match.venue, 540, 365);
+      ctx.fillText(match.venue, 540, 450);
       
       const dateStr = new Date(match.date).toLocaleDateString('nl-NL', { 
         day: 'numeric', 
         month: 'long', 
         year: 'numeric' 
       });
-      ctx.fillText(dateStr, 540, 395);
+      ctx.fillStyle = '#6B7280';
+      ctx.font = '20px Roboto, Arial, sans-serif';
+      ctx.fillText(dateStr, 540, 472);
 
-      // GOALS SECTION
+      // GOALS SECTION - Card style
       const goals = timelineEvents.filter(e => e.type === 'goal').sort((a, b) => (a.minute || 0) - (b.minute || 0));
       if (goals.length > 0) {
-        let goalsY = 470;
+        let goalsY = 520;
         
-        // Goals header
-        ctx.fillStyle = '#6B7280';
-        ctx.font = 'bold 24px Arial, sans-serif';
+        // Goals card with shadow
+        const goalsCardHeight = 80 + (goals.length * 50);
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = 4;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(60, goalsY, 960, goalsCardHeight);
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        
+        goalsY += 50;
+        
+        // Goals header with accent
+        ctx.fillStyle = '#00A8E8';
+        ctx.font = 'bold 28px Roboto, Arial, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('GOALS', 60, goalsY);
-        goalsY += 40;
+        ctx.fillText('GOALS', 90, goalsY);
+        goalsY += 45;
 
-        // Draw goals
-        goals.forEach((goal) => {
-          ctx.fillStyle = '#1a1a1a';
-          ctx.font = '28px Arial, sans-serif';
+        // Draw goals with modern styling
+        goals.forEach((goal, idx) => {
+          // Alternating subtle background
+          if (idx % 2 === 0) {
+            ctx.fillStyle = 'rgba(0, 168, 232, 0.03)';
+            ctx.fillRect(80, goalsY - 30, 920, 45);
+          }
           
-          // Minute
+          // Minute badge
           ctx.fillStyle = '#00A8E8';
-          ctx.font = 'bold 26px Arial, sans-serif';
-          ctx.textAlign = 'left';
-          ctx.fillText(`${goal.minute}'`, 60, goalsY);
+          ctx.fillRect(90, goalsY - 22, 50, 30);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 20px Roboto, Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${goal.minute}'`, 115, goalsY - 2);
           
           // Player name
-          ctx.fillStyle = '#1a1a1a';
-          ctx.font = '26px Arial, sans-serif';
+          ctx.fillStyle = '#003566';
+          ctx.font = '26px Roboto, Arial, sans-serif';
+          ctx.textAlign = 'left';
           let goalText = goal.playerName || 'Unknown';
           if (goal.assistPlayerName) {
             goalText += ` (${goal.assistPlayerName})`;
           }
-          ctx.fillText(goalText, 140, goalsY);
+          ctx.fillText(goalText, 160, goalsY);
           
-          // Team indicator (cleaned)
+          // Team indicator (cleaned) - lighter text
           ctx.fillStyle = '#6B7280';
-          ctx.font = '22px Arial, sans-serif';
+          ctx.font = '22px Roboto, Arial, sans-serif';
           const teamName = goal.team === 'home' ? cleanTeamName(match.homeTeam) : cleanTeamName(match.awayTeam);
           ctx.textAlign = 'right';
-          ctx.fillText(teamName, 1020, goalsY);
+          ctx.fillText(teamName, 980, goalsY);
           ctx.textAlign = 'left';
           
-          goalsY += 45;
+          goalsY += 50;
         });
-
-        goalsY += 20;
       }
 
-      // WOMAN/MAN OF THE MATCH
+      // WOMAN/MAN OF THE MATCH - Premium card
       if (rankings && rankings.length > 0 && rankings.some(r => r.totalPoints > 0)) {
-        const womanOfMatchY = goals.length > 0 ? 650 : 450;
+        const womanOfMatchY = goals.length > 0 ? 
+          (520 + 80 + (goals.length * 50) + 40) : 520;
+        
+        // Premium card with shadow
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.12)';
+        ctx.shadowBlur = 30;
+        ctx.shadowOffsetY = 8;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(60, womanOfMatchY, 960, 240);
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur = 0;
+        
+        // Gradient accent bar on left
+        const accentGradient = ctx.createLinearGradient(60, womanOfMatchY, 70, womanOfMatchY);
+        accentGradient.addColorStop(0, '#00A8E8');
+        accentGradient.addColorStop(1, '#003566');
+        ctx.fillStyle = accentGradient;
+        ctx.fillRect(60, womanOfMatchY, 8, 240);
         
         // Title
         const titleText = match.gender === 'female' ? 'WOMAN OF THE MATCH' : 'MAN OF THE MATCH';
-        ctx.fillStyle = '#6B7280';
-        ctx.font = 'bold 24px Arial, sans-serif';
+        ctx.fillStyle = '#003566';
+        ctx.font = 'bold 32px Roboto, Arial, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText(titleText, 60, womanOfMatchY);
+        ctx.fillText(titleText, 90, womanOfMatchY + 50);
 
-        // Top 3 players
+        // Top 3 players with modern design
         rankings.slice(0, 3).forEach((item, idx) => {
-          const y = womanOfMatchY + 50 + (idx * 55);
+          const y = womanOfMatchY + 110 + (idx * 60);
           
-          // Rank circle
-          ctx.fillStyle = idx === 0 ? '#FFD700' : idx === 1 ? '#C0C0C0' : '#CD7F32';
+          // Rank badge with gradient
+          const rankGradient = ctx.createRadialGradient(120, y - 10, 0, 120, y - 10, 28);
+          if (idx === 0) {
+            rankGradient.addColorStop(0, '#FFD700');
+            rankGradient.addColorStop(1, '#FFA500');
+          } else if (idx === 1) {
+            rankGradient.addColorStop(0, '#E8E8E8');
+            rankGradient.addColorStop(1, '#A0A0A0');
+          } else {
+            rankGradient.addColorStop(0, '#E5A679');
+            rankGradient.addColorStop(1, '#A0522D');
+          }
+          ctx.fillStyle = rankGradient;
           ctx.beginPath();
-          ctx.arc(90, y - 8, 20, 0, Math.PI * 2);
+          ctx.arc(120, y - 10, 28, 0, Math.PI * 2);
           ctx.fill();
           
-          // Rank number
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 22px Arial, sans-serif';
+          // Rank number with shadow
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+          ctx.shadowBlur = 2;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = 'bold 28px Roboto, Arial, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(`${idx + 1}`, 90, y);
+          ctx.fillText(`${idx + 1}`, 120, y + 3);
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
           
-          // Player name (no points)
-          ctx.fillStyle = '#1a1a1a';
-          ctx.font = idx === 0 ? 'bold 30px Arial, sans-serif' : '28px Arial, sans-serif';
+          // Player name (no points) - bigger for #1
+          ctx.fillStyle = '#003566';
+          ctx.font = idx === 0 ? 'bold 36px Roboto, Arial, sans-serif' : '32px Roboto, Arial, sans-serif';
           ctx.textAlign = 'left';
-          ctx.fillText(item.player.name, 130, y);
+          ctx.fillText(item.player.name, 170, y);
         });
       }
 
