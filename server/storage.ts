@@ -27,6 +27,15 @@ import {
   type TimelineEvent,
   type InsertTimelineEvent,
   type UpdateTimelineEvent,
+  type MatchRole,
+  type InsertMatchRole,
+  type Invite,
+  type InsertInvite,
+  type AuditLog,
+  type InsertAuditLog,
+  type MatchLock,
+  type InsertMatchLock,
+  type UpdateMatchLock,
   matches,
   players,
   sponsors,
@@ -37,7 +46,11 @@ import {
   reactions,
   comments,
   commentReactions,
-  timelineEvents
+  timelineEvents,
+  matchRoles,
+  invites,
+  auditLog,
+  matchLocks
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -117,6 +130,28 @@ export interface IStorage {
   createTimelineEvent(event: InsertTimelineEvent): Promise<TimelineEvent>;
   updateTimelineEvent(id: string, event: UpdateTimelineEvent): Promise<TimelineEvent | undefined>;
   deleteTimelineEvent(id: string): Promise<boolean>;
+  
+  // Match Roles
+  getMatchRolesByMatch(matchId: string): Promise<MatchRole[]>;
+  getMatchRolesByUser(userId: string, matchId: string): Promise<MatchRole[]>;
+  createMatchRole(role: InsertMatchRole): Promise<MatchRole>;
+  deleteMatchRole(userId: string, matchId: string, role: string): Promise<boolean>;
+  
+  // Invites
+  getInvitesByMatch(matchId: string): Promise<Invite[]>;
+  getInviteByToken(tokenHash: string): Promise<Invite | undefined>;
+  createInvite(invite: InsertInvite & { tokenHash: string }): Promise<Invite>;
+  acceptInvite(tokenHash: string, userId: string): Promise<Invite | undefined>;
+  revokeInvite(id: string, userId: string): Promise<Invite | undefined>;
+  
+  // Audit Log
+  getAuditLogByMatch(matchId: string): Promise<AuditLog[]>;
+  createAuditLog(log: InsertAuditLog): Promise<AuditLog>;
+  
+  // Match Locks
+  getMatchLock(matchId: string): Promise<MatchLock | undefined>;
+  createMatchLock(lock: InsertMatchLock): Promise<MatchLock>;
+  updateMatchLock(matchId: string, lock: UpdateMatchLock): Promise<MatchLock | undefined>;
 }
 
 export class MemStorage implements IStorage {
