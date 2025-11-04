@@ -20,7 +20,7 @@ import greenTeam from "@assets/generated_images/Green_team_logo_7c0043a9.png";
 import orangeTeam from "@assets/generated_images/Orange_team_logo_bf9bb0d1.png";
 import playerPhoto from "@assets/generated_images/Football_player_headshot_96b8b310.png";
 import heroStadium from "@assets/generated_images/Fans_with_smartphones_watching_match_e10c130d.png";
-import heroYouth from "@assets/generated_images/Parents_behind_fence_watching_youth_match_a3d1522d.png";
+import heroYouth from "@assets/generated_images/Side_view_parents_watching_youth_match_bf5ffec1.png";
 import trophyBackground from "@assets/stock_images/golden_trophy_award__f63dba17.jpg";
 import liveBackground from "@assets/stock_images/live_sports_action_s_6b0f7bf8.jpg";
 import globalBackground from "@assets/stock_images/global_world_communi_c0948fde.jpg";
