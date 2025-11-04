@@ -16,6 +16,7 @@ export const matches = pgTable("matches", {
   homeScore: integer("home_score").default(0),
   awayScore: integer("away_score").default(0),
   gender: text("gender").notNull().default("male"),
+  matchFormat: text("match_format").notNull().default("11v11"),
   firstHalfDuration: integer("first_half_duration").default(45),
   secondHalfDuration: integer("second_half_duration").default(45),
 });
@@ -28,6 +29,7 @@ export const players = pgTable("players", {
   team: text("team").notNull(),
   jerseyNumber: integer("jersey_number"),
   photo: text("photo"),
+  isStarting: integer("is_starting").notNull().default(1),
 });
 
 export const sponsors = pgTable("sponsors", {
@@ -140,11 +142,14 @@ export const timelineEvents = pgTable("timeline_events", {
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
   gender: z.enum(["male", "female"]).optional().default("male"),
+  matchFormat: z.enum(["11v11", "9v9", "7v7", "5v5"]).optional().default("11v11"),
   firstHalfDuration: z.number().min(1).max(60).optional().default(45),
   secondHalfDuration: z.number().min(1).max(60).optional().default(45),
 });
 export const updateMatchSchema = insertMatchSchema.partial();
-export const insertPlayerSchema = createInsertSchema(players).omit({ id: true });
+export const insertPlayerSchema = createInsertSchema(players).omit({ id: true }).extend({
+  isStarting: z.number().min(0).max(1).optional().default(1),
+});
 export const updatePlayerSchema = insertPlayerSchema.omit({ matchId: true }).partial();
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
 export const updateSponsorSchema = insertSponsorSchema.omit({ matchId: true }).partial();
