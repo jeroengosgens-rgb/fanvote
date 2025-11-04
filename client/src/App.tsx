@@ -10,6 +10,7 @@ import MatchDetail from "@/pages/MatchDetail";
 import MatchResult from "@/pages/MatchResult";
 import AddMatch from "@/pages/AddMatch";
 import EditMatch from "@/pages/EditMatch";
+import AcceptInvite from "@/pages/AcceptInvite";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/match/:id/results" component={MatchResult} />
       <Route path="/match/:id/edit" component={EditMatch} />
       <Route path="/add-match" component={AddMatch} />
+      <Route path="/invite/:token" component={AcceptInvite} />
       <Route component={NotFound} />
     </Switch>
   );

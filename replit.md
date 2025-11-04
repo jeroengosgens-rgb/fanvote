@@ -43,6 +43,31 @@ Preferred communication style: Simple, everyday language.
 - **Vote Constraints**: One vote per session per match, three-tier system, voting deadline (3 hours after match start).
 - **Engagement System**: Users can follow matches, react (4 types), and comment (full CRUD). All features require authentication. Real-time updates via React Query.
 
+### Match-Scoped Roles System (Phase 2 Completed)
+- **Automatic Role Assignment**: Match creator automatically receives Moderator and Team A Editor roles.
+- **Role Types**:
+  - **Moderator**: Full control - can manage timeline, edit both lineups, delete match, manage invites, lock lineups.
+  - **Team A Editor**: Can edit Team A lineup and substitutes only (automatically assigned to creator).
+  - **Team B Editor**: Can edit Team B lineup and substitutes only (invited via token system).
+- **Token-Based Invites**: Moderators can create secure invite links (SHA-256 hashed tokens, 48-hour validity) for Team B editors.
+- **Access Management UI**: Dialog component on match detail page (visible to moderators only) shows current roles, active invites, and invite creation.
+- **Invite Acceptance**: Dedicated `/invite/:token` route accepts invites, validates token, assigns role, and redirects to match.
+- **Permission Helpers**: Server-side utilities (`server/permissions.ts`) provide role checking (`canEditLineup`, `canManageTimeline`, `hasRole`, etc.).
+- **API Routes**: 
+  - `GET /api/matches/:id/permissions` - Get current user permissions for a match
+  - `GET /api/matches/:id/roles` - List all roles for a match
+  - `GET /api/matches/:id/invites` - List invites (moderators only)
+  - `POST /api/matches/:id/invites` - Create invite link (moderators only)
+  - `POST /api/invites/:token/accept` - Accept invite and assign role
+  - `DELETE /api/invites/:id` - Revoke invite (moderators only)
+- **Database Tables**:
+  - **match_roles**: User-match-role assignments with timestamps
+  - **invites**: Token-based invitations with expiry, acceptance, and revocation tracking
+  - **audit_log**: Tracks critical actions (match creation, role grants, invite revocations)
+  - **match_locks**: Future lineup locking mechanism (10 min before KO)
+- **Backward Compatibility**: Existing matches work without roles (optional `createdByUserId` field on matches table).
+- **Security**: Tokens hashed with SHA-256 before storage, never exposed after creation. Invites validate expiry, revocation, and single-use constraints.
+
 ### Design Choices
 - **Color Palette**: TokenSports style with primary (#00A8E8) and secondary (#003566).
 - **Feature Cards**: Themed color schemes (amber/gold for Top 3, red/pink for Live, emerald/teal for Global).

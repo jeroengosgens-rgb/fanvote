@@ -1,8 +1,10 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema } from "@shared/schema";
+import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { getUserPermissions, canManageInvites } from "./permissions";
+import crypto from "crypto";
 
 // Helper functions for match status and voting deadlines
 function getMatchStatus(matchDateTime: Date | null, timelineEvents?: any[]): 'upcoming' | 'live' | 'completed' {
@@ -115,18 +117,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Create match with players and sponsors
-  app.post("/api/matches", async (req, res) => {
+  // Create match with players and sponsors (requires authentication)
+  app.post("/api/matches", isAuthenticated, async (req: any, res) => {
     try {
       const { players, sponsors, ...matchData } = req.body;
+      const userId = req.user.claims.sub;
 
       console.log("Creating match with data:", JSON.stringify(matchData, null, 2));
 
-      // Validate match data
-      const validatedMatch = insertMatchSchema.parse(matchData);
+      // Validate match data and add creator
+      const validatedMatch = insertMatchSchema.parse({
+        ...matchData,
+        createdByUserId: userId,
+      });
       
       // Create match
       const match = await storage.createMatch(validatedMatch);
+
+      // Automatically assign Moderator role to creator (Team A)
+      await storage.createMatchRole({
+        userId,
+        matchId: match.id,
+        role: 'moderator',
+        grantedBy: userId,
+      });
+
+      // Also assign Team A Editor role to creator
+      await storage.createMatchRole({
+        userId,
+        matchId: match.id,
+        role: 'team_a_editor',
+        grantedBy: userId,
+      });
+
+      // Log the match creation
+      await storage.createAuditLog({
+        matchId: match.id,
+        userId,
+        action: 'match_created',
+        details: `Match created: ${match.teamAName} vs ${match.teamBName}`,
+      });
 
       // Create players
       if (players && Array.isArray(players)) {
@@ -932,6 +962,197 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error deleting timeline event:", error);
       res.status(500).json({ error: "Failed to delete timeline event" });
+    }
+  });
+
+  // Get permissions for current user on a match
+  app.get("/api/matches/:id/permissions", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      const permissions = await getUserPermissions(userId, id);
+      res.json(permissions);
+    } catch (error) {
+      console.error("Error fetching permissions:", error);
+      res.status(500).json({ error: "Failed to fetch permissions" });
+    }
+  });
+
+  // Get all roles for a match
+  app.get("/api/matches/:id/roles", isAuthenticated, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const roles = await storage.getMatchRolesByMatch(id);
+      res.json(roles);
+    } catch (error) {
+      console.error("Error fetching roles:", error);
+      res.status(500).json({ error: "Failed to fetch roles" });
+    }
+  });
+
+  // Get all invites for a match (moderators only)
+  app.get("/api/matches/:id/invites", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Check if user can manage invites
+      if (!await canManageInvites(userId, id)) {
+        return res.status(403).json({ error: "You don't have permission to view invites" });
+      }
+      
+      const invites = await storage.getInvitesByMatch(id);
+      res.json(invites);
+    } catch (error) {
+      console.error("Error fetching invites:", error);
+      res.status(500).json({ error: "Failed to fetch invites" });
+    }
+  });
+
+  // Create an invite for a match (moderators only)
+  app.post("/api/matches/:id/invites", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Check if user can manage invites
+      if (!await canManageInvites(userId, id)) {
+        return res.status(403).json({ error: "You don't have permission to create invites" });
+      }
+      
+      // Validate request body
+      const validated = insertInviteSchema.parse({
+        ...req.body,
+        matchId: id,
+        createdBy: userId,
+      });
+      
+      // Generate secure random token (32 bytes = 256 bits)
+      const token = crypto.randomBytes(32).toString('hex');
+      
+      // Hash the token for storage (SHA-256)
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      
+      // Set expiration to 48 hours from now
+      const expiresAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      
+      // Create invite with hashed token
+      const invite = await storage.createInvite({
+        ...validated,
+        tokenHash,
+        expiresAt,
+      });
+      
+      // Return invite with plain token (only time it's visible)
+      res.json({
+        ...invite,
+        token, // Only returned once at creation
+      });
+    } catch (error: any) {
+      console.error("Error creating invite:", error);
+      if (error.name === 'ZodError') {
+        return res.status(400).json({ error: "Invalid invite data", details: error.errors });
+      }
+      res.status(500).json({ error: "Failed to create invite" });
+    }
+  });
+
+  // Accept an invite (public endpoint with token)
+  app.post("/api/invites/:token/accept", isAuthenticated, async (req: any, res) => {
+    try {
+      const { token } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Hash the provided token to look it up
+      const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+      
+      // Get invite by token hash
+      const invite = await storage.getInviteByToken(tokenHash);
+      
+      if (!invite) {
+        return res.status(404).json({ error: "Invite not found or invalid" });
+      }
+      
+      // Check if already accepted
+      if (invite.acceptedAt) {
+        return res.status(400).json({ error: "This invite has already been used" });
+      }
+      
+      // Check if revoked
+      if (invite.revokedAt) {
+        return res.status(400).json({ error: "This invite has been revoked" });
+      }
+      
+      // Check if expired
+      if (new Date() > new Date(invite.expiresAt)) {
+        return res.status(400).json({ error: "This invite has expired" });
+      }
+      
+      // Accept the invite
+      await storage.acceptInvite(tokenHash, userId);
+      
+      // Assign the role to the user
+      await storage.createMatchRole({
+        userId,
+        matchId: invite.matchId,
+        role: invite.role,
+        grantedBy: invite.createdBy,
+      });
+      
+      // Log the action
+      await storage.createAuditLog({
+        matchId: invite.matchId,
+        userId,
+        action: 'role_granted',
+        details: `User accepted invite for role: ${invite.role}`,
+      });
+      
+      res.json({ 
+        success: true, 
+        matchId: invite.matchId,
+        role: invite.role 
+      });
+    } catch (error) {
+      console.error("Error accepting invite:", error);
+      res.status(500).json({ error: "Failed to accept invite" });
+    }
+  });
+
+  // Revoke an invite (moderators only)
+  app.delete("/api/invites/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = req.user.claims.sub;
+      
+      // Get the invite to check match ID
+      const invites = await storage.getInvitesByMatch(''); // We need to find the invite first
+      const invite = invites.find(i => i.id === id);
+      
+      if (!invite) {
+        return res.status(404).json({ error: "Invite not found" });
+      }
+      
+      // Check if user can manage invites for this match
+      if (!await canManageInvites(userId, invite.matchId)) {
+        return res.status(403).json({ error: "You don't have permission to revoke invites" });
+      }
+      
+      // Revoke the invite
+      await storage.revokeInvite(id, userId);
+      
+      // Log the action
+      await storage.createAuditLog({
+        matchId: invite.matchId,
+        userId,
+        action: 'invite_revoked',
+        details: `Invite ${id} revoked`,
+      });
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error revoking invite:", error);
+      res.status(500).json({ error: "Failed to revoke invite" });
     }
   });
 

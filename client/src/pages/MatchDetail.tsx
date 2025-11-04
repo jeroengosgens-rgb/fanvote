@@ -20,6 +20,7 @@ import SponsorBar from "@/components/SponsorBar";
 import VoteModal from "@/components/VoteModal";
 import { MatchTimeline } from "@/components/MatchTimeline";
 import { TimelineAdmin } from "@/components/TimelineAdmin";
+import { AccessManagement } from "@/components/AccessManagement";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
@@ -58,6 +59,12 @@ export default function MatchDetail() {
   // Check if user is authenticated
   const { data: user } = useQuery<{ id: string; role: string }>({
     queryKey: ["/api/auth/user"],
+  });
+
+  // Fetch user permissions for this match
+  const { data: permissions } = useQuery<{ isModerator: boolean; canManageInvites: boolean }>({
+    queryKey: ["/api/matches", matchId, "permissions"],
+    enabled: !!matchId && !!user,
   });
 
   if (isLoadingMatch || isLoadingRankings) {
@@ -227,6 +234,9 @@ export default function MatchDetail() {
                 >
                   {t("match.voteNow")}
                 </Button>
+                {permissions?.canManageInvites && (
+                  <AccessManagement matchId={match.id} />
+                )}
                 <Link href={`/match/${matchId}/edit`}>
                   <Button variant="outline" size="icon" data-testid="button-edit-match">
                     <Pencil className="h-4 w-4" />
