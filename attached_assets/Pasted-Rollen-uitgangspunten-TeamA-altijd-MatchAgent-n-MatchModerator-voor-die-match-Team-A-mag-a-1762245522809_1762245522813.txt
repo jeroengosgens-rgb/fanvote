@@ -1,0 +1,191 @@
+Rollen & uitgangspunten
+
+
+TeamA = altijd MatchAgent én MatchModerator voor die match.
+
+
+Team A mag alles beheren (beide opstellingen, alle events, polls, rapport).
+
+
+
+
+TeamB = TeamB_Editor (optioneel toegang).
+
+
+Mag alleen eigen opstelling en eigen wissel-events beheren.
+
+
+Geen rechten op goals/kaarten/overige events/polls/rapport.
+
+
+
+
+Organisatie-MatchAgent (optioneel): een organization account dat Team A “vertegenwoordigt”.
+
+
+Beheert Team A én Team B volledig (zelfde rechten als Team A-moderator).
+
+
+Kan optioneel toegang aan echte teams geven (zie invites).
+
+
+
+
+
+Praktisch: juridisch/technisch is “Team A is MatchAgent” altijd waar; soms is Team A een organisatie-account.
+
+
+2) Rechtenmatrix (definitief)
+ActieTeam A (Moderator)Team B (Editor)Opstelling Team A wijzigen✅❌Opstelling Team B wijzigen✅❌Wissel events Team A (in/uit)✅❌Wissel events Team B (in/uit)✅✅ (alleen eigen)Goals / Assists / Kaarten / Overige events✅❌Polls openen/sluiten✅❌Match Report publiceren✅❌Invites versturen / intrekken✅❌Lineups lock/unlock✅❌
+
+3) Toegang & invites (match-scoped)
+
+
+Team A maakt de match → krijgt automatisch rol Moderator.
+
+
+Team A kan optioneel invites sturen:
+
+
+TeamB_Editor invite (alleen lineup + wissels voor B).
+
+
+(Desgewenst) TeamA_Editor invite voor assistent-coach Team A (alleen lineup + wissels A).
+
+
+
+
+Invites = short-lived tokens (bv. 48 uur) → bij acceptatie wordt een match-scoped role grant opgeslagen.
+
+
+Nooit logins delen; je deelt match-toegang met rol.
+
+
+Datapunten
+
+
+match_roles(user_id, match_id, role) — meerdere rollen per user per match.
+
+
+invites(id, match_id, role, contact, token_hash, expires_at, accepted_at).
+
+
+
+4) Server-side enforcement (kernregels)
+
+
+Elke write controleert: hasRole(user, match_id, role)
+
+
+Lineup/Swap guard:
+
+
+TeamB_Editor: team_id == match.team_b_id
+
+
+TeamA_Editor (als je die gebruikt): team_id == match.team_a_id
+
+
+Moderator: beide teams toegestaan
+
+
+
+
+Event type guard:
+
+
+type ∈ {goal, assist, card, period, var, misc} ⇒ alleen Moderator
+
+
+type ∈ {sub_in, sub_out} ⇒ Moderator of betreffende team-editor
+
+
+
+
+Locking:
+
+
+lineups.lock_at (bijv. 10’ voor KO). Na lock alleen wissels.
+
+
+Alleen Moderator kan lock togglen (audit log aan).
+
+
+
+
+Pseudocode
+canEditLineup(user, match, teamId):
+  roles = getMatchRoles(user, match.id)
+  if "MatchModerator" in roles: return true
+  if "TeamB_Editor" in roles and teamId == match.team_b_id: return true
+  if "TeamA_Editor" in roles and teamId == match.team_a_id: return true
+  return false
+
+canCreateEvent(user, match, type, teamId):
+  roles = getMatchRoles(user, match.id)
+  if type in ["sub_in","sub_out"]:
+      if "MatchModerator" in roles: return true
+      if "TeamB_Editor" in roles and teamId == match.team_b_id: return true
+      if "TeamA_Editor" in roles and teamId == match.team_a_id: return true
+      return false
+  else:
+      return "MatchModerator" in roles
+
+
+5) UI/UX die dit afdwingt
+
+
+Role chip: “Your role: Moderator (Team A)” of “Editor (Team B)”.
+
+
+Acties grijs + tooltip als je geen rechten hebt (“Only the match moderator can add goals/cards”).
+
+
+Invite-beheer bij Team A: resend / revoke / status.
+
+
+Live-beveiliging: na KO alleen wissels zichtbaar voor editors; goals/kaarten panel alleen voor moderator.
+
+
+
+6) Edge-cases & safety
+
+
+Geen Team B-account? Team A voert tijdelijk B-opstelling in (gemarkeerd “unverified”). Zodra Team B accepteert, krijgt die bezit op eigen lineup.
+
+
+Conflicten (twee mensen tegelijk): optimistic UI + server-versieveld → laatste write met stale version = 409 + merge prompt.
+
+
+Audit trail: wie/wat/wanneer (vooral voor score/kaarten en late wissels).
+
+
+Org-account als Team A: exact zelfde rechten; kan alsnog invites sturen naar echte staff van beide teams (met passende rollen).
+
+
+
+7) Endpoints (schets)
+
+
+POST /matches → (Team A = moderator)
+
+
+POST /matches/{id}/invites body:{role, contact}
+
+
+POST /invites/{token}/accept
+
+
+PUT /matches/{id}/lineups/{team_id}
+
+
+POST /matches/{id}/events (guard op type + team scope)
+
+
+POST /matches/{id}/lineups/lock|unlock
+
+
+POST /matches/{id}/report/publish
+
+
+Dit sluit exact aan op je wens: Team A is altijd de (organiserende) MatchAgent én Moderator; Team B mag alleen eigen opstelling en wissels. Overige events blijven centraal bij de moderator — of dat nu een team is of een organisatie.
