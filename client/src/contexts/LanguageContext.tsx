@@ -165,7 +165,7 @@ const translations = {
     "player.addPlayer": "Add Player",
     "player.starting": "Starting",
     "player.substitute": "Substitute",
-    "player.positionNotSet": "Position not set",
+    "player.positionNotSet": "Position not selected",
     
     // Sponsor
     "sponsor.sponsors": "Sponsors",

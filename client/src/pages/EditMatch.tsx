@@ -532,7 +532,9 @@ export default function EditMatch() {
                             {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
-                        <div className="text-sm text-muted-foreground">{player.position}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+                        </div>
                       </div>
                       <Button
                         variant="ghost"
@@ -610,7 +612,9 @@ export default function EditMatch() {
                             {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
-                        <div className="text-sm text-muted-foreground">{player.position}</div>
+                        <div className="text-sm text-muted-foreground">
+                          {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+                        </div>
                       </div>
                       <Button
                         variant="ghost"

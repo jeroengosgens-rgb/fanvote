@@ -56,7 +56,9 @@ export function TeamRosterCard({ teamName, teamLogo, players, testIdPrefix }: Te
                   </Badge>
                 )}
               </div>
-              <div className="text-sm text-muted-foreground">{player.position}</div>
+              <div className="text-sm text-muted-foreground">
+                {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+              </div>
             </div>
           </div>
         ))}
