@@ -33,40 +33,59 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
       const container = document.getElementById('share-image-container');
       const element = document.getElementById('share-image-template');
       
-      if (!container || !element) {
-        throw new Error('Template elements not found');
+      if (!container) {
+        throw new Error('Share container niet gevonden');
+      }
+      
+      if (!element) {
+        throw new Error('Share template niet gevonden');
       }
 
+      // Remove any iframes from the template before rendering
+      const iframes = element.querySelectorAll('iframe');
+      console.log(`Found ${iframes.length} iframes, removing them...`);
+      iframes.forEach(iframe => iframe.remove());
+      
       // Temporarily move on-screen for html2canvas
+      container.style.position = 'fixed';
       container.style.left = '0';
       container.style.top = '0';
       container.style.zIndex = '9999';
+      container.style.opacity = '1';
       
       // Wait for render
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await new Promise(resolve => setTimeout(resolve, 500));
 
       // Wait for all images to load
       const images = element.querySelectorAll('img');
-      await Promise.all(
-        Array.from(images).map(img => {
-          if (img.complete) return Promise.resolve();
-          return new Promise(resolve => {
-            img.onload = resolve;
-            img.onerror = resolve; // Continue even if image fails
-          });
-        })
-      );
+      const imagePromises = Array.from(images).map(img => {
+        if (img.complete) return Promise.resolve();
+        return new Promise((resolve) => {
+          img.onload = () => resolve(null);
+          img.onerror = () => resolve(null); // Continue even if image fails
+          // Timeout after 3 seconds
+          setTimeout(() => resolve(null), 3000);
+        });
+      });
+      
+      await Promise.all(imagePromises);
 
-      // Generate image
+      // Generate image with simplified settings to avoid iframe issues
       const canvas = await html2canvas(element, {
-        backgroundColor: null,
+        backgroundColor: '#00A8E8',
         scale: 1,
         width: 1080,
         height: 1080,
         logging: false,
         useCORS: true,
         allowTaint: true,
-        imageTimeout: 0,
+        foreignObjectRendering: false,
+        imageTimeout: 5000,
+        removeContainer: false,
+        scrollX: 0,
+        scrollY: 0,
+        windowWidth: 1080,
+        windowHeight: 1080
       });
 
       // Move back off-screen
@@ -113,12 +132,17 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         }
       }, 'image/png');
     } catch (error) {
-      console.error('Failed to generate image:', error);
-      console.error('Error details:', {
-        message: error instanceof Error ? error.message : 'Unknown error',
-        stack: error instanceof Error ? error.stack : undefined,
-        type: typeof error,
-      });
+      console.error('========= IMAGE GENERATION ERROR =========');
+      console.error('Error object:', error);
+      console.error('Error type:', typeof error);
+      console.error('Error instanceof Error:', error instanceof Error);
+      if (error instanceof Error) {
+        console.error('Error message:', error.message);
+        console.error('Error stack:', error.stack);
+        console.error('Error name:', error.name);
+      }
+      console.error('========= END ERROR =========');
+      
       toast({
         title: "Fout",
         description: error instanceof Error ? error.message : "Kon afbeelding niet genereren.",

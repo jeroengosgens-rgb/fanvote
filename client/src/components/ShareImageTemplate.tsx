@@ -23,8 +23,13 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
 
   return (
     <div 
-      className="relative w-[1080px] h-[1080px] bg-gradient-to-br from-primary via-primary/90 to-primary/80 p-16 flex flex-col"
-      style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
+      className="relative w-[1080px] h-[1080px] p-16 flex flex-col"
+      style={{ 
+        fontFamily: 'Inter, system-ui, sans-serif',
+        background: 'linear-gradient(to bottom right, #00A8E8, #0087BA, #006B95)',
+        width: '1080px',
+        height: '1080px'
+      }}
     >
       {/* BestPlayers Logo - Top Left */}
       <div className="absolute top-12 left-12">
