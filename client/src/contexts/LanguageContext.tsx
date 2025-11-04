@@ -94,8 +94,8 @@ const translations = {
     "match.noMatches": "No matches found",
     "match.noMatchesFilter": "No matches found for this filter",
     "match.goals": "Goals",
-    "match.starting": "Basis",
-    "match.substitute": "Wissel",
+    "match.starting": "Starting",
+    "match.substitute": "Substitute",
     
     // Timeline
     "timeline.title": "Match Timeline",
