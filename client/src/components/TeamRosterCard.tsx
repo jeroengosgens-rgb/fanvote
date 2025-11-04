@@ -32,9 +32,12 @@ export function TeamRosterCard({ teamName, teamLogo, players, testIdPrefix }: Te
         {players.map((player, index) => (
           <div
             key={player.id}
-            className="flex items-center justify-between p-3 rounded-md border"
+            className="flex items-center gap-3 p-3 rounded-md border"
             data-testid={`player-${testIdPrefix}-${index}`}
           >
+            <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+              {index + 1}
+            </div>
             <div className="flex-1">
               <div className="font-medium flex items-center gap-2 flex-wrap">
                 {player.jerseyNumber && (

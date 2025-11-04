@@ -451,8 +451,11 @@ export default function EditMatch() {
               
               <TabsContent value="home" className="space-y-4">
                 <div className="space-y-2">
-                  {homePlayers.map((player) => (
-                    <div key={player.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  {homePlayers.map((player, index) => (
+                    <div key={player.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                      <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+                        {index + 1}
+                      </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold">{player.name}</span>
@@ -526,8 +529,11 @@ export default function EditMatch() {
 
               <TabsContent value="away" className="space-y-4">
                 <div className="space-y-2">
-                  {awayPlayers.map((player) => (
-                    <div key={player.id} className="flex items-center justify-between p-3 border rounded-lg">
+                  {awayPlayers.map((player, index) => (
+                    <div key={player.id} className="flex items-center gap-3 p-3 border rounded-lg">
+                      <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+                        {index + 1}
+                      </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold">{player.name}</span>

@@ -655,6 +655,9 @@ export default function AddMatch() {
                         className="flex items-center gap-2 p-2 border rounded-md"
                         data-testid={`player-home-${index}`}
                       >
+                        <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+                          {index + 1}
+                        </div>
                         <div className="flex-1 min-w-0 space-y-2">
                           <div className="flex items-center gap-2">
                             <div className="font-medium flex-1">{player.name}</div>
@@ -859,6 +862,9 @@ export default function AddMatch() {
                         className="flex items-center gap-2 p-2 border rounded-md"
                         data-testid={`player-away-${index}`}
                       >
+                        <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
+                          {index + 1}
+                        </div>
                         <div className="flex-1 min-w-0 space-y-2">
                           <div className="flex items-center gap-2">
                             <div className="font-medium flex-1">{player.name}</div>
