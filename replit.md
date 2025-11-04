@@ -25,8 +25,8 @@ Preferred communication style: Simple, everyday language.
 - **Database**: PostgreSQL (Neon Database Serverless driver) via `DATABASE_URL`.
 - **ORM**: Drizzle ORM for type-safe queries, Drizzle Kit for schema migrations.
 - **Data Models**:
-    - **Matches**: Teams, logos, date, `matchDateTime` (timestamp), venue, dynamic status, configurable half durations (firstHalfDuration, secondHalfDuration).
-    - **Players**: Name, position, jersey number, team, photo.
+    - **Matches**: Teams, logos, date, `matchDateTime` (timestamp), venue, dynamic status, configurable half durations (firstHalfDuration, secondHalfDuration), match format (11v11, 9v9, 7v7, 5v5).
+    - **Players**: Name, position, jersey number, team, photo, starting status (isStarting: 1 for starting lineup, 0 for substitutes).
     - **Sponsors**: Match-specific with logo and link.
     - **Votes**: Session-based, three-tier voting (best, second, third).
     - **Partners**: Global partners for homepage footer.
@@ -46,13 +46,14 @@ Preferred communication style: Simple, everyday language.
 ### Design Choices
 - **Color Palette**: TokenSports style with primary (#00A8E8) and secondary (#003566).
 - **Feature Cards**: Themed color schemes (amber/gold for Top 3, red/pink for Live, emerald/teal for Global).
-- **Bulk Import**: Textarea for player import, position selection via dropdowns.
+- **Bulk Import**: Textarea for player import, position selection via dropdowns, status selection for all imported players (Basisspelers/Wissels).
 - **Footer**: F1-inspired design with app download badges, navigation, social media.
 - **Voting Deadline**: Automatic closure 3 hours post-match start, calculated server-side using `matchDateTime`.
 - **Dynamic Match Status**: Status determined by timeline events (priority 1) or time-based calculation (priority 2). Manual control via timeline: match is "live" when startFirstHalf or startSecondHalf event exists, and "completed" when endMatch event exists. Falls back to time-based calculation if no timeline events present.
-- **Match Editing**: Full CRUD support for matches, players, and sponsors. Edit page accessible via pencil icon on match detail page. Handles both legacy (date string) and new (matchDateTime) formats. Conditional updates preserve existing data when fields are empty.
+- **Match Editing**: Full CRUD support for matches, players, and sponsors. Edit page accessible via pencil icon on match detail page. Handles both legacy (date string) and new (matchDateTime) formats. Conditional updates preserve existing data when fields are empty. Match format and player starting status can be edited.
 - **Match Timeline**: Live match progress tracking with event types (start/end halves, halftime, goals, substitutions). Manual match control: administrators can manually start halves and end match via timeline events, overriding automatic time-based status. Goal events include team, player name, and optional assist player (using special "__none__" value for no assist to avoid empty SelectItem values). Assist player selector automatically excludes goal scorer. Substitution events include team, playerIn (green color), and playerOut (red color). Only authenticated users can add/edit/delete events. Color-coded event display (goals in green, substitutions in purple, halftime in amber, starts in blue, ends in red). Timeline visible on match detail page in chronological order. Goals with assists displayed on homepage match cards as "Scorer (Assist)" format. Substitutions are NOT displayed on homepage match tiles (timeline detail only).
-- **Match Configuration**: Configurable half durations during match creation (1-60 minutes each, default 45 minutes). Stored in firstHalfDuration and secondHalfDuration fields.
+- **Match Configuration**: Configurable half durations during match creation (1-60 minutes each, default 45 minutes). Stored in firstHalfDuration and secondHalfDuration fields. Match format selection (11v11, 9v9, 7v7, 5v5) helps organize lineup formation.
+- **Player Status**: Players can be designated as "Basisspeler" (starting lineup, isStarting=1) or "Wissel" (substitute, isStarting=0). Status is selectable during match creation (both single and bulk import) and when adding players via edit page. Status displayed with badges (default variant for Basis, secondary variant for Wissel).
 - **Social Sharing**: Square image (1080x1080px) generation for Instagram/Facebook/TikTok/WhatsApp. ShareImageButton with dropdown menu offers download or direct WhatsApp share. ShareImageTemplate renders match details (teams, scores, goals, top 3 players) with official BestPlayers logo integration. Uses html2canvas for image generation. WhatsApp share uses api.whatsapp.com for mobile/desktop compatibility. No emoji in templates - uses Lucide icons (Target, MapPin) for visual elements.
 
 ## External Dependencies
