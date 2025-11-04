@@ -157,6 +157,22 @@ const translations = {
     "match.fullTime": "Full Time",
     "match.minute": "min",
     
+    // Player
+    "player.players": "Players",
+    "player.name": "Name",
+    "player.number": "Number",
+    "player.position": "Position",
+    "player.addPlayer": "Add Player",
+    "player.starting": "Starting",
+    "player.substitute": "Substitute",
+    "player.positionNotSet": "Position not set",
+    
+    // Sponsor
+    "sponsor.sponsors": "Sponsors",
+    "sponsor.name": "Name",
+    "sponsor.logoUrl": "Logo URL",
+    "sponsor.addSponsor": "Add Sponsor",
+    
     // Voting
     "vote.title": "Vote for Best Players",
     "vote.selectBest": "Select Best Player",
@@ -415,6 +431,22 @@ const translations = {
     "match.goals": "Doelpunten",
     "match.starting": "Basisspeler",
     "match.substitute": "Wissel",
+    
+    // Player
+    "player.players": "Spelers",
+    "player.name": "Naam",
+    "player.number": "Nr.",
+    "player.position": "Positie",
+    "player.addPlayer": "Speler Toevoegen",
+    "player.starting": "Basisspeler",
+    "player.substitute": "Wissel",
+    "player.positionNotSet": "Positie niet ingevuld",
+    
+    // Sponsor
+    "sponsor.sponsors": "Sponsors",
+    "sponsor.name": "Naam",
+    "sponsor.logoUrl": "Logo URL",
+    "sponsor.addSponsor": "Sponsor Toevoegen",
     
     // Voting
     "vote.title": "Stem op de Beste Spelers",

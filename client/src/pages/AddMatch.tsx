@@ -122,14 +122,14 @@ export default function AddMatch() {
     const players = [
       ...homePlayers.map(p => ({ 
         ...p, 
-        position: p.position || "Positie niet ingevuld",
+        position: p.position || t("player.positionNotSet"),
         jerseyNumber: p.jerseyNumber ? parseInt(p.jerseyNumber) : null,
         team: "home", 
         photo: null 
       })),
       ...awayPlayers.map(p => ({ 
         ...p, 
-        position: p.position || "Positie niet ingevuld",
+        position: p.position || t("player.positionNotSet"),
         jerseyNumber: p.jerseyNumber ? parseInt(p.jerseyNumber) : null,
         team: "away", 
         photo: null 
