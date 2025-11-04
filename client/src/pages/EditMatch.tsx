@@ -15,6 +15,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
@@ -188,6 +199,29 @@ export default function EditMatch() {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
         title: "Sponsor verwijderd",
+      });
+    },
+  });
+
+  // Delete match mutation
+  const deleteMatchMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("DELETE", `/api/matches/${matchId}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches"] });
+      toast({
+        title: t("match.deleted"),
+        description: t("match.deletedDesc"),
+      });
+      setLocation("/");
+    },
+    onError: (error: any) => {
+      toast({
+        title: t("match.deleteError"),
+        description: error?.message || t("match.deleteError"),
+        variant: "destructive",
       });
     },
   });
@@ -422,14 +456,48 @@ export default function EditMatch() {
               </div>
             </div>
 
-            <Button 
-              onClick={handleUpdateMatch} 
-              disabled={updateMatchMutation.isPending}
-              data-testid="button-update-match"
-            >
-              {updateMatchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
-              Wedstrijd Bijwerken
-            </Button>
+            <div className="flex gap-2">
+              <Button 
+                onClick={handleUpdateMatch} 
+                disabled={updateMatchMutation.isPending}
+                data-testid="button-update-match"
+                className="flex-1"
+              >
+                {updateMatchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                {t("match.updateMatch")}
+              </Button>
+              
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button 
+                    variant="destructive"
+                    disabled={deleteMatchMutation.isPending}
+                    data-testid="button-delete-match"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{t("match.deleteConfirm")}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {t("match.deleteConfirmDesc")}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                    <AlertDialogAction 
+                      onClick={() => deleteMatchMutation.mutate()}
+                      className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                      data-testid="button-confirm-delete"
+                    >
+                      {deleteMatchMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                      {t("match.deleteMatch")}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            </div>
           </CardContent>
         </Card>
 

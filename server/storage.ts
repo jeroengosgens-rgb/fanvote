@@ -54,6 +54,7 @@ export interface IStorage {
   getMatch(id: string): Promise<Match | undefined>;
   createMatch(match: InsertMatch): Promise<Match>;
   updateMatch(id: string, match: UpdateMatch): Promise<Match | undefined>;
+  deleteMatch(id: string): Promise<boolean>;
   
   // Players
   getPlayersByMatch(matchId: string): Promise<Player[]>;
@@ -189,6 +190,10 @@ export class MemStorage implements IStorage {
     const updated: Match = { ...existing, ...updateMatch };
     this.matches.set(id, updated);
     return updated;
+  }
+
+  async deleteMatch(id: string): Promise<boolean> {
+    return this.matches.delete(id);
   }
 
   // Players
@@ -442,6 +447,11 @@ export class DbStorage implements IStorage {
       .where(eq(matches.id, id))
       .returning();
     return results[0];
+  }
+
+  async deleteMatch(id: string): Promise<boolean> {
+    const results = await this.db.delete(matches).where(eq(matches.id, id)).returning();
+    return results.length > 0;
   }
 
   // Players

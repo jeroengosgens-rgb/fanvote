@@ -188,6 +188,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete match
+  app.delete("/api/matches/:id", async (req, res) => {
+    try {
+      const deleted = await storage.deleteMatch(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting match:", error);
+      res.status(500).json({ error: "Failed to delete match" });
+    }
+  });
+
   // Create player
   app.post("/api/players", async (req, res) => {
     try {
