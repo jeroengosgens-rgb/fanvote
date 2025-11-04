@@ -19,6 +19,8 @@ export const matches = pgTable("matches", {
   matchFormat: text("match_format").notNull().default("11v11"),
   firstHalfDuration: integer("first_half_duration").default(45),
   secondHalfDuration: integer("second_half_duration").default(45),
+  createdByUserId: varchar("created_by_user_id"),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const players = pgTable("players", {
@@ -139,12 +141,65 @@ export const timelineEvents = pgTable("timeline_events", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertMatchSchema = createInsertSchema(matches).omit({ id: true }).extend({
+// Match roles - match-scoped permissions for users
+export const matchRoles = pgTable("match_roles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  role: text("role").notNull(),
+  grantedBy: varchar("granted_by"),
+  grantedAt: timestamp("granted_at").defaultNow(),
+}, (table) => ({
+  uniqueUserMatchRole: uniqueIndex("unique_user_match_role").on(table.userId, table.matchId, table.role),
+}));
+
+// Invites - token-based access invitations
+export const invites = pgTable("invites", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  role: text("role").notNull(),
+  contact: text("contact"),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  acceptedAt: timestamp("accepted_at"),
+  acceptedBy: varchar("accepted_by"),
+  revokedAt: timestamp("revoked_at"),
+  revokedBy: varchar("revoked_by"),
+  createdBy: varchar("created_by").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  metadata: jsonb("metadata"),
+});
+
+// Audit log - track critical actions for security and accountability
+export const auditLog = pgTable("audit_log", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id"),
+  userId: varchar("user_id"),
+  action: text("action").notNull(),
+  payload: jsonb("payload"),
+  ipAddress: text("ip_address"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Match locks - control lineup editing windows
+export const matchLocks = pgTable("match_locks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull().unique(),
+  locked: integer("locked").notNull().default(0),
+  lockUntil: timestamp("lock_until"),
+  lockedBy: varchar("locked_by"),
+  lockedAt: timestamp("locked_at"),
+  unlockedBy: varchar("unlocked_by"),
+  unlockedAt: timestamp("unlocked_at"),
+});
+
+export const insertMatchSchema = createInsertSchema(matches).omit({ id: true, createdAt: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
   gender: z.enum(["male", "female"]).optional().default("male"),
   matchFormat: z.enum(["11v11", "9v9", "7v7", "5v5"]).optional().default("11v11"),
   firstHalfDuration: z.number().min(1).max(60).optional().default(45),
   secondHalfDuration: z.number().min(1).max(60).optional().default(45),
+  createdByUserId: z.string().nullable().optional(),
 });
 export const updateMatchSchema = insertMatchSchema.partial();
 export const insertPlayerSchema = createInsertSchema(players).omit({ id: true }).extend({
@@ -171,6 +226,16 @@ export const insertTimelineEventSchema = createInsertSchema(timelineEvents).omit
   minute: z.number().nullable().optional(),
 });
 export const updateTimelineEventSchema = insertTimelineEventSchema.partial();
+export const insertMatchRoleSchema = createInsertSchema(matchRoles).omit({ id: true, grantedAt: true }).extend({
+  role: z.enum(["matchModerator", "teamAEditor", "teamBEditor"]),
+});
+export const insertInviteSchema = createInsertSchema(invites).omit({ id: true, createdAt: true, acceptedAt: true, acceptedBy: true, revokedAt: true, revokedBy: true }).extend({
+  role: z.enum(["matchModerator", "teamAEditor", "teamBEditor"]),
+  expiresAt: z.coerce.date(),
+});
+export const insertAuditLogSchema = createInsertSchema(auditLog).omit({ id: true, createdAt: true });
+export const insertMatchLockSchema = createInsertSchema(matchLocks).omit({ id: true });
+export const updateMatchLockSchema = insertMatchLockSchema.partial();
 
 export type InsertMatch = z.infer<typeof insertMatchSchema>;
 export type UpdateMatch = z.infer<typeof updateMatchSchema>;
@@ -199,6 +264,24 @@ export type InsertTimelineEvent = z.infer<typeof insertTimelineEventSchema>;
 export type UpdateTimelineEvent = z.infer<typeof updateTimelineEventSchema>;
 export type TimelineEvent = typeof timelineEvents.$inferSelect;
 export type TimelineEventType = "start_first_half" | "end_first_half" | "halftime" | "start_second_half" | "end_match" | "goal" | "substitution";
+
+// Match role types
+export type InsertMatchRole = z.infer<typeof insertMatchRoleSchema>;
+export type MatchRole = typeof matchRoles.$inferSelect;
+export type MatchRoleType = "matchModerator" | "teamAEditor" | "teamBEditor";
+
+// Invite types
+export type InsertInvite = z.infer<typeof insertInviteSchema>;
+export type Invite = typeof invites.$inferSelect;
+
+// Audit log types
+export type InsertAuditLog = z.infer<typeof insertAuditLogSchema>;
+export type AuditLog = typeof auditLog.$inferSelect;
+
+// Match lock types
+export type InsertMatchLock = z.infer<typeof insertMatchLockSchema>;
+export type UpdateMatchLock = z.infer<typeof updateMatchLockSchema>;
+export type MatchLock = typeof matchLocks.$inferSelect;
 
 // User types (Replit Auth integration)
 export type UpsertUser = typeof users.$inferInsert;
