@@ -36,10 +36,11 @@ export default function EditMatch() {
     homeScore: 0,
     awayScore: 0,
     gender: "male" as "male" | "female",
+    matchFormat: "11v11" as "11v11" | "9v9" | "7v7" | "5v5",
   });
 
-  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
-  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
+  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
 
   const positions = [
@@ -107,6 +108,7 @@ export default function EditMatch() {
         homeScore: match.homeScore ?? 0,
         awayScore: match.awayScore ?? 0,
         gender: (match.gender as "male" | "female") || "male",
+        matchFormat: (match.matchFormat as "11v11" | "9v9" | "7v7" | "5v5") || "11v11",
       });
     }
   }, [data]);
@@ -198,6 +200,7 @@ export default function EditMatch() {
       homeScore: matchData.homeScore,
       awayScore: matchData.awayScore,
       gender: matchData.gender,
+      matchFormat: matchData.matchFormat,
     };
 
     // Only include date/matchDateTime if valid values are present
@@ -224,8 +227,9 @@ export default function EditMatch() {
         jerseyNumber: newHomePlayer.jerseyNumber ? parseInt(newHomePlayer.jerseyNumber) : null,
         team: "home",
         photo: null,
+        isStarting: newHomePlayer.isStarting,
       });
-      setNewHomePlayer({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+      setNewHomePlayer({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
     }
   };
 
@@ -238,8 +242,9 @@ export default function EditMatch() {
         jerseyNumber: newAwayPlayer.jerseyNumber ? parseInt(newAwayPlayer.jerseyNumber) : null,
         team: "away",
         photo: null,
+        isStarting: newAwayPlayer.isStarting,
       });
-      setNewAwayPlayer({ name: "", position: "GK - Keeper", jerseyNumber: "" });
+      setNewAwayPlayer({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
     }
   };
 
@@ -357,20 +362,39 @@ export default function EditMatch() {
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="gender">Geslacht</Label>
-              <Select
-                value={matchData.gender}
-                onValueChange={(value: "male" | "female") => setMatchData({ ...matchData, gender: value })}
-              >
-                <SelectTrigger id="gender" data-testid="select-gender">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="male">Male</SelectItem>
-                  <SelectItem value="female">Female</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="gender">Geslacht</Label>
+                <Select
+                  value={matchData.gender}
+                  onValueChange={(value: "male" | "female") => setMatchData({ ...matchData, gender: value })}
+                >
+                  <SelectTrigger id="gender" data-testid="select-gender">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="male">Male</SelectItem>
+                    <SelectItem value="female">Female</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="matchFormat">Wedstrijd Formaat</Label>
+                <Select
+                  value={matchData.matchFormat}
+                  onValueChange={(value: "11v11" | "9v9" | "7v7" | "5v5") => setMatchData({ ...matchData, matchFormat: value })}
+                >
+                  <SelectTrigger id="matchFormat" data-testid="select-match-format">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="11v11">11 tegen 11</SelectItem>
+                    <SelectItem value="9v9">9 tegen 9</SelectItem>
+                    <SelectItem value="7v7">7 tegen 7</SelectItem>
+                    <SelectItem value="5v5">5 tegen 5</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -429,9 +453,14 @@ export default function EditMatch() {
                 <div className="space-y-2">
                   {homePlayers.map((player) => (
                     <div key={player.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
-                        <span className="font-semibold">{player.name}</span>
-                        {player.jerseyNumber && <Badge variant="outline" className="ml-2">#{player.jerseyNumber}</Badge>}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold">{player.name}</span>
+                          {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
+                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                            {player.isStarting === 1 ? "Basis" : "Wissel"}
+                          </Badge>
+                        </div>
                         <div className="text-sm text-muted-foreground">{player.position}</div>
                       </div>
                       <Button
@@ -448,7 +477,7 @@ export default function EditMatch() {
 
                 <div className="border-t pt-4 space-y-4">
                   <h4 className="font-semibold">Speler Toevoegen</h4>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <Input
                       placeholder="Naam"
                       value={newHomePlayer.name}
@@ -475,6 +504,18 @@ export default function EditMatch() {
                       onChange={(e) => setNewHomePlayer({ ...newHomePlayer, jerseyNumber: e.target.value })}
                       data-testid="input-new-home-player-number"
                     />
+                    <Select
+                      value={newHomePlayer.isStarting.toString()}
+                      onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, isStarting: parseInt(value) })}
+                    >
+                      <SelectTrigger data-testid="select-new-home-player-status">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">Basis</SelectItem>
+                        <SelectItem value="0">Wissel</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <Button onClick={handleAddHomePlayer} disabled={!newHomePlayer.name || addPlayerMutation.isPending} data-testid="button-add-home-player">
                     <Plus className="h-4 w-4 mr-2" />
@@ -487,9 +528,14 @@ export default function EditMatch() {
                 <div className="space-y-2">
                   {awayPlayers.map((player) => (
                     <div key={player.id} className="flex items-center justify-between p-3 border rounded-lg">
-                      <div>
-                        <span className="font-semibold">{player.name}</span>
-                        {player.jerseyNumber && <Badge variant="outline" className="ml-2">#{player.jerseyNumber}</Badge>}
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="font-semibold">{player.name}</span>
+                          {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
+                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                            {player.isStarting === 1 ? "Basis" : "Wissel"}
+                          </Badge>
+                        </div>
                         <div className="text-sm text-muted-foreground">{player.position}</div>
                       </div>
                       <Button
@@ -506,7 +552,7 @@ export default function EditMatch() {
 
                 <div className="border-t pt-4 space-y-4">
                   <h4 className="font-semibold">Speler Toevoegen</h4>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     <Input
                       placeholder="Naam"
                       value={newAwayPlayer.name}
@@ -533,6 +579,18 @@ export default function EditMatch() {
                       onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, jerseyNumber: e.target.value })}
                       data-testid="input-new-away-player-number"
                     />
+                    <Select
+                      value={newAwayPlayer.isStarting.toString()}
+                      onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, isStarting: parseInt(value) })}
+                    >
+                      <SelectTrigger data-testid="select-new-away-player-status">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">Basis</SelectItem>
+                        <SelectItem value="0">Wissel</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   <Button onClick={handleAddAwayPlayer} disabled={!newAwayPlayer.name || addPlayerMutation.isPending} data-testid="button-add-away-player">
                     <Plus className="h-4 w-4 mr-2" />
