@@ -68,6 +68,22 @@ Preferred communication style: Simple, everyday language.
 - **Backward Compatibility**: Existing matches work without roles (optional `createdByUserId` field on matches table).
 - **Security**: Tokens hashed with SHA-256 before storage, never exposed after creation. Invites validate expiry, revocation, and single-use constraints.
 
+### Permission Enforcement System (Phase 3 Completed)
+- **Lineup Lock Enforcement**: Team A/B Editors cannot edit lineups 10 minutes before match kickoff. Moderators always bypass lineup lock.
+- **Timeline Restrictions**: Only Moderators can add, edit, or delete timeline events. Team A/B Editors and Fans have read-only access to timeline.
+- **Match Delete Restrictions**: Only Moderators can delete matches. All other roles receive 403 Forbidden.
+- **Team Boundary Enforcement**: Team A Editors can only create/edit/delete Team A (home) players. Team B Editors can only create/edit/delete Team B (away) players. Moderators can edit both teams.
+- **UI Permission Integration**: EditMatch page shows team-scoped tabs based on role (Team A/B Editors see only their team tab, Moderators see both). Delete match button visible only to Moderators. Timeline admin controls visible only to Moderators.
+- **Critical Bug Fixes**:
+  - **Authentication Fix**: All permission checks now correctly use `req.user.claims.sub` (OIDC user ID) instead of `req.user.id` (undefined). This fix was applied to all player CRUD routes, timeline routes, and match delete route.
+  - **Team Mapping Fix**: Added `mapTeamToRole()` helper function to convert player.team values ("home"/"away") to role team values ("A"/"B") for permission checking. Applied to all player CREATE/UPDATE/DELETE routes to properly enforce team boundaries.
+- **Permission Helper Functions** (server/permissions.ts):
+  - `isLineupLocked(matchDateTime)`: Returns true if within 10 minutes of kickoff
+  - `canEditLineup(userId, matchId, team)`: Checks if user can edit specific team's lineup (considers lock, role, team boundary)
+  - `canManageTimeline(userId, matchId)`: Returns true only for Moderators
+  - `canDeleteMatch(userId, matchId)`: Returns true only for Moderators
+- **E2E Test Coverage**: Comprehensive Playwright tests validate all permission scenarios (Moderator full access, Team A/B Editor restrictions, Fan no access, lineup lock enforcement, team boundary enforcement).
+
 ### Design Choices
 - **Color Palette**: TokenSports style with primary (#00A8E8) and secondary (#003566).
 - **Feature Cards**: Themed color schemes (amber/gold for Top 3, red/pink for Live, emerald/teal for Global).
