@@ -58,6 +58,11 @@ function isVotingOpen(matchDateTime: Date | null): boolean {
   return now >= matchStart && now < votingDeadline;
 }
 
+// Helper function to map player team to role team
+function mapTeamToRole(team: string): 'A' | 'B' {
+  return team === 'home' ? 'A' : 'B';
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
   await setupAuth(app);
@@ -221,7 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/matches/:id", isAuthenticated, async (req: any, res) => {
     try {
       // Check if user is moderator for this match
-      const canDelete = await canDeleteMatch(req.user.id, req.params.id);
+      const canDelete = await canDeleteMatch(req.user.claims.sub, req.params.id);
       if (!canDelete) {
         return res.status(403).json({ error: "Only moderators can delete matches" });
       }
@@ -244,9 +249,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check permission to edit this team
       const hasPermission = await canEditLineup(
-        req.user.id,
+        req.user.claims.sub,
         validatedPlayer.matchId,
-        validatedPlayer.team
+        mapTeamToRole(validatedPlayer.team)
       );
       
       if (!hasPermission) {
@@ -281,9 +286,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check permission to edit this team
       const hasPermission = await canEditLineup(
-        req.user.id,
+        req.user.claims.sub,
         existingPlayer.matchId,
-        existingPlayer.team
+        mapTeamToRole(existingPlayer.team)
       );
       
       if (!hasPermission) {
@@ -312,9 +317,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check permission to edit this team
       const hasPermission = await canEditLineup(
-        req.user.id,
+        req.user.claims.sub,
         existingPlayer.matchId,
-        existingPlayer.team
+        mapTeamToRole(existingPlayer.team)
       );
       
       if (!hasPermission) {
@@ -892,7 +897,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { type, team, playerName, assistPlayerName, playerIn, playerOut, minute } = req.body;
       
       // Check if user is moderator for this match
-      const canManage = await canManageTimeline(req.user.id, matchId);
+      const canManage = await canManageTimeline(req.user.claims.sub, matchId);
       if (!canManage) {
         return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
@@ -965,7 +970,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if user is moderator for this match
-      const canManage = await canManageTimeline(req.user.id, existing.matchId);
+      const canManage = await canManageTimeline(req.user.claims.sub, existing.matchId);
       if (!canManage) {
         return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
@@ -996,7 +1001,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if user is moderator for this match
-      const canManage = await canManageTimeline(req.user.id, existing.matchId);
+      const canManage = await canManageTimeline(req.user.claims.sub, existing.matchId);
       if (!canManage) {
         return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
