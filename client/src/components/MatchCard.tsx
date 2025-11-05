@@ -249,6 +249,12 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
             </div>
           </div>
         )}
+
+        {goalScorers.length > 1 && (
+          <div className="pt-2 border-t" onClick={(e) => e.preventDefault()}>
+            <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
+          </div>
+        )}
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3">
