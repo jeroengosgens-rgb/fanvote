@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useRoute, Link } from "wouter";
 import { ArrowLeft, Loader2, Pencil, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -175,7 +176,12 @@ export default function MatchDetail() {
       throw new Error(errorData.error || "Failed to submit vote");
     }
 
-    return response.json();
+    const result = await response.json();
+    
+    // Refresh rankings after successful vote
+    queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "rankings"] });
+    
+    return result;
   };
 
   return (
