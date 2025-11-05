@@ -15,9 +15,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function AddMatch() {
   const [, setLocation] = useLocation();
+  const { t } = useLanguage();
   const [step, setStep] = useState(1);
   const [matchData, setMatchData] = useState({
     homeTeam: "",
