@@ -149,7 +149,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
               />
             )}
             <h3 className="text-sm sm:text-base font-medium text-center leading-tight break-words" data-testid={`text-home-team-${match.id}`}>
-              {match.homeTeam}
+              {getBaseTeamName(match.homeTeam)}
             </h3>
           </div>
           
@@ -185,7 +185,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
               />
             )}
             <h3 className="text-sm sm:text-base font-medium text-center leading-tight break-words" data-testid={`text-away-team-${match.id}`}>
-              {match.awayTeam}
+              {getBaseTeamName(match.awayTeam)}
             </h3>
           </div>
         </div>

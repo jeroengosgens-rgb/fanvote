@@ -30,6 +30,15 @@ export default function MatchDetail() {
   const matchId = params?.id;
   const [voteModalOpen, setVoteModalOpen] = useState(false);
 
+  // Helper function to clean team names (remove Senioren-1, U17-1, etc.)
+  const getBaseTeamName = (fullTeamName: string) => {
+    const parts = fullTeamName.split(' ');
+    if (parts.length > 1 && /^(U\d+|Senioren|JO\d+|MO\d+)-\d+$/.test(parts[parts.length - 1])) {
+      return parts.slice(0, -1).join(' ');
+    }
+    return fullTeamName;
+  };
+
   // Fetch match data
   const { data: matchData, isLoading: isLoadingMatch } = useQuery<{ match: Match; players: Player[]; sponsors: Sponsor[] }>({
     queryKey: ["/api/matches", matchId],
@@ -185,7 +194,7 @@ export default function MatchDetail() {
               <div className="flex flex-col items-center">
                 {match.homeTeamLogo && <img src={match.homeTeamLogo} alt={match.homeTeam} className="h-16 w-16 rounded-md mb-2 object-cover" />}
                 <h2 className="text-xl font-bold text-center" data-testid="text-home-team">
-                  {match.homeTeam}
+                  {getBaseTeamName(match.homeTeam)}
                 </h2>
               </div>
               
@@ -209,7 +218,7 @@ export default function MatchDetail() {
               <div className="flex flex-col items-center">
                 {match.awayTeamLogo && <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-16 w-16 rounded-md mb-2 object-cover" />}
                 <h2 className="text-xl font-bold text-center" data-testid="text-away-team">
-                  {match.awayTeam}
+                  {getBaseTeamName(match.awayTeam)}
                 </h2>
               </div>
             </div>
@@ -288,13 +297,13 @@ export default function MatchDetail() {
             <CollapsibleContent className="mt-2">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
                 <TeamRosterCard
-                  teamName={match.homeTeam}
+                  teamName={getBaseTeamName(match.homeTeam)}
                   teamLogo={match.homeTeamLogo}
                   players={homePlayers}
                   testIdPrefix="home"
                 />
                 <TeamRosterCard
-                  teamName={match.awayTeam}
+                  teamName={getBaseTeamName(match.awayTeam)}
                   teamLogo={match.awayTeamLogo}
                   players={awayPlayers}
                   testIdPrefix="away"
