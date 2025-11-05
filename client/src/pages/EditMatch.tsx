@@ -275,6 +275,8 @@ export default function EditMatch() {
     const updates: any = {
       homeTeam: matchData.homeTeam,
       awayTeam: matchData.awayTeam,
+      homeTeamLogo: matchData.homeTeamLogo || null,
+      awayTeamLogo: matchData.awayTeamLogo || null,
       venue: matchData.venue,
       homeScore: matchData.homeScore,
       awayScore: matchData.awayScore,
