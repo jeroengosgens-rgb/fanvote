@@ -192,6 +192,28 @@ export default function EditMatch() {
     },
   });
 
+  // Update player mutation
+  const updatePlayerMutation = useMutation({
+    mutationFn: async ({ id, updates }: { id: string; updates: any }) => {
+      const response = await apiRequest("PATCH", `/api/players/${id}`, updates);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
+      toast({
+        title: "Speler bijgewerkt",
+        description: "De speler status is aangepast.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Fout",
+        description: error?.message || "Kon speler niet bijwerken.",
+        variant: "destructive",
+      });
+    },
+  });
+
   // Add sponsor mutation
   const addSponsorMutation = useMutation({
     mutationFn: async (sponsor: any) => {
@@ -556,7 +578,18 @@ export default function EditMatch() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold">{player.name}</span>
                           {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
-                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                          <Badge 
+                            variant={player.isStarting === 1 ? "default" : "secondary"} 
+                            className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                            onClick={() => {
+                              const newStatus = player.isStarting === 1 ? 0 : 1;
+                              updatePlayerMutation.mutate({
+                                id: player.id,
+                                updates: { isStarting: newStatus }
+                              });
+                            }}
+                            data-testid={`badge-toggle-status-${player.id}`}
+                          >
                             {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
@@ -636,7 +669,18 @@ export default function EditMatch() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold">{player.name}</span>
                           {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
-                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                          <Badge 
+                            variant={player.isStarting === 1 ? "default" : "secondary"} 
+                            className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                            onClick={() => {
+                              const newStatus = player.isStarting === 1 ? 0 : 1;
+                              updatePlayerMutation.mutate({
+                                id: player.id,
+                                updates: { isStarting: newStatus }
+                              });
+                            }}
+                            data-testid={`badge-toggle-status-${player.id}`}
+                          >
                             {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
@@ -719,7 +763,18 @@ export default function EditMatch() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold">{player.name}</span>
                           {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
-                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                          <Badge 
+                            variant={player.isStarting === 1 ? "default" : "secondary"} 
+                            className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                            onClick={() => {
+                              const newStatus = player.isStarting === 1 ? 0 : 1;
+                              updatePlayerMutation.mutate({
+                                id: player.id,
+                                updates: { isStarting: newStatus }
+                              });
+                            }}
+                            data-testid={`badge-toggle-status-${player.id}`}
+                          >
                             {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
@@ -801,7 +856,18 @@ export default function EditMatch() {
                         <div className="flex items-center gap-2 mb-1">
                           <span className="font-semibold">{player.name}</span>
                           {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
-                          <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
+                          <Badge 
+                            variant={player.isStarting === 1 ? "default" : "secondary"} 
+                            className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                            onClick={() => {
+                              const newStatus = player.isStarting === 1 ? 0 : 1;
+                              updatePlayerMutation.mutate({
+                                id: player.id,
+                                updates: { isStarting: newStatus }
+                              });
+                            }}
+                            data-testid={`badge-toggle-status-${player.id}`}
+                          >
                             {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
                           </Badge>
                         </div>
