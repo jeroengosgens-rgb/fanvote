@@ -41,6 +41,8 @@ export default function EditMatch() {
   const [matchData, setMatchData] = useState({
     homeTeam: "",
     awayTeam: "",
+    homeTeamLogo: "",
+    awayTeamLogo: "",
     date: "",
     time: "",
     venue: "",
@@ -130,6 +132,8 @@ export default function EditMatch() {
       setMatchData({
         homeTeam: match.homeTeam,
         awayTeam: match.awayTeam,
+        homeTeamLogo: match.homeTeamLogo || "",
+        awayTeamLogo: match.awayTeamLogo || "",
         date,
         time,
         venue: match.venue,
@@ -399,6 +403,57 @@ export default function EditMatch() {
                   onChange={(e) => setMatchData({ ...matchData, awayTeam: e.target.value })}
                   data-testid="input-away-team"
                 />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="homeTeamLogo">Thuisploeg Logo</Label>
+                <div className="flex items-center gap-2">
+                  {matchData.homeTeamLogo && (
+                    <img src={matchData.homeTeamLogo} alt="Home team logo" className="h-12 w-12 rounded-md object-contain border" />
+                  )}
+                  <Input
+                    id="homeTeamLogo"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          setMatchData({ ...matchData, homeTeamLogo: event.target?.result as string });
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    data-testid="input-home-team-logo"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="awayTeamLogo">Uitploeg Logo</Label>
+                <div className="flex items-center gap-2">
+                  {matchData.awayTeamLogo && (
+                    <img src={matchData.awayTeamLogo} alt="Away team logo" className="h-12 w-12 rounded-md object-contain border" />
+                  )}
+                  <Input
+                    id="awayTeamLogo"
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        const reader = new FileReader();
+                        reader.onload = (event) => {
+                          setMatchData({ ...matchData, awayTeamLogo: event.target?.result as string });
+                        };
+                        reader.readAsDataURL(file);
+                      }
+                    }}
+                    data-testid="input-away-team-logo"
+                  />
+                </div>
               </div>
             </div>
 
