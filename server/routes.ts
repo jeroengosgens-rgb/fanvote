@@ -227,11 +227,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Helper function to get userId from authenticated user (works for both Replit Auth and local auth)
+  const getUserId = (user: any): string => {
+    if (user.claims?.sub) {
+      // Replit Auth (OIDC)
+      return user.claims.sub;
+    } else if (user.id) {
+      // Local auth
+      return user.id;
+    }
+    throw new Error("Unable to determine user ID");
+  };
+
   // Create match with players and sponsors (requires authentication)
   app.post("/api/matches", isAuthenticated, async (req: any, res) => {
     try {
       const { players, sponsors, ...matchData } = req.body;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
 
       console.log("Creating match with data:", JSON.stringify(matchData, null, 2));
 
@@ -331,7 +343,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/matches/:id", isAuthenticated, async (req: any, res) => {
     try {
       // Check if user is moderator for this match
-      const canDelete = await canDeleteMatch(req.user.claims.sub, req.params.id);
+      const canDelete = await canDeleteMatch(getUserId(req.user), req.params.id);
       if (!canDelete) {
         return res.status(403).json({ error: "Only moderators can delete matches" });
       }
@@ -354,7 +366,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check permission to edit this team
       const hasPermission = await canEditLineup(
-        req.user.claims.sub,
+        getUserId(req.user),
         validatedPlayer.matchId,
         mapTeamToRole(validatedPlayer.team)
       );
@@ -391,7 +403,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check permission to edit this team
       const hasPermission = await canEditLineup(
-        req.user.claims.sub,
+        getUserId(req.user),
         existingPlayer.matchId,
         mapTeamToRole(existingPlayer.team)
       );
@@ -422,7 +434,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // Check permission to edit this team
       const hasPermission = await canEditLineup(
-        req.user.claims.sub,
+        getUserId(req.user),
         existingPlayer.matchId,
         mapTeamToRole(existingPlayer.team)
       );
@@ -822,7 +834,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/matches/:matchId/follow", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       // Check if already following
       const existing = await storage.getFollowByUserAndMatch(userId, matchId);
@@ -846,7 +858,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/matches/:matchId/follow", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       const deleted = await storage.deleteFollow(userId, matchId);
       if (!deleted) {
@@ -879,7 +891,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/matches/:matchId/react", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       const { type } = req.body;
       
       if (!type || !['like', 'love', 'fire', 'clap'].includes(type)) {
@@ -913,7 +925,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/matches/:matchId/react", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       const deleted = await storage.deleteReaction(userId, matchId);
       if (!deleted) {
@@ -942,7 +954,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/matches/:matchId/comments", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       const { content } = req.body;
       
       if (!content || content.trim().length === 0) {
@@ -968,7 +980,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.patch("/api/comments/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       const { content } = req.body;
       
       if (!content || content.trim().length === 0) {
@@ -996,7 +1008,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/comments/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       // Check if comment exists and belongs to user
       const existing = await storage.getComment(id);
@@ -1038,7 +1050,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/comments/:commentId/react", isAuthenticated, async (req: any, res) => {
     try {
       const { commentId } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       const type = "like"; // Only like for now
       
       // Check if user already reacted
@@ -1078,7 +1090,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { type, team, playerName, assistPlayerName, playerIn, playerOut, minute } = req.body;
       
       // Check if user is moderator for this match
-      const canManage = await canManageTimeline(req.user.claims.sub, matchId);
+      const canManage = await canManageTimeline(getUserId(req.user), matchId);
       if (!canManage) {
         return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
@@ -1151,7 +1163,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if user is moderator for this match
-      const canManage = await canManageTimeline(req.user.claims.sub, existing.matchId);
+      const canManage = await canManageTimeline(getUserId(req.user), existing.matchId);
       if (!canManage) {
         return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
@@ -1182,7 +1194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Check if user is moderator for this match
-      const canManage = await canManageTimeline(req.user.claims.sub, existing.matchId);
+      const canManage = await canManageTimeline(getUserId(req.user), existing.matchId);
       if (!canManage) {
         return res.status(403).json({ error: "Only moderators can manage the match timeline" });
       }
@@ -1218,7 +1230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/matches/:id/permissions", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       const permissions = await getUserPermissions(userId, id);
       res.json(permissions);
@@ -1244,7 +1256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/matches/:id/invites", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       // Check if user can manage invites
       if (!await canManageInvites(userId, id)) {
@@ -1263,7 +1275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/matches/:id/invites", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       // Check if user can manage invites
       if (!await canManageInvites(userId, id)) {
@@ -1311,7 +1323,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/invites/:token/accept", isAuthenticated, async (req: any, res) => {
     try {
       const { token } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       // Hash the provided token to look it up
       const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
@@ -1371,7 +1383,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete("/api/invites/:id", isAuthenticated, async (req: any, res) => {
     try {
       const { id } = req.params;
-      const userId = req.user.claims.sub;
+      const userId = getUserId(req.user);
       
       // Get the invite to check match ID
       const invites = await storage.getInvitesByMatch(''); // We need to find the invite first
