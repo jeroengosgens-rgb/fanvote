@@ -10,6 +10,8 @@ import {
   type UpdateSponsor,
   type Vote,
   type InsertVote,
+  type GoalVote,
+  type InsertGoalVote,
   type Partner,
   type InsertPartner,
   type UpdatePartner,
@@ -40,6 +42,7 @@ import {
   players,
   sponsors,
   votes,
+  goalVotes,
   partners,
   users,
   follows,
@@ -88,6 +91,11 @@ export interface IStorage {
   getVotesByMatch(matchId: string): Promise<Vote[]>;
   getVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<Vote | undefined>;
   createVote(vote: InsertVote): Promise<Vote>;
+  
+  // Goal Votes
+  getGoalVotesByMatch(matchId: string): Promise<GoalVote[]>;
+  getGoalVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<GoalVote | undefined>;
+  createGoalVote(goalVote: InsertGoalVote): Promise<GoalVote>;
   
   // Partners
   getAllPartners(): Promise<Partner[]>;
@@ -161,6 +169,7 @@ export class MemStorage implements IStorage {
   private players: Map<string, Player>;
   private sponsors: Map<string, Sponsor>;
   private votes: Map<string, Vote>;
+  private goalVotes: Map<string, GoalVote>;
   private partners: Map<string, Partner>;
   private matchRoles: Map<string, MatchRole>;
   private invites: Map<string, Invite>;
@@ -173,6 +182,7 @@ export class MemStorage implements IStorage {
     this.players = new Map();
     this.sponsors = new Map();
     this.votes = new Map();
+    this.goalVotes = new Map();
     this.partners = new Map();
     this.matchRoles = new Map();
     this.invites = new Map();
@@ -226,7 +236,9 @@ export class MemStorage implements IStorage {
       status: insertMatch.status ?? "upcoming",
       gender: insertMatch.gender ?? "male",
       homeScore: insertMatch.homeScore ?? 0,
+      createdAt: new Date(),
       awayScore: insertMatch.awayScore ?? 0,
+      createdByUserId: insertMatch.createdByUserId ?? null,
     };
     this.matches.set(id, match);
     return match;
@@ -334,6 +346,30 @@ export class MemStorage implements IStorage {
     const vote: Vote = { ...insertVote, id };
     this.votes.set(id, vote);
     return vote;
+  }
+
+  // Goal Votes
+  async getGoalVotesByMatch(matchId: string): Promise<GoalVote[]> {
+    return Array.from(this.goalVotes.values()).filter(
+      (vote) => vote.matchId === matchId
+    );
+  }
+
+  async getGoalVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<GoalVote | undefined> {
+    return Array.from(this.goalVotes.values()).find(
+      (vote) => vote.sessionId === sessionId && vote.matchId === matchId
+    );
+  }
+
+  async createGoalVote(insertGoalVote: InsertGoalVote): Promise<GoalVote> {
+    const id = randomUUID();
+    const goalVote: GoalVote = { 
+      ...insertGoalVote, 
+      id,
+      createdAt: new Date()
+    };
+    this.goalVotes.set(id, goalVote);
+    return goalVote;
   }
 
   // Partners
@@ -639,6 +675,29 @@ export class DbStorage implements IStorage {
     }
     
     const results = await this.db.insert(votes).values(insertVote).returning();
+    return results[0];
+  }
+
+  // Goal Votes
+  async getGoalVotesByMatch(matchId: string): Promise<GoalVote[]> {
+    return await this.db.select().from(goalVotes).where(eq(goalVotes.matchId, matchId));
+  }
+
+  async getGoalVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<GoalVote | undefined> {
+    const results = await this.db.select().from(goalVotes).where(
+      and(eq(goalVotes.sessionId, sessionId), eq(goalVotes.matchId, matchId))
+    );
+    return results[0];
+  }
+
+  async createGoalVote(insertGoalVote: InsertGoalVote): Promise<GoalVote> {
+    // Check if vote already exists for this session and match
+    const existing = await this.getGoalVoteBySessionAndMatch(insertGoalVote.sessionId, insertGoalVote.matchId);
+    if (existing) {
+      throw new Error("You have already voted for goal of the match");
+    }
+    
+    const results = await this.db.insert(goalVotes).values(insertGoalVote).returning();
     return results[0];
   }
 

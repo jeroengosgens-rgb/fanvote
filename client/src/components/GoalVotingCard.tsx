@@ -1,0 +1,294 @@
+import { useState } from "react";
+import { Target, Trophy, Loader2 } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import type { TimelineEvent } from "@shared/schema";
+
+interface GoalVotingCardProps {
+  matchId: string;
+  matchDateTime: Date | null;
+}
+
+interface GoalRanking {
+  event: TimelineEvent;
+  votes: number;
+}
+
+export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCardProps) {
+  const { toast } = useToast();
+  const { t } = useLanguage();
+  const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
+
+  // Get or create persistent session ID
+  const getSessionId = () => {
+    let sessionId = localStorage.getItem('bestplayer-session-id');
+    if (!sessionId) {
+      sessionId = `session-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      localStorage.setItem('bestplayer-session-id', sessionId);
+    }
+    return sessionId;
+  };
+  const sessionId = getSessionId();
+
+  // Fetch goal events from timeline
+  const { data: timelineEvents, isLoading: loadingTimeline } = useQuery<TimelineEvent[]>({
+    queryKey: ["/api/matches", matchId, "timeline"],
+    enabled: !!matchId,
+  });
+
+  // Fetch goal rankings
+  const { data: goalRankings, isLoading: loadingRankings } = useQuery<GoalRanking[]>({
+    queryKey: ["/api/matches", matchId, "goal-rankings"],
+    enabled: !!matchId,
+  });
+
+  // Vote mutation
+  const voteMutation = useMutation({
+    mutationFn: async (eventId: string) => {
+      const response = await fetch(`/api/matches/${matchId}/goal-vote`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          matchId,
+          sessionId,
+          eventId,
+        }),
+      });
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || "Failed to submit vote");
+      }
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Stem geregistreerd! 🎯",
+        description: "Je stem voor Doelpunt van de Wedstrijd is opgeslagen.",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "goal-rankings"] });
+      setSelectedGoalId(null);
+    },
+    onError: (error: any) => {
+      const errorMessage = error.message || "Er ging iets mis bij het stemmen";
+      toast({
+        variant: "destructive",
+        title: "Stemmen mislukt",
+        description: errorMessage,
+      });
+    },
+  });
+
+  // Check voting status
+  const checkVotingStatus = (): "not_started" | "open" | "closed" => {
+    if (!matchDateTime) {
+      return "open";
+    }
+    
+    const now = new Date();
+    const matchStart = new Date(matchDateTime);
+    const matchEnd = new Date(matchStart.getTime() + 2 * 60 * 60 * 1000);
+    const votingDeadline = new Date(matchEnd.getTime() + 1 * 60 * 60 * 1000);
+    
+    if (now < matchStart) {
+      return "not_started";
+    } else if (now < votingDeadline) {
+      return "open";
+    } else {
+      return "closed";
+    }
+  };
+
+  const votingStatus = checkVotingStatus();
+  const votingOpen = votingStatus === "open";
+
+  // Filter goal events
+  const goalEvents = timelineEvents?.filter(event => event.type === 'goal') || [];
+
+  // Don't show if no goals
+  if (loadingTimeline || goalEvents.length === 0) {
+    return null;
+  }
+
+  // If only 1 goal, show it as automatic winner
+  if (goalEvents.length === 1) {
+    const goal = goalEvents[0];
+    return (
+      <Card className="p-6" data-testid="card-goal-winner">
+        <div className="flex items-center gap-3 mb-4">
+          <Target className="h-6 w-6 text-primary" />
+          <h2 className="text-2xl font-bold">Doelpunt van de Wedstrijd</h2>
+        </div>
+        <div className="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 rounded-lg p-6">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-full flex items-center justify-center">
+                <Trophy className="h-8 w-8 text-white" />
+              </div>
+            </div>
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant="default" className="bg-amber-500 hover:bg-amber-600">
+                  {goal.minute}'
+                </Badge>
+                <Badge variant="outline">
+                  {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                </Badge>
+              </div>
+              <h3 className="text-xl font-bold mb-1" data-testid="text-goal-scorer">
+                {goal.playerName}
+              </h3>
+              {goal.assistPlayerName && (
+                <p className="text-sm text-muted-foreground">
+                  Assist: {goal.assistPlayerName}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </Card>
+    );
+  }
+
+  // Multiple goals - show voting UI
+  const handleSubmit = () => {
+    if (selectedGoalId) {
+      voteMutation.mutate(selectedGoalId);
+    }
+  };
+
+  // Get winner if voting is closed
+  const winner = goalRankings && goalRankings.length > 0 ? goalRankings[0] : null;
+
+  return (
+    <Card className="p-6" data-testid="card-goal-voting">
+      <div className="flex items-center gap-3 mb-4">
+        <Target className="h-6 w-6 text-primary" />
+        <h2 className="text-2xl font-bold">Doelpunt van de Wedstrijd</h2>
+      </div>
+
+      {!votingOpen && winner ? (
+        <div className="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 rounded-lg p-6 mb-4">
+          <div className="flex items-start gap-4">
+            <div className="flex-shrink-0">
+              <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-full flex items-center justify-center">
+                <Trophy className="h-8 w-8 text-white" />
+              </div>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm text-muted-foreground mb-2">Winnaar met {winner.votes} stemmen</p>
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant="default" className="bg-amber-500 hover:bg-amber-600">
+                  {winner.event.minute}'
+                </Badge>
+                <Badge variant="outline">
+                  {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                </Badge>
+              </div>
+              <h3 className="text-xl font-bold mb-1" data-testid="text-goal-winner-name">
+                {winner.event.playerName}
+              </h3>
+              {winner.event.assistPlayerName && (
+                <p className="text-sm text-muted-foreground">
+                  Assist: {winner.event.assistPlayerName}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      ) : votingOpen ? (
+        <div className="space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Stem op het mooiste doelpunt van deze wedstrijd:
+          </p>
+          <RadioGroup value={selectedGoalId || ""} onValueChange={setSelectedGoalId}>
+            {goalEvents.map((goal, index) => {
+              const voteCount = goalRankings?.find(r => r.event.id === goal.id)?.votes || 0;
+              return (
+                <div
+                  key={goal.id}
+                  className={`border rounded-lg p-4 hover-elevate ${
+                    selectedGoalId === goal.id ? "border-primary bg-primary/5" : "border-muted"
+                  }`}
+                >
+                  <div className="flex items-start gap-4">
+                    <RadioGroupItem
+                      value={goal.id}
+                      id={`goal-${goal.id}`}
+                      data-testid={`radio-goal-${index}`}
+                    />
+                    <div className="flex-1">
+                      <Label
+                        htmlFor={`goal-${goal.id}`}
+                        className="cursor-pointer flex flex-col gap-2"
+                      >
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <Badge variant="default" className="bg-primary">
+                            {goal.minute}'
+                          </Badge>
+                          <Badge variant="outline">
+                            {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                          </Badge>
+                          {voteCount > 0 && (
+                            <Badge variant="secondary">
+                              {voteCount} {voteCount === 1 ? 'stem' : 'stemmen'}
+                            </Badge>
+                          )}
+                        </div>
+                        <div>
+                          <p className="font-bold text-base" data-testid={`text-goal-scorer-${index}`}>
+                            {goal.playerName}
+                          </p>
+                          {goal.assistPlayerName && (
+                            <p className="text-sm text-muted-foreground">
+                              Assist: {goal.assistPlayerName}
+                            </p>
+                          )}
+                        </div>
+                      </Label>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </RadioGroup>
+          <Button
+            onClick={handleSubmit}
+            disabled={!selectedGoalId || voteMutation.isPending}
+            className="w-full"
+            data-testid="button-submit-goal-vote"
+          >
+            {voteMutation.isPending ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Stemmen...
+              </>
+            ) : (
+              "Stem nu"
+            )}
+          </Button>
+        </div>
+      ) : (
+        <div className="bg-muted/50 rounded-lg p-4 text-center">
+          <p className="text-sm text-muted-foreground">
+            {votingStatus === "not_started" 
+              ? "Stemmen begint na de wedstrijd" 
+              : "Stemmen is gesloten"}
+          </p>
+        </div>
+      )}
+
+      {loadingRankings && (
+        <div className="flex items-center justify-center py-4">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </div>
+      )}
+    </Card>
+  );
+}

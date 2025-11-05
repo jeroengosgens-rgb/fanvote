@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema, registerUserSchema, loginSchema } from "@shared/schema";
+import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertGoalVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema, registerUserSchema, loginSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated, hashPassword } from "./replitAuth";
 import { getUserPermissions, canManageInvites, canEditLineup, canManageTimeline, canDeleteMatch } from "./permissions";
 import crypto from "crypto";
@@ -582,6 +582,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching match rankings:", error);
       res.status(500).json({ error: "Failed to fetch match rankings" });
+    }
+  });
+
+  // Submit goal vote
+  app.post("/api/matches/:id/goal-vote", async (req, res) => {
+    try {
+      const matchId = req.params.id;
+      const { sessionId, eventId } = req.body;
+
+      // Check if match exists
+      const match = await storage.getMatch(matchId);
+      if (!match) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+
+      // Check if voting is still open
+      if (!isVotingOpen(match.matchDateTime)) {
+        return res.status(403).json({ error: "Stemmen is gesloten voor deze wedstrijd" });
+      }
+
+      // Check if user already voted
+      const existingVote = await storage.getGoalVoteBySessionAndMatch(sessionId, matchId);
+      if (existingVote) {
+        return res.status(400).json({ error: "You have already voted for goal of the match" });
+      }
+
+      // Validate vote data
+      const validatedVote = insertGoalVoteSchema.parse({
+        matchId,
+        sessionId,
+        eventId
+      });
+
+      // Create vote
+      const vote = await storage.createGoalVote(validatedVote);
+      res.status(201).json(vote);
+    } catch (error) {
+      console.error("Error submitting goal vote:", error);
+      res.status(400).json({ error: "Failed to submit goal vote" });
+    }
+  });
+
+  // Get goal rankings (goals with vote counts)
+  app.get("/api/matches/:id/goal-rankings", async (req, res) => {
+    try {
+      const match = await storage.getMatch(req.params.id);
+      if (!match) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+
+      // Get all goal events from timeline
+      const timelineEvents = await storage.getTimelineEventsByMatch(req.params.id);
+      const goalEvents = timelineEvents.filter(event => event.type === 'goal');
+
+      // Get all goal votes
+      const goalVotes = await storage.getGoalVotesByMatch(req.params.id);
+
+      // Count votes for each goal
+      const voteCount = new Map<string, number>();
+      goalVotes.forEach(vote => {
+        voteCount.set(vote.eventId, (voteCount.get(vote.eventId) || 0) + 1);
+      });
+
+      // Create rankings with goal details and vote counts
+      const rankings = goalEvents.map(goal => ({
+        event: goal,
+        votes: voteCount.get(goal.id) || 0
+      }));
+
+      // Sort by votes (descending)
+      rankings.sort((a, b) => b.votes - a.votes);
+
+      res.json(rankings);
+    } catch (error) {
+      console.error("Error fetching goal rankings:", error);
+      res.status(500).json({ error: "Failed to fetch goal rankings" });
     }
   });
 
@@ -1269,7 +1345,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.createMatchRole({
         userId,
         matchId: invite.matchId,
-        role: invite.role,
+        role: invite.role as "matchModerator" | "teamAEditor" | "teamBEditor",
         grantedBy: invite.createdBy,
       });
       

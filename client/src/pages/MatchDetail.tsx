@@ -21,6 +21,7 @@ import VoteModal from "@/components/VoteModal";
 import { MatchTimeline } from "@/components/MatchTimeline";
 import { TimelineAdmin } from "@/components/TimelineAdmin";
 import { AccessManagement } from "@/components/AccessManagement";
+import GoalVotingCard from "@/components/GoalVotingCard";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
@@ -326,6 +327,9 @@ export default function MatchDetail() {
               </div>
             </CollapsibleContent>
           </Collapsible>
+
+          {/* Goal of the Match Voting */}
+          <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
 
           {/* Vote Now - Collapsible */}
           <Collapsible>
