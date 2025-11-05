@@ -9,7 +9,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { ShareButton } from "@/components/ShareButton";
 import { ShareImageButton } from "@/components/ShareImageButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
@@ -249,14 +248,6 @@ export default function MatchDetail() {
                   </Button>
                 </Link>
                 <FollowButton matchId={match.id} showCount={false} variant="outline" size="icon" />
-                <ShareButton 
-                  matchId={match.id}
-                  homeTeam={match.homeTeam}
-                  awayTeam={match.awayTeam}
-                  date={match.date}
-                  variant="outline"
-                  size="icon"
-                />
                 <ShareImageButton 
                   match={match}
                   rankings={rankings}
