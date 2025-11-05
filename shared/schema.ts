@@ -53,6 +53,16 @@ export const votes = pgTable("votes", {
   uniqueSessionMatch: uniqueIndex("unique_session_match").on(table.matchId, table.sessionId),
 }));
 
+export const goalVotes = pgTable("goal_votes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  sessionId: text("session_id").notNull(),
+  eventId: varchar("event_id").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueSessionMatchGoal: uniqueIndex("unique_session_match_goal").on(table.matchId, table.sessionId),
+}));
+
 export const partners = pgTable("partners", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
@@ -210,6 +220,7 @@ export const updatePlayerSchema = insertPlayerSchema.omit({ matchId: true }).par
 export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true });
 export const updateSponsorSchema = insertSponsorSchema.omit({ matchId: true }).partial();
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
+export const insertGoalVoteSchema = createInsertSchema(goalVotes).omit({ id: true, createdAt: true });
 export const insertPartnerSchema = createInsertSchema(partners).omit({ id: true });
 export const updatePartnerSchema = insertPartnerSchema.partial();
 export const insertFollowSchema = createInsertSchema(follows).omit({ id: true, createdAt: true });
@@ -262,6 +273,8 @@ export type UpdateSponsor = z.infer<typeof updateSponsorSchema>;
 export type Sponsor = typeof sponsors.$inferSelect;
 export type InsertVote = z.infer<typeof insertVoteSchema>;
 export type Vote = typeof votes.$inferSelect;
+export type InsertGoalVote = z.infer<typeof insertGoalVoteSchema>;
+export type GoalVote = typeof goalVotes.$inferSelect;
 export type InsertPartner = z.infer<typeof insertPartnerSchema>;
 export type UpdatePartner = z.infer<typeof updatePartnerSchema>;
 export type Partner = typeof partners.$inferSelect;
