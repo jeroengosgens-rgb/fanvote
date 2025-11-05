@@ -69,17 +69,17 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
     },
     onSuccess: () => {
       toast({
-        title: "Stem geregistreerd! 🎯",
-        description: "Je stem voor Goal of the Match is opgeslagen.",
+        title: "Vote Registered! 🎯",
+        description: "Your vote for Goal of the Match has been saved.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "goal-rankings"] });
       setSelectedGoalId(null);
     },
     onError: (error: any) => {
-      const errorMessage = error.message || "Er ging iets mis bij het stemmen";
+      const errorMessage = error.message || "Something went wrong with voting";
       toast({
         variant: "destructive",
-        title: "Stemmen mislukt",
+        title: "Voting failed",
         description: errorMessage,
       });
     },
@@ -182,7 +182,7 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
               </div>
             </div>
             <div className="flex-1">
-              <p className="text-sm text-muted-foreground mb-2">Winnaar met {winner.votes} stemmen</p>
+              <p className="text-sm text-muted-foreground mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
               <div className="flex items-center gap-2 mb-2">
                 <Badge variant="default" className="bg-amber-500 hover:bg-amber-600">
                   {winner.event.minute}'
@@ -205,7 +205,7 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
       ) : votingOpen ? (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Stem op het mooiste doelpunt van deze wedstrijd:
+            Vote for the best goal of this match:
           </p>
           <RadioGroup value={selectedGoalId || ""} onValueChange={setSelectedGoalId}>
             {goalEvents.map((goal, index) => {
@@ -237,7 +237,7 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
                           </Badge>
                           {voteCount > 0 && (
                             <Badge variant="secondary">
-                              {voteCount} {voteCount === 1 ? 'stem' : 'stemmen'}
+                              {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
                             </Badge>
                           )}
                         </div>
@@ -267,10 +267,10 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
             {voteMutation.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Stemmen...
+                Voting...
               </>
             ) : (
-              "Stem nu"
+              "Vote Now"
             )}
           </Button>
         </div>
@@ -278,8 +278,8 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
         <div className="bg-muted/50 rounded-lg p-4 text-center">
           <p className="text-sm text-muted-foreground">
             {votingStatus === "not_started" 
-              ? "Stemmen begint na de wedstrijd" 
-              : "Stemmen is gesloten"}
+              ? "Voting starts after the match" 
+              : "Voting is closed"}
           </p>
         </div>
       )}

@@ -1,7 +1,7 @@
 # BestPlayer - Football Player Rating Platform
 
 ## Overview
-BestPlayer is a football player rating application designed for users to vote for the best players in matches, featuring real-time rankings and multi-language support. Inspired by sports platforms like FotMob and ESPN, it boasts a mobile-first design and integrates sponsor promotions. The platform aims to provide an engaging experience for football enthusiasts, built with a modern tech stack to ensure scalability and a rich user interface.
+BestPlayer is a football player rating application designed for users to vote for the best players in matches, featuring real-time rankings in English. Inspired by sports platforms like FotMob and ESPN, it boasts a mobile-first design and integrates sponsor promotions. The platform aims to provide an engaging experience for football enthusiasts, built with a modern tech stack to ensure scalability and a rich user interface.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
@@ -14,7 +14,7 @@ Preferred communication style: Simple, everyday language.
 - **State Management**: TanStack Query for server state management and caching.
 - **Form Handling**: React Hook Form for forms, Zod for validation, Drizzle-Zod for type-safe schemas.
 - **Design System**: Roboto/Inter fonts (Google Fonts), Material Icons, hierarchical typography, consistent spacing.
-- **Internationalization**: React Context-based i18n system (English and Dutch), LanguageContext with useLanguage hook, localStorage persistence, LanguageSelector dropdown in header with flag icons.
+- **Language**: English-only application. LanguageContext infrastructure still present (with English and Dutch translations) but LanguageSelector is hidden in header and default language is English.
 
 ### Backend
 - **Server**: Express.js with Node.js (ES modules).
