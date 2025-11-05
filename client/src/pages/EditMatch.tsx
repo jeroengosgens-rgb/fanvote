@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { ArrowLeft, Plus, Loader2, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Loader2, Trash2, Pencil, Check, X } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -55,6 +55,8 @@ export default function EditMatch() {
   const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
   const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
+  const [editingPlayer, setEditingPlayer] = useState<string | null>(null);
+  const [editPlayerData, setEditPlayerData] = useState({ name: "", position: "", jerseyNumber: "" });
 
   const positions = [
     "GK - Keeper",
@@ -629,37 +631,112 @@ export default function EditMatch() {
                       <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
                         {index + 1}
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold">{player.name}</span>
-                          {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
-                          <Badge 
-                            variant={player.isStarting === 1 ? "default" : "secondary"} 
-                            className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                      {editingPlayer === player.id ? (
+                        <>
+                          <div className="flex-1 grid grid-cols-3 gap-2">
+                            <Input
+                              value={editPlayerData.name}
+                              onChange={(e) => setEditPlayerData({ ...editPlayerData, name: e.target.value })}
+                              placeholder="Naam"
+                              data-testid={`input-edit-player-name-${player.id}`}
+                            />
+                            <Select
+                              value={editPlayerData.position}
+                              onValueChange={(value) => setEditPlayerData({ ...editPlayerData, position: value })}
+                            >
+                              <SelectTrigger data-testid={`select-edit-player-position-${player.id}`}>
+                                <SelectValue placeholder="Positie" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {positions.map((pos) => (
+                                  <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Input
+                              type="number"
+                              value={editPlayerData.jerseyNumber}
+                              onChange={(e) => setEditPlayerData({ ...editPlayerData, jerseyNumber: e.target.value })}
+                              placeholder="Nummer"
+                              data-testid={`input-edit-player-number-${player.id}`}
+                            />
+                          </div>
+                          <Button
+                            size="sm"
                             onClick={() => {
-                              const newStatus = player.isStarting === 1 ? 0 : 1;
                               updatePlayerMutation.mutate({
                                 id: player.id,
-                                updates: { isStarting: newStatus }
+                                updates: {
+                                  name: editPlayerData.name,
+                                  position: editPlayerData.position,
+                                  jerseyNumber: parseInt(editPlayerData.jerseyNumber) || null,
+                                }
+                              });
+                              setEditingPlayer(null);
+                            }}
+                            data-testid={`button-save-player-${player.id}`}
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setEditingPlayer(null)}
+                            data-testid={`button-cancel-edit-${player.id}`}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-semibold">{player.name}</span>
+                              {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
+                              <Badge 
+                                variant={player.isStarting === 1 ? "default" : "secondary"} 
+                                className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                                onClick={() => {
+                                  const newStatus = player.isStarting === 1 ? 0 : 1;
+                                  updatePlayerMutation.mutate({
+                                    id: player.id,
+                                    updates: { isStarting: newStatus }
+                                  });
+                                }}
+                                data-testid={`badge-toggle-status-${player.id}`}
+                              >
+                                {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
+                              </Badge>
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setEditingPlayer(player.id);
+                              setEditPlayerData({
+                                name: player.name,
+                                position: player.position || "GK - Keeper",
+                                jerseyNumber: player.jerseyNumber?.toString() || "",
                               });
                             }}
-                            data-testid={`badge-toggle-status-${player.id}`}
+                            data-testid={`button-edit-player-${player.id}`}
                           >
-                            {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
-                          </Badge>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => deletePlayerMutation.mutate(player.id)}
-                        data-testid={`button-delete-player-${player.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deletePlayerMutation.mutate(player.id)}
+                            data-testid={`button-delete-player-${player.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -814,37 +891,112 @@ export default function EditMatch() {
                       <div className="flex-shrink-0 flex items-center justify-center w-6 h-6 rounded-full bg-muted text-muted-foreground text-xs font-medium">
                         {index + 1}
                       </div>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-semibold">{player.name}</span>
-                          {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
-                          <Badge 
-                            variant={player.isStarting === 1 ? "default" : "secondary"} 
-                            className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                      {editingPlayer === player.id ? (
+                        <>
+                          <div className="flex-1 grid grid-cols-3 gap-2">
+                            <Input
+                              value={editPlayerData.name}
+                              onChange={(e) => setEditPlayerData({ ...editPlayerData, name: e.target.value })}
+                              placeholder="Naam"
+                              data-testid={`input-edit-player-name-${player.id}`}
+                            />
+                            <Select
+                              value={editPlayerData.position}
+                              onValueChange={(value) => setEditPlayerData({ ...editPlayerData, position: value })}
+                            >
+                              <SelectTrigger data-testid={`select-edit-player-position-${player.id}`}>
+                                <SelectValue placeholder="Positie" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {positions.map((pos) => (
+                                  <SelectItem key={pos} value={pos}>{pos}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <Input
+                              type="number"
+                              value={editPlayerData.jerseyNumber}
+                              onChange={(e) => setEditPlayerData({ ...editPlayerData, jerseyNumber: e.target.value })}
+                              placeholder="Nummer"
+                              data-testid={`input-edit-player-number-${player.id}`}
+                            />
+                          </div>
+                          <Button
+                            size="sm"
                             onClick={() => {
-                              const newStatus = player.isStarting === 1 ? 0 : 1;
                               updatePlayerMutation.mutate({
                                 id: player.id,
-                                updates: { isStarting: newStatus }
+                                updates: {
+                                  name: editPlayerData.name,
+                                  position: editPlayerData.position,
+                                  jerseyNumber: parseInt(editPlayerData.jerseyNumber) || null,
+                                }
+                              });
+                              setEditingPlayer(null);
+                            }}
+                            data-testid={`button-save-player-${player.id}`}
+                          >
+                            <Check className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setEditingPlayer(null)}
+                            data-testid={`button-cancel-edit-${player.id}`}
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      ) : (
+                        <>
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-1">
+                              <span className="font-semibold">{player.name}</span>
+                              {player.jerseyNumber && <Badge variant="outline">#{player.jerseyNumber}</Badge>}
+                              <Badge 
+                                variant={player.isStarting === 1 ? "default" : "secondary"} 
+                                className="text-xs cursor-pointer hover-elevate active-elevate-2"
+                                onClick={() => {
+                                  const newStatus = player.isStarting === 1 ? 0 : 1;
+                                  updatePlayerMutation.mutate({
+                                    id: player.id,
+                                    updates: { isStarting: newStatus }
+                                  });
+                                }}
+                                data-testid={`badge-toggle-status-${player.id}`}
+                              >
+                                {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
+                              </Badge>
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => {
+                              setEditingPlayer(player.id);
+                              setEditPlayerData({
+                                name: player.name,
+                                position: player.position || "GK - Keeper",
+                                jerseyNumber: player.jerseyNumber?.toString() || "",
                               });
                             }}
-                            data-testid={`badge-toggle-status-${player.id}`}
+                            data-testid={`button-edit-player-${player.id}`}
                           >
-                            {player.isStarting === 1 ? t("player.starting") : t("player.substitute")}
-                          </Badge>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {player.position === "Positie niet ingevuld" ? t("player.positionNotSet") : player.position}
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => deletePlayerMutation.mutate(player.id)}
-                        data-testid={`button-delete-player-${player.id}`}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deletePlayerMutation.mutate(player.id)}
+                            data-testid={`button-delete-player-${player.id}`}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
