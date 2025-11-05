@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertGoalVoteSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema, registerUserSchema, loginSchema } from "@shared/schema";
+import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertGoalVoteSchema, insertPredictionSchema, updatePredictionSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema, registerUserSchema, loginSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated, hashPassword } from "./replitAuth";
 import { getUserPermissions, canManageInvites, canEditLineup, canManageTimeline, canDeleteMatch } from "./permissions";
 import crypto from "crypto";
@@ -670,6 +670,180 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching goal rankings:", error);
       res.status(500).json({ error: "Failed to fetch goal rankings" });
+    }
+  });
+
+  // Submit or update prediction
+  app.post("/api/matches/:id/prediction", isAuthenticated, async (req: any, res) => {
+    try {
+      const matchId = req.params.id;
+      const userId = getUserId(req.user);
+
+      const match = await storage.getMatch(matchId);
+      if (!match) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+
+      // Check if predictions are open (1 week before match until kickoff)
+      if (!match.matchDateTime) {
+        return res.status(400).json({ error: "Match has no scheduled date" });
+      }
+
+      const now = new Date();
+      const matchStart = new Date(match.matchDateTime);
+      const oneWeekBefore = new Date(matchStart.getTime() - 7 * 24 * 60 * 60 * 1000);
+
+      if (now < oneWeekBefore) {
+        return res.status(403).json({ error: "Predictions open 1 week before match" });
+      }
+
+      if (now >= matchStart) {
+        return res.status(403).json({ error: "Predictions closed - match has started" });
+      }
+
+      // Check if user already has a prediction
+      const existingPrediction = await storage.getPredictionByUserAndMatch(userId, matchId);
+
+      if (existingPrediction) {
+        // Update existing prediction
+        const validatedUpdate = updatePredictionSchema.parse(req.body);
+        const updated = await storage.updatePrediction(existingPrediction.id, validatedUpdate);
+        return res.json(updated);
+      } else {
+        // Create new prediction
+        const validatedPrediction = insertPredictionSchema.parse({
+          matchId,
+          userId,
+          ...req.body
+        });
+        const prediction = await storage.createPrediction(validatedPrediction);
+        return res.status(201).json(prediction);
+      }
+    } catch (error) {
+      console.error("Error submitting prediction:", error);
+      res.status(400).json({ error: "Failed to submit prediction" });
+    }
+  });
+
+  // Get user's prediction for a match
+  app.get("/api/matches/:id/prediction", isAuthenticated, async (req: any, res) => {
+    try {
+      const matchId = req.params.id;
+      const userId = getUserId(req.user);
+
+      const prediction = await storage.getPredictionByUserAndMatch(userId, matchId);
+      res.json(prediction || null);
+    } catch (error) {
+      console.error("Error fetching prediction:", error);
+      res.status(500).json({ error: "Failed to fetch prediction" });
+    }
+  });
+
+  // Get prediction statistics for a match
+  app.get("/api/matches/:id/predictions/stats", async (req, res) => {
+    try {
+      const matchId = req.params.id;
+      const predictions = await storage.getPredictionsByMatch(matchId);
+
+      res.json({
+        total: predictions.length,
+        predictions
+      });
+    } catch (error) {
+      console.error("Error fetching prediction stats:", error);
+      res.status(500).json({ error: "Failed to fetch prediction stats" });
+    }
+  });
+
+  // Get global predictions leaderboard
+  app.get("/api/predictions/leaderboard", async (req, res) => {
+    try {
+      // Get all predictions
+      const allPredictions = await storage.getAllPredictions();
+
+      // Get all completed matches
+      const allMatches = await storage.getAllMatches();
+      const completedMatches = allMatches.filter(m => {
+        const timelineEvents: any[] = [];
+        return getMatchStatus(m.matchDateTime, timelineEvents) === 'completed';
+      });
+
+      // Calculate points for each user
+      const userPoints = new Map<string, { points: number; correct: number; total: number; user: any }>();
+
+      for (const prediction of allPredictions) {
+        const match = completedMatches.find(m => m.id === prediction.matchId);
+        if (!match) continue;
+
+        // Get timeline events for first goal data
+        const timelineEvents = await storage.getTimelineEventsByMatch(match.id);
+        const firstGoal = timelineEvents
+          .filter(e => e.type === 'goal')
+          .sort((a, b) => (a.minute || 0) - (b.minute || 0))[0];
+
+        let points = 0;
+        let correct = 0;
+
+        // Halftime score (2 points each)
+        if (prediction.halftimeScoreHome === match.homeScore && prediction.halftimeScoreAway === match.awayScore) {
+          points += 4;
+          correct++;
+        }
+
+        // Final score (3 points each)
+        if (prediction.finalScoreHome === match.homeScore && prediction.finalScoreAway === match.awayScore) {
+          points += 6;
+          correct++;
+        }
+
+        // First goal minute (within 5 minutes = 3 points)
+        if (firstGoal && prediction.firstGoalMinute) {
+          const diff = Math.abs((firstGoal.minute || 0) - prediction.firstGoalMinute);
+          if (diff <= 5) {
+            points += 3;
+            correct++;
+          }
+        }
+
+        // First goal scorer (5 points)
+        if (firstGoal && prediction.firstGoalScorer === firstGoal.playerName) {
+          points += 5;
+          correct++;
+        }
+
+        // First scoring team (2 points)
+        if (firstGoal && prediction.firstScoringTeam === firstGoal.team) {
+          points += 2;
+          correct++;
+        }
+
+        if (!userPoints.has(prediction.userId)) {
+          // Get user details
+          const user = await storage.getUserById(prediction.userId);
+          userPoints.set(prediction.userId, {
+            points: 0,
+            correct: 0,
+            total: 0,
+            user: user ? { id: user.id, firstName: user.firstName, lastName: user.lastName } : null
+          });
+        }
+
+        const userStats = userPoints.get(prediction.userId)!;
+        userStats.points += points;
+        userStats.correct += correct;
+        userStats.total++;
+      }
+
+      // Convert to array and sort by points
+      const leaderboard = Array.from(userPoints.values())
+        .filter(entry => entry.user !== null)
+        .sort((a, b) => b.points - a.points)
+        .slice(0, 100);
+
+      res.json(leaderboard);
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
     }
   });
 

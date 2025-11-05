@@ -12,6 +12,9 @@ import {
   type InsertVote,
   type GoalVote,
   type InsertGoalVote,
+  type Prediction,
+  type InsertPrediction,
+  type UpdatePrediction,
   type Partner,
   type InsertPartner,
   type UpdatePartner,
@@ -43,6 +46,7 @@ import {
   sponsors,
   votes,
   goalVotes,
+  predictions,
   partners,
   users,
   follows,
@@ -63,6 +67,7 @@ import { eq, and, asc } from "drizzle-orm";
 export interface IStorage {
   // Users (Email/Password Authentication)
   getUser(id: string): Promise<User | undefined>;
+  getUserById(id: string): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
 
@@ -96,6 +101,13 @@ export interface IStorage {
   getGoalVotesByMatch(matchId: string): Promise<GoalVote[]>;
   getGoalVoteBySessionAndMatch(sessionId: string, matchId: string): Promise<GoalVote | undefined>;
   createGoalVote(goalVote: InsertGoalVote): Promise<GoalVote>;
+  
+  // Predictions
+  getAllPredictions(): Promise<Prediction[]>;
+  getPredictionsByMatch(matchId: string): Promise<Prediction[]>;
+  getPredictionByUserAndMatch(userId: string, matchId: string): Promise<Prediction | undefined>;
+  createPrediction(prediction: InsertPrediction): Promise<Prediction>;
+  updatePrediction(id: string, prediction: UpdatePrediction): Promise<Prediction | undefined>;
   
   // Partners
   getAllPartners(): Promise<Partner[]>;
@@ -170,6 +182,7 @@ export class MemStorage implements IStorage {
   private sponsors: Map<string, Sponsor>;
   private votes: Map<string, Vote>;
   private goalVotes: Map<string, GoalVote>;
+  private predictions: Map<string, Prediction>;
   private partners: Map<string, Partner>;
   private matchRoles: Map<string, MatchRole>;
   private invites: Map<string, Invite>;
@@ -183,6 +196,7 @@ export class MemStorage implements IStorage {
     this.sponsors = new Map();
     this.votes = new Map();
     this.goalVotes = new Map();
+    this.predictions = new Map();
     this.partners = new Map();
     this.matchRoles = new Map();
     this.invites = new Map();
@@ -192,6 +206,10 @@ export class MemStorage implements IStorage {
 
   // Users (Email/Password Authentication)
   async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserById(id: string): Promise<User | undefined> {
     return this.users.get(id);
   }
 
@@ -370,6 +388,55 @@ export class MemStorage implements IStorage {
     };
     this.goalVotes.set(id, goalVote);
     return goalVote;
+  }
+
+  // Predictions
+  async getAllPredictions(): Promise<Prediction[]> {
+    return Array.from(this.predictions.values());
+  }
+
+  async getPredictionsByMatch(matchId: string): Promise<Prediction[]> {
+    return Array.from(this.predictions.values()).filter(
+      (prediction) => prediction.matchId === matchId
+    );
+  }
+
+  async getPredictionByUserAndMatch(userId: string, matchId: string): Promise<Prediction | undefined> {
+    return Array.from(this.predictions.values()).find(
+      (prediction) => prediction.userId === userId && prediction.matchId === matchId
+    );
+  }
+
+  async createPrediction(insertPrediction: InsertPrediction): Promise<Prediction> {
+    const id = randomUUID();
+    const prediction: Prediction = {
+      ...insertPrediction,
+      id,
+      halftimeScoreHome: insertPrediction.halftimeScoreHome ?? null,
+      halftimeScoreAway: insertPrediction.halftimeScoreAway ?? null,
+      finalScoreHome: insertPrediction.finalScoreHome ?? null,
+      finalScoreAway: insertPrediction.finalScoreAway ?? null,
+      firstGoalMinute: insertPrediction.firstGoalMinute ?? null,
+      firstGoalScorer: insertPrediction.firstGoalScorer ?? null,
+      firstScoringTeam: insertPrediction.firstScoringTeam ?? null,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.predictions.set(id, prediction);
+    return prediction;
+  }
+
+  async updatePrediction(id: string, updatePrediction: UpdatePrediction): Promise<Prediction | undefined> {
+    const existing = this.predictions.get(id);
+    if (!existing) return undefined;
+
+    const updated: Prediction = { 
+      ...existing, 
+      ...updatePrediction,
+      updatedAt: new Date()
+    };
+    this.predictions.set(id, updated);
+    return updated;
   }
 
   // Partners
@@ -555,6 +622,11 @@ export class DbStorage implements IStorage {
     return results[0];
   }
 
+  async getUserById(id: string): Promise<User | undefined> {
+    const results = await this.db.select().from(users).where(eq(users.id, id));
+    return results[0];
+  }
+
   async getUserByEmail(email: string): Promise<User | undefined> {
     const results = await this.db.select().from(users).where(eq(users.email, email));
     return results[0];
@@ -698,6 +770,36 @@ export class DbStorage implements IStorage {
     }
     
     const results = await this.db.insert(goalVotes).values(insertGoalVote).returning();
+    return results[0];
+  }
+
+  // Predictions
+  async getAllPredictions(): Promise<Prediction[]> {
+    return await this.db.select().from(predictions);
+  }
+
+  async getPredictionsByMatch(matchId: string): Promise<Prediction[]> {
+    return await this.db.select().from(predictions).where(eq(predictions.matchId, matchId));
+  }
+
+  async getPredictionByUserAndMatch(userId: string, matchId: string): Promise<Prediction | undefined> {
+    const results = await this.db.select().from(predictions).where(
+      and(eq(predictions.userId, userId), eq(predictions.matchId, matchId))
+    );
+    return results[0];
+  }
+
+  async createPrediction(insertPrediction: InsertPrediction): Promise<Prediction> {
+    const results = await this.db.insert(predictions).values(insertPrediction).returning();
+    return results[0];
+  }
+
+  async updatePrediction(id: string, updatePrediction: UpdatePrediction): Promise<Prediction | undefined> {
+    const results = await this.db
+      .update(predictions)
+      .set({ ...updatePrediction, updatedAt: new Date() })
+      .where(eq(predictions.id, id))
+      .returning();
     return results[0];
   }
 

@@ -35,6 +35,7 @@ Preferred communication style: Simple, everyday language.
     - **Reactions**: User reactions (like, love, fire, clap) to matches.
     - **Comments**: User comments on matches with CRUD support.
     - **Timeline Events**: Match progress tracking (halves, goals with player and assist details, substitutions with playerIn/playerOut, halftime, full time).
+    - **Predictions**: User predictions for matches including halftime score, final score, first goal minute, first goal scorer, and first scoring team. Predictions open 1 week before match and close at kickoff.
 - **Schema Validation**: Zod schemas derived from Drizzle tables with nullable fields for optional data.
 
 ### Authentication and Authorization
@@ -96,6 +97,7 @@ Preferred communication style: Simple, everyday language.
 - **Match Configuration**: Configurable half durations during match creation (1-60 minutes each, default 45 minutes). Stored in firstHalfDuration and secondHalfDuration fields. Match format selection (11v11, 9v9, 7v7, 5v5) helps organize lineup formation.
 - **Player Status**: Players can be designated as "Basisspeler" (starting lineup, isStarting=1) or "Wissel" (substitute, isStarting=0). Status is selectable during match creation (both single and bulk import) and when adding players via edit page. Status displayed with badges (default variant for Basis, secondary variant for Wissel).
 - **Social Sharing**: Square image (1080x1080px) generation for Instagram/Facebook/TikTok/WhatsApp. ShareImageButton with dropdown menu offers download or direct WhatsApp share. ShareImageTemplate renders match details (teams, scores, goals, top 3 players) with official BestPlayers logo integration. Uses html2canvas for image generation. WhatsApp share uses api.whatsapp.com for mobile/desktop compatibility. No emoji in templates - uses Lucide icons (Target, MapPin) for visual elements.
+- **Match Predictions System**: Fans can predict match outcomes 1 week before kickoff. Predictions close when match starts. Features include: halftime score (2 points each team), final score (3 points each team), first goal minute (3 points if within ±5 minutes), first goal scorer (5 points), first scoring team (2 points). Users can update predictions until kickoff. PredictionsCard component displays form before match and locked prediction after kickoff. Global leaderboard at `/predictions` shows top predictors with total points, correct predictions count, and accuracy percentage. Leaderboard accessible via header navigation with Trophy icon. Points system encourages engagement and rewards prediction accuracy.
 
 ## External Dependencies
 

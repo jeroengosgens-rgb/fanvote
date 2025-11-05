@@ -13,6 +13,7 @@ import EditMatch from "@/pages/EditMatch";
 import AcceptInvite from "@/pages/AcceptInvite";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
+import PredictionsLeaderboard from "@/pages/PredictionsLeaderboard";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -26,6 +27,7 @@ function Router() {
       <Route path="/match/:id/edit" component={EditMatch} />
       <Route path="/add-match" component={AddMatch} />
       <Route path="/invite/:token" component={AcceptInvite} />
+      <Route path="/predictions" component={PredictionsLeaderboard} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -63,6 +63,23 @@ export const goalVotes = pgTable("goal_votes", {
   uniqueSessionMatchGoal: uniqueIndex("unique_session_match_goal").on(table.matchId, table.sessionId),
 }));
 
+export const predictions = pgTable("predictions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  halftimeScoreHome: integer("halftime_score_home"),
+  halftimeScoreAway: integer("halftime_score_away"),
+  finalScoreHome: integer("final_score_home"),
+  finalScoreAway: integer("final_score_away"),
+  firstGoalMinute: integer("first_goal_minute"),
+  firstGoalScorer: text("first_goal_scorer"),
+  firstScoringTeam: text("first_scoring_team"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  uniqueUserMatchPrediction: uniqueIndex("unique_user_match_prediction").on(table.userId, table.matchId),
+}));
+
 export const partners = pgTable("partners", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
@@ -221,6 +238,16 @@ export const insertSponsorSchema = createInsertSchema(sponsors).omit({ id: true 
 export const updateSponsorSchema = insertSponsorSchema.omit({ matchId: true }).partial();
 export const insertVoteSchema = createInsertSchema(votes).omit({ id: true });
 export const insertGoalVoteSchema = createInsertSchema(goalVotes).omit({ id: true, createdAt: true });
+export const insertPredictionSchema = createInsertSchema(predictions).omit({ id: true, createdAt: true, updatedAt: true }).extend({
+  halftimeScoreHome: z.number().min(0).max(99).nullable().optional(),
+  halftimeScoreAway: z.number().min(0).max(99).nullable().optional(),
+  finalScoreHome: z.number().min(0).max(99).nullable().optional(),
+  finalScoreAway: z.number().min(0).max(99).nullable().optional(),
+  firstGoalMinute: z.number().min(1).max(150).nullable().optional(),
+  firstGoalScorer: z.string().nullable().optional(),
+  firstScoringTeam: z.enum(["home", "away"]).nullable().optional(),
+});
+export const updatePredictionSchema = insertPredictionSchema.omit({ matchId: true, userId: true }).partial();
 export const insertPartnerSchema = createInsertSchema(partners).omit({ id: true });
 export const updatePartnerSchema = insertPartnerSchema.partial();
 export const insertFollowSchema = createInsertSchema(follows).omit({ id: true, createdAt: true });
@@ -275,6 +302,9 @@ export type InsertVote = z.infer<typeof insertVoteSchema>;
 export type Vote = typeof votes.$inferSelect;
 export type InsertGoalVote = z.infer<typeof insertGoalVoteSchema>;
 export type GoalVote = typeof goalVotes.$inferSelect;
+export type InsertPrediction = z.infer<typeof insertPredictionSchema>;
+export type UpdatePrediction = z.infer<typeof updatePredictionSchema>;
+export type Prediction = typeof predictions.$inferSelect;
 export type InsertPartner = z.infer<typeof insertPartnerSchema>;
 export type UpdatePartner = z.infer<typeof updatePartnerSchema>;
 export type Partner = typeof partners.$inferSelect;
