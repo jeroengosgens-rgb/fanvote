@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { ShareImageButton } from "@/components/ShareImageButton";
 import { FollowButton } from "@/components/FollowButton";
 import { ReactionBar } from "@/components/ReactionBar";
+import GoalVotingCard from "@/components/GoalVotingCard";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player } from "@shared/schema";
 

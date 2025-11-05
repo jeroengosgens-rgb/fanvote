@@ -11,9 +11,9 @@ import passport from "passport";
 function getMatchStatus(matchDateTime: Date | null, timelineEvents?: any[]): 'upcoming' | 'live' | 'completed' {
   // Priority 1: Check timeline events for manual control
   if (timelineEvents && timelineEvents.length > 0) {
-    const hasEndMatch = timelineEvents.some(event => event.type === 'endMatch');
+    const hasEndMatch = timelineEvents.some(event => event.type === 'end_match');
     const hasStartEvent = timelineEvents.some(event => 
-      event.type === 'startFirstHalf' || event.type === 'startSecondHalf'
+      event.type === 'start_first_half' || event.type === 'start_second_half'
     );
     
     // If match has ended manually via timeline
