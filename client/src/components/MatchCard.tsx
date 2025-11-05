@@ -252,7 +252,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
 
         {goalScorers.length > 1 && (
           <div className="pt-2 border-t" onClick={(e) => e.preventDefault()}>
-            <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
+            <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} compact={true} />
           </div>
         )}
       </CardContent>

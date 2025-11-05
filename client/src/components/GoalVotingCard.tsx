@@ -14,6 +14,7 @@ import type { TimelineEvent } from "@shared/schema";
 interface GoalVotingCardProps {
   matchId: string;
   matchDateTime: Date | null;
+  compact?: boolean;
 }
 
 interface GoalRanking {
@@ -21,7 +22,7 @@ interface GoalRanking {
   votes: number;
 }
 
-export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCardProps) {
+export default function GoalVotingCard({ matchId, matchDateTime, compact = false }: GoalVotingCardProps) {
   const { toast } = useToast();
   const { t } = useLanguage();
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
@@ -116,6 +117,35 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
     return null;
   }
 
+  // Get winner if there are rankings
+  const winner = goalRankings && goalRankings.length > 0 ? goalRankings[0] : null;
+
+  // COMPACT MODE: Only show winner, no voting UI
+  if (compact) {
+    const displayGoal = winner ? winner.event : (goalEvents.length === 1 ? goalEvents[0] : null);
+    
+    if (!displayGoal) {
+      return null;
+    }
+
+    return (
+      <div>
+        <h4 className="text-xs font-medium uppercase tracking-wide text-muted-foreground mb-2 flex items-center gap-1">
+          <Target className="h-3 w-3" />
+          Goal of the Match
+        </h4>
+        <div className="flex items-center gap-2 text-sm">
+          <span className="font-medium text-amber-500 tabular-nums">
+            {displayGoal.minute}'
+          </span>
+          <span className="font-medium" data-testid="text-goal-of-match">
+            {displayGoal.playerName}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   // If only 1 goal, show it as automatic winner
   if (goalEvents.length === 1) {
     const goal = goalEvents[0];
@@ -123,7 +153,7 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
       <Card className="p-6" data-testid="card-goal-winner">
         <div className="flex items-center gap-3 mb-4">
           <Target className="h-6 w-6 text-primary" />
-          <h2 className="text-2xl font-bold">Doelpunt van de Wedstrijd</h2>
+          <h2 className="text-2xl font-bold">Goal of the Match</h2>
         </div>
         <div className="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 rounded-lg p-6">
           <div className="flex items-start gap-4">
@@ -162,9 +192,6 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
       voteMutation.mutate(selectedGoalId);
     }
   };
-
-  // Get winner if voting is closed
-  const winner = goalRankings && goalRankings.length > 0 ? goalRankings[0] : null;
 
   return (
     <Card className="p-6" data-testid="card-goal-voting">
