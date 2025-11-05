@@ -16,10 +16,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function AddMatch() {
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
   const [step, setStep] = useState(1);
   const [matchData, setMatchData] = useState({
     homeTeam: "",
@@ -180,6 +182,43 @@ export default function AddMatch() {
       alert("Er is een fout opgetreden. Probeer het opnieuw.");
     }
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardContent className="p-6">
+            <p className="text-center text-muted-foreground">Laden...</p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="text-center">Inloggen vereist</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-center text-muted-foreground">
+              Je moet ingelogd zijn om een wedstrijd aan te maken.
+            </p>
+            <div className="flex flex-col gap-2">
+              <Button asChild className="w-full" data-testid="button-login">
+                <Link href="/login">Inloggen</Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full" data-testid="button-back-home">
+                <Link href="/">Terug naar Home</Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
