@@ -70,7 +70,7 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
     onSuccess: () => {
       toast({
         title: "Stem geregistreerd! 🎯",
-        description: "Je stem voor Doelpunt van de Wedstrijd is opgeslagen.",
+        description: "Je stem voor Goal of the Match is opgeslagen.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "goal-rankings"] });
       setSelectedGoalId(null);
@@ -170,7 +170,7 @@ export default function GoalVotingCard({ matchId, matchDateTime }: GoalVotingCar
     <Card className="p-6" data-testid="card-goal-voting">
       <div className="flex items-center gap-3 mb-4">
         <Target className="h-6 w-6 text-primary" />
-        <h2 className="text-2xl font-bold">Doelpunt van de Wedstrijd</h2>
+        <h2 className="text-2xl font-bold">Goal of the Match</h2>
       </div>
 
       {!votingOpen && winner ? (
