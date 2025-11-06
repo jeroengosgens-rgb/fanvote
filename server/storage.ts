@@ -47,6 +47,9 @@ import {
   type InsertMatchParticipant,
   type MatchLeaderboard,
   type InsertMatchLeaderboard,
+  type BlogPost,
+  type InsertBlogPost,
+  type UpdateBlogPost,
   matches,
   players,
   sponsors,
@@ -66,7 +69,8 @@ import {
   matchLocks,
   matchPrizes,
   matchParticipants,
-  matchLeaderboard
+  matchLeaderboard,
+  blogPosts
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -199,6 +203,14 @@ export interface IStorage {
   // Match Leaderboard
   getLeaderboardByMatch(matchId: string): Promise<MatchLeaderboard[]>;
   updateLeaderboard(matchId: string, entries: InsertMatchLeaderboard[]): Promise<void>;
+  
+  // Blog Posts
+  getAllBlogPosts(status?: string): Promise<BlogPost[]>;
+  getBlogPost(id: string): Promise<BlogPost | undefined>;
+  getBlogPostBySlug(slug: string): Promise<BlogPost | undefined>;
+  createBlogPost(blogPost: InsertBlogPost): Promise<BlogPost>;
+  updateBlogPost(id: string, blogPost: UpdateBlogPost): Promise<BlogPost | undefined>;
+  deleteBlogPost(id: string): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -1226,6 +1238,42 @@ export class DbStorage implements IStorage {
     if (entries.length > 0) {
       await this.db.insert(matchLeaderboard).values(entries);
     }
+  }
+
+  // Blog Posts
+  async getAllBlogPosts(status?: string): Promise<BlogPost[]> {
+    if (status) {
+      return await this.db.select().from(blogPosts).where(eq(blogPosts.status, status)).orderBy(asc(blogPosts.publishedAt));
+    }
+    return await this.db.select().from(blogPosts).orderBy(asc(blogPosts.publishedAt));
+  }
+
+  async getBlogPost(id: string): Promise<BlogPost | undefined> {
+    const results = await this.db.select().from(blogPosts).where(eq(blogPosts.id, id)).limit(1);
+    return results[0];
+  }
+
+  async getBlogPostBySlug(slug: string): Promise<BlogPost | undefined> {
+    const results = await this.db.select().from(blogPosts).where(eq(blogPosts.slug, slug)).limit(1);
+    return results[0];
+  }
+
+  async createBlogPost(blogPost: InsertBlogPost): Promise<BlogPost> {
+    const result = await this.db.insert(blogPosts).values(blogPost).returning();
+    return result[0];
+  }
+
+  async updateBlogPost(id: string, blogPost: UpdateBlogPost): Promise<BlogPost | undefined> {
+    const result = await this.db.update(blogPosts).set({
+      ...blogPost,
+      updatedAt: new Date()
+    }).where(eq(blogPosts.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteBlogPost(id: string): Promise<boolean> {
+    const result = await this.db.delete(blogPosts).where(eq(blogPosts.id, id)).returning();
+    return result.length > 0;
   }
 }
 
