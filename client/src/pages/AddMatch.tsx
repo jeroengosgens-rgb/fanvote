@@ -44,6 +44,7 @@ export default function AddMatch() {
 
   const homeLogoInputRef = useRef<HTMLInputElement>(null);
   const awayLogoInputRef = useRef<HTMLInputElement>(null);
+  const sponsorLogoInputRef = useRef<HTMLInputElement>(null);
 
   const [homePlayers, setHomePlayers] = useState<Array<{ name: string; position: string; jerseyNumber: string; isStarting: number }>>([]);
   const [awayPlayers, setAwayPlayers] = useState<Array<{ name: string; position: string; jerseyNumber: string; isStarting: number }>>([]);
@@ -99,8 +100,8 @@ export default function AddMatch() {
   };
 
   const handleAddSponsor = () => {
-    if (newSponsor.name) {
-      setSponsors([...sponsors, { ...newSponsor, logo: newSponsor.logo || "https://via.placeholder.com/150" }]);
+    if (newSponsor.name && newSponsor.logo) {
+      setSponsors([...sponsors, newSponsor]);
       setNewSponsor({ name: "", logo: "" });
     }
   };
@@ -114,6 +115,17 @@ export default function AddMatch() {
           ...prev,
           ...(team === 'home' ? { homeTeamLogo: base64String } : { awayTeamLogo: base64String })
         }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSponsorLogoUpload = (file: File) => {
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setNewSponsor(prev => ({ ...prev, logo: base64String }));
       };
       reader.readAsDataURL(file);
     }
@@ -1013,16 +1025,39 @@ export default function AddMatch() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="sponsorLogo">Logo URL (optioneel)</Label>
-                <Input
-                  id="sponsorLogo"
-                  value={newSponsor.logo}
-                  onChange={(e) => setNewSponsor({ ...newSponsor, logo: e.target.value })}
-                  placeholder="https://example.com/logo.png"
-                  data-testid="input-sponsor-logo"
+                <Label>Sponsor Logo</Label>
+                <input
+                  type="file"
+                  ref={sponsorLogoInputRef}
+                  className="hidden"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleSponsorLogoUpload(file);
+                  }}
                 />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full gap-2"
+                  onClick={() => sponsorLogoInputRef.current?.click()}
+                  data-testid="button-upload-sponsor-logo"
+                >
+                  <Upload className="h-4 w-4" />
+                  {newSponsor.logo ? "Logo Geüpload" : "Upload Logo"}
+                </Button>
+                {newSponsor.logo && (
+                  <div className="mt-2 border rounded-lg p-2 flex items-center justify-center bg-muted">
+                    <img src={newSponsor.logo} alt="Preview" className="h-16 object-contain" />
+                  </div>
+                )}
               </div>
-              <Button onClick={handleAddSponsor} className="w-full gap-2" data-testid="button-add-sponsor">
+              <Button 
+                onClick={handleAddSponsor} 
+                className="w-full gap-2" 
+                disabled={!newSponsor.name || !newSponsor.logo}
+                data-testid="button-add-sponsor"
+              >
                 <Plus className="h-4 w-4" />
                 Sponsor Toevoegen
               </Button>

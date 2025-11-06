@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { ArrowLeft, Plus, Loader2, Trash2, Pencil, Check, X } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { ArrowLeft, Plus, Loader2, Trash2, Pencil, Check, X, Upload } from "lucide-react";
 import { Link, useLocation, useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,8 @@ export default function EditMatch() {
     gender: "male" as "male" | "female",
     matchFormat: "11v11" as "11v11" | "9v9" | "7v7" | "5v5",
   });
+
+  const sponsorLogoInputRef = useRef<HTMLInputElement>(null);
 
   const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
   const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
@@ -329,12 +331,23 @@ export default function EditMatch() {
     }
   };
 
+  const handleSponsorLogoUpload = (file: File) => {
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        setNewSponsor(prev => ({ ...prev, logo: base64String }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleAddSponsor = () => {
-    if (newSponsor.name && matchId) {
+    if (newSponsor.name && newSponsor.logo && matchId) {
       addSponsorMutation.mutate({
         matchId,
         name: newSponsor.name,
-        logo: newSponsor.logo || "https://via.placeholder.com/150",
+        logo: newSponsor.logo,
         link: null,
       });
       setNewSponsor({ name: "", logo: "" });
@@ -1177,21 +1190,46 @@ export default function EditMatch() {
 
             <div className="border-t pt-4 space-y-4">
               <h4 className="font-semibold">{t("sponsor.addSponsor")}</h4>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-3">
                 <Input
                   placeholder={t("sponsor.name")}
                   value={newSponsor.name}
                   onChange={(e) => setNewSponsor({ ...newSponsor, name: e.target.value })}
                   data-testid="input-new-sponsor-name"
                 />
-                <Input
-                  placeholder={t("sponsor.logoUrl")}
-                  value={newSponsor.logo}
-                  onChange={(e) => setNewSponsor({ ...newSponsor, logo: e.target.value })}
-                  data-testid="input-new-sponsor-logo"
-                />
+                <div className="space-y-2">
+                  <input
+                    type="file"
+                    ref={sponsorLogoInputRef}
+                    className="hidden"
+                    accept="image/*"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleSponsorLogoUpload(file);
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="w-full gap-2"
+                    onClick={() => sponsorLogoInputRef.current?.click()}
+                    data-testid="button-upload-sponsor-logo"
+                  >
+                    <Upload className="h-4 w-4" />
+                    {newSponsor.logo ? "Logo Geüpload" : "Upload Logo"}
+                  </Button>
+                  {newSponsor.logo && (
+                    <div className="border rounded-lg p-2 flex items-center justify-center bg-muted">
+                      <img src={newSponsor.logo} alt="Preview" className="h-16 object-contain" />
+                    </div>
+                  )}
+                </div>
               </div>
-              <Button onClick={handleAddSponsor} disabled={!newSponsor.name || addSponsorMutation.isPending} data-testid="button-add-sponsor">
+              <Button 
+                onClick={handleAddSponsor} 
+                disabled={!newSponsor.name || !newSponsor.logo || addSponsorMutation.isPending} 
+                data-testid="button-add-sponsor"
+              >
                 <Plus className="h-4 w-4 mr-2" />
                 {t("common.add")}
               </Button>

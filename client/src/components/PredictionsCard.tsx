@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trophy, TrendingUp, Target, LogIn, Lock } from "lucide-react";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Trophy, TrendingUp, Target, LogIn, Lock, ChevronDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Match, Player, Prediction } from "@shared/schema";
@@ -123,21 +123,23 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
   const mostPopularTeam = aggregateStats ? Object.entries(aggregateStats.popularTeam).sort((a, b) => b[1] - a[1])[0]?.[0] : null;
 
   return (
-    <Card data-testid="card-predictions">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Trophy className="h-5 w-5 text-primary" />
-          Match Predictions
-          {predictionStats && predictionStats.total > 0 && (
-            <span className="text-sm font-normal text-muted-foreground">
-              ({predictionStats.total} {predictionStats.total === 1 ? "prediction" : "predictions"})
-            </span>
-          )}
-        </CardTitle>
-      </CardHeader>
-
-      <CardContent>
-        <div className="space-y-4">
+    <Collapsible data-testid="collapsible-predictions">
+      <CollapsibleTrigger className="w-full" data-testid="toggle-predictions">
+        <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+          <div className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-primary" />
+            <h2 className="text-xl font-bold">Match Predictions</h2>
+            {predictionStats && predictionStats.total > 0 && (
+              <span className="text-sm font-normal text-muted-foreground">
+                ({predictionStats.total})
+              </span>
+            )}
+          </div>
+          <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
+        </div>
+      </CollapsibleTrigger>
+      <CollapsibleContent className="mt-2">
+        <div className="p-4 space-y-4">
           {/* Show aggregate stats if available */}
           {aggregateStats && predictionStats && predictionStats.total > 0 && (
             <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-lg p-4">
@@ -373,7 +375,7 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
             </div>
           )}
         </div>
-      </CardContent>
-    </Card>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
