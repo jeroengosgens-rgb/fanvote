@@ -348,9 +348,9 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
                 </div>
               </form>
             ) : (
-              <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-lg p-6 text-center space-y-3">
+              <div className="bg-gradient-to-r from-primary/10 to-blue-500/10 border border-primary/20 rounded-lg p-6 text-center space-y-3">
                 <div className="flex justify-center">
-                  <Lock className="h-12 w-12 text-amber-500" />
+                  <Lock className="h-12 w-12 text-primary" />
                 </div>
                 <h3 className="font-semibold text-lg">Login to Predict</h3>
                 <p className="text-sm text-muted-foreground">
