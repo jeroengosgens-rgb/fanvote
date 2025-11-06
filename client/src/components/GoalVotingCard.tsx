@@ -234,45 +234,65 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
             </div>
           </div>
         </div>
-      ) : !user ? (
-        <div className="bg-muted/50 rounded-lg p-6 text-center">
-          <p className="text-sm text-muted-foreground mb-3">
-            Please log in to vote for Goal of the Match
-          </p>
-          <Button
-            variant="default"
-            onClick={() => window.location.href = '/login'}
-            data-testid="button-login-to-vote"
-          >
-            Log In
-          </Button>
-        </div>
       ) : votingOpen ? (
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
             Vote for the best goal of this match:
           </p>
-          <RadioGroup value={selectedGoalId || ""} onValueChange={setSelectedGoalId}>
+          
+          {/* Show goals list (visible to everyone) */}
+          <div className="space-y-3">
             {goalEvents.map((goal, index) => {
               const voteCount = goalRankings?.find(r => r.event.id === goal.id)?.votes || 0;
               return (
                 <div
                   key={goal.id}
-                  className={`border rounded-lg p-4 hover-elevate ${
-                    selectedGoalId === goal.id ? "border-primary bg-primary/5" : "border-muted"
+                  className={`border rounded-lg p-4 ${
+                    user && selectedGoalId === goal.id ? "border-primary bg-primary/5 hover-elevate" : "border-muted"
                   }`}
                 >
                   <div className="flex items-start gap-4">
-                    <RadioGroupItem
-                      value={goal.id}
-                      id={`goal-${goal.id}`}
-                      data-testid={`radio-goal-${index}`}
-                    />
-                    <div className="flex-1">
-                      <Label
-                        htmlFor={`goal-${goal.id}`}
-                        className="cursor-pointer flex flex-col gap-2"
-                      >
+                    {user ? (
+                      <>
+                        <RadioGroupItem
+                          value={goal.id}
+                          id={`goal-${goal.id}`}
+                          data-testid={`radio-goal-${index}`}
+                          onClick={() => setSelectedGoalId(goal.id)}
+                        />
+                        <div className="flex-1">
+                          <Label
+                            htmlFor={`goal-${goal.id}`}
+                            className="cursor-pointer flex flex-col gap-2"
+                          >
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <Badge variant="default" className="bg-primary">
+                                {goal.minute}'
+                              </Badge>
+                              <Badge variant="outline">
+                                {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                              </Badge>
+                              {voteCount > 0 && (
+                                <Badge variant="secondary">
+                                  {voteCount} {voteCount === 1 ? 'vote' : 'votes'}
+                                </Badge>
+                              )}
+                            </div>
+                            <div>
+                              <p className="font-bold text-base" data-testid={`text-goal-scorer-${index}`}>
+                                {goal.playerName}
+                              </p>
+                              {goal.assistPlayerName && (
+                                <p className="text-sm text-muted-foreground">
+                                  Assist: {goal.assistPlayerName}
+                                </p>
+                              )}
+                            </div>
+                          </Label>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex-1 flex flex-col gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <Badge variant="default" className="bg-primary">
                             {goal.minute}'
@@ -296,28 +316,45 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                             </p>
                           )}
                         </div>
-                      </Label>
-                    </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               );
             })}
-          </RadioGroup>
-          <Button
-            onClick={handleSubmit}
-            disabled={!selectedGoalId || voteMutation.isPending}
-            className="w-full"
-            data-testid="button-submit-goal-vote"
-          >
-            {voteMutation.isPending ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Voting...
-              </>
-            ) : (
-              "Vote Now"
-            )}
-          </Button>
+          </div>
+          
+          {/* Vote button or Login prompt */}
+          {user ? (
+            <Button
+              onClick={handleSubmit}
+              disabled={!selectedGoalId || voteMutation.isPending}
+              className="w-full"
+              data-testid="button-submit-goal-vote"
+            >
+              {voteMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Voting...
+                </>
+              ) : (
+                "Vote Now"
+              )}
+            </Button>
+          ) : (
+            <div className="bg-muted/50 rounded-lg p-4 text-center">
+              <p className="text-sm text-muted-foreground mb-3">
+                Please log in to vote for Goal of the Match
+              </p>
+              <Button
+                variant="default"
+                onClick={() => window.location.href = '/login'}
+                data-testid="button-login-to-vote"
+              >
+                Log In
+              </Button>
+            </div>
+          )}
         </div>
       ) : (
         <div className="bg-muted/50 rounded-lg p-4 text-center">
