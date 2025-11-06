@@ -166,7 +166,7 @@ const translations = {
     "howItWorks.title": "How it Works",
     "howItWorks.subtitle": "Get started in three simple steps",
     "howItWorks.step1Title": "Add Match",
-    "howItWorks.step1Desc": "Create a match by adding teams, players, date, time and location. Set up your match in minutes.",
+    "howItWorks.step1Desc": "Create a match by adding teams, players, date, time and location. Set up your match in minutes and turn it into an experience with fan votes, predictions and prizes.",
     "howItWorks.step2Title": "Share Match",
     "howItWorks.step2Desc": "Share the match with fans, friends and family. Get everyone engaged and ready to vote.",
     "howItWorks.step3Title": "Vote!",
