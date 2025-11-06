@@ -1589,11 +1589,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Get prizes for a match
+  // Get prizes for a match (with defaults)
   app.get("/api/matches/:id/prizes", async (req, res) => {
     try {
       const { id } = req.params;
       const prizes = await storage.getPrizesByMatch(id);
+      
+      // If no prizes, return default prizes
+      if (prizes.length === 0) {
+        const defaultPrizes = [
+          {
+            id: 'default-1',
+            matchId: id,
+            position: 1,
+            title: 'The Match Hero',
+            description: null,
+            image: null,
+            createdAt: new Date(),
+          },
+          {
+            id: 'default-2',
+            matchId: id,
+            position: 2,
+            title: 'You did not win anything',
+            description: null,
+            image: null,
+            createdAt: new Date(),
+          },
+          {
+            id: 'default-3',
+            matchId: id,
+            position: 3,
+            title: 'You did not win anything',
+            description: null,
+            image: null,
+            createdAt: new Date(),
+          },
+          {
+            id: 'default-4',
+            matchId: id,
+            position: 4,
+            title: 'You did not win anything',
+            description: null,
+            image: null,
+            createdAt: new Date(),
+          },
+          {
+            id: 'default-5',
+            matchId: id,
+            position: 5,
+            title: 'You did not win anything',
+            description: null,
+            image: null,
+            createdAt: new Date(),
+          },
+        ];
+        return res.json(defaultPrizes);
+      }
+      
+      // If fewer than 5 prizes, fill missing slots with defaults
+      if (prizes.length < 5) {
+        const existingPositions = new Set(prizes.map(p => p.position));
+        const filledPrizes = [...prizes];
+        
+        for (let pos = 1; pos <= 5; pos++) {
+          if (!existingPositions.has(pos)) {
+            filledPrizes.push({
+              id: `default-${pos}`,
+              matchId: id,
+              position: pos,
+              title: pos === 1 ? 'The Match Hero' : 'You did not win anything',
+              description: null,
+              image: null,
+              createdAt: new Date(),
+            });
+          }
+        }
+        
+        return res.json(filledPrizes.sort((a, b) => a.position - b.position));
+      }
+      
       res.json(prizes);
     } catch (error) {
       console.error("Error fetching prizes:", error);

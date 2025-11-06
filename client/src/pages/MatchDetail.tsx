@@ -23,6 +23,7 @@ import { TimelineAdmin } from "@/components/TimelineAdmin";
 import { AccessManagement } from "@/components/AccessManagement";
 import GoalVotingCard from "@/components/GoalVotingCard";
 import PredictionsCard from "@/components/PredictionsCard";
+import { PrizeCabinet } from "@/components/PrizeCabinet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor } from "@shared/schema";
 
@@ -340,6 +341,9 @@ export default function MatchDetail() {
 
           {/* Goal of the Match Voting */}
           <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
+
+          {/* Prize Cabinet */}
+          <PrizeCabinet matchId={match.id} />
 
           {/* Vote Now - Collapsible */}
           <Collapsible>

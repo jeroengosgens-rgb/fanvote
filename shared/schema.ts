@@ -230,6 +230,7 @@ export const matchPrizes = pgTable("match_prizes", {
   position: integer("position").notNull(),
   title: text("title").notNull(),
   description: text("description"),
+  image: text("image"),
   createdAt: timestamp("created_at").defaultNow(),
 }, (table) => ({
   uniqueMatchPosition: uniqueIndex("unique_match_prize_position").on(table.matchId, table.position),
@@ -324,6 +325,7 @@ export const insertMatchPrizeSchema = createInsertSchema(matchPrizes).omit({ id:
   position: z.number().min(1).max(5),
   title: z.string().min(1).max(100),
   description: z.string().max(500).nullable().optional(),
+  image: z.string().nullable().optional(),
 });
 export const insertMatchParticipantSchema = createInsertSchema(matchParticipants).omit({ id: true, createdAt: true, updatedAt: true, totalPoints: true });
 export const insertMatchLeaderboardSchema = createInsertSchema(matchLeaderboard).omit({ id: true, calculatedAt: true });
