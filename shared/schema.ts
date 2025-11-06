@@ -267,6 +267,23 @@ export const matchLeaderboard = pgTable("match_leaderboard", {
   uniqueMatchPosition: uniqueIndex("unique_match_leaderboard_position").on(table.matchId, table.position),
 }));
 
+// Blog posts
+export const blogPosts = pgTable("blog_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  title: text("title").notNull(),
+  slug: varchar("slug").notNull().unique(),
+  excerpt: text("excerpt").notNull(),
+  content: text("content").notNull(),
+  featuredImage: text("featured_image"),
+  authorId: varchar("author_id").notNull(),
+  status: text("status").notNull().default("draft"),
+  publishedAt: timestamp("published_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  slugIndex: uniqueIndex("blog_posts_slug_idx").on(table.slug),
+}));
+
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true, createdAt: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
   gender: z.enum(["male", "female"]).optional().default("male"),
@@ -329,6 +346,16 @@ export const insertMatchPrizeSchema = createInsertSchema(matchPrizes).omit({ id:
 });
 export const insertMatchParticipantSchema = createInsertSchema(matchParticipants).omit({ id: true, createdAt: true, updatedAt: true, totalPoints: true });
 export const insertMatchLeaderboardSchema = createInsertSchema(matchLeaderboard).omit({ id: true, calculatedAt: true });
+export const insertBlogPostSchema = createInsertSchema(blogPosts).omit({ id: true, createdAt: true, updatedAt: true }).extend({
+  title: z.string().min(1).max(200),
+  slug: z.string().min(1).max(200),
+  excerpt: z.string().min(1).max(500),
+  content: z.string().min(1),
+  featuredImage: z.string().nullable().optional(),
+  status: z.enum(["draft", "published"]).optional().default("draft"),
+  publishedAt: z.coerce.date().nullable().optional(),
+});
+export const updateBlogPostSchema = insertBlogPostSchema.partial();
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const registerUserSchema = insertUserSchema.extend({
   email: z.string().email(),
@@ -405,6 +432,12 @@ export type MatchParticipant = typeof matchParticipants.$inferSelect;
 // Match leaderboard types
 export type InsertMatchLeaderboard = z.infer<typeof insertMatchLeaderboardSchema>;
 export type MatchLeaderboard = typeof matchLeaderboard.$inferSelect;
+
+// Blog post types
+export type InsertBlogPost = z.infer<typeof insertBlogPostSchema>;
+export type UpdateBlogPost = z.infer<typeof updateBlogPostSchema>;
+export type BlogPost = typeof blogPosts.$inferSelect;
+export type BlogPostStatus = "draft" | "published";
 
 // User types (Email/Password Authentication)
 export type InsertUser = z.infer<typeof insertUserSchema>;
