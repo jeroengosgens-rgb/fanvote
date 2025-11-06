@@ -336,7 +336,7 @@ export default function MatchDetail() {
           </Collapsible>
 
           {/* Match Predictions */}
-          <PredictionsCard match={match} players={players} />
+          <PredictionsCard match={match} players={players} user={user} />
 
           {/* Goal of the Match Voting */}
           <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />

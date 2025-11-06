@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trophy, TrendingUp, Target } from "lucide-react";
+import { Trophy, TrendingUp, Target, LogIn, Lock } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Match, Player, Prediction } from "@shared/schema";
@@ -13,9 +13,10 @@ import type { Match, Player, Prediction } from "@shared/schema";
 interface PredictionsCardProps {
   match: Match;
   players: Player[];
+  user?: { id: string; role: string } | null;
 }
 
-export default function PredictionsCard({ match, players }: PredictionsCardProps) {
+export default function PredictionsCard({ match, players, user }: PredictionsCardProps) {
   const { toast } = useToast();
   const [halftimeScoreHome, setHalftimeScoreHome] = useState<string>("");
   const [halftimeScoreAway, setHalftimeScoreAway] = useState<string>("");
@@ -27,6 +28,7 @@ export default function PredictionsCard({ match, players }: PredictionsCardProps
 
   const { data: userPrediction, isLoading: predictionLoading } = useQuery<Prediction | null>({
     queryKey: ["/api/matches", match.id, "prediction"],
+    enabled: !!user,
   });
 
   const { data: predictionStats } = useQuery<{ total: number; predictions: Prediction[] }>({
@@ -95,8 +97,48 @@ export default function PredictionsCard({ match, players }: PredictionsCardProps
     savePredictionMutation.mutate(predictionData);
   };
 
-  if (matchStarted && !userPrediction) {
+  if (matchStarted && !userPrediction && user) {
     return null;
+  }
+
+  if (!user) {
+    return (
+      <Card data-testid="card-predictions">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Trophy className="h-5 w-5 text-primary" />
+            Match Predictions
+            {predictionStats && predictionStats.total > 0 && (
+              <span className="text-sm font-normal text-muted-foreground">
+                ({predictionStats.total} {predictionStats.total === 1 ? "prediction" : "predictions"})
+              </span>
+            )}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-lg p-6 text-center space-y-3">
+            <div className="flex justify-center">
+              <Lock className="h-12 w-12 text-amber-500" />
+            </div>
+            <h3 className="font-semibold text-lg">Login Required</h3>
+            <p className="text-sm text-muted-foreground">
+              {matchStarted 
+                ? "Login to view predictions and see how others predicted this match"
+                : "Login to make your prediction for this match and compete on the leaderboard"}
+            </p>
+            <Button 
+              variant="default" 
+              className="gap-2"
+              onClick={() => window.location.href = "/api/login"}
+              data-testid="button-login-predictions"
+            >
+              <LogIn className="h-4 w-4" />
+              Login to Predict
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
