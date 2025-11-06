@@ -63,65 +63,68 @@ export function PrizeCabinet({ matchId }: PrizeCabinetProps) {
         </p>
       </CardHeader>
       <CardContent>
-        {leaderboard.length === 0 ? (
-          <div className="text-center text-muted-foreground py-8" data-testid="no-participants">
-            No participants yet. Be the first to compete!
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {prizes.slice(0, 5).map((prize) => {
-              const participant = leaderboard.find(l => l.position === prize.position);
-              const isDefault = prize.id.startsWith('default-');
+        <div className="space-y-3">
+          {prizes.slice(0, 5).map((prize) => {
+            const participant = leaderboard.find(l => l.position === prize.position);
+            const isDefault = prize.id.startsWith('default-');
 
-              return (
-                <div
-                  key={prize.id}
-                  className={`flex items-center gap-4 p-4 rounded-lg border-2 ${getPositionColor(prize.position)}`}
-                  data-testid={`prize-position-${prize.position}`}
-                >
-                  <div className="flex-shrink-0">
-                    {getPositionIcon(prize.position)}
-                  </div>
+            return (
+              <div
+                key={prize.id}
+                className={`flex items-center gap-4 p-4 rounded-lg border-2 ${getPositionColor(prize.position)}`}
+                data-testid={`prize-position-${prize.position}`}
+              >
+                <div className="flex-shrink-0">
+                  {getPositionIcon(prize.position)}
+                </div>
 
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <span className="font-bold text-lg">#{prize.position}</span>
-                      {participant && (
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="font-bold text-lg">#{prize.position}</span>
+                    {participant ? (
+                      <>
                         <span className="text-sm font-medium truncate" data-testid={`winner-name-${prize.position}`}>
                           {participant.userName}
                         </span>
-                      )}
-                      {participant && (
                         <span className="text-sm text-muted-foreground ml-auto" data-testid={`winner-points-${prize.position}`}>
                           {participant.points} pts
                         </span>
-                      )}
-                    </div>
+                      </>
+                    ) : (
+                      <span className="text-sm text-muted-foreground italic" data-testid={`no-winner-${prize.position}`}>
+                        No winner yet
+                      </span>
+                    )}
+                  </div>
 
-                    <div className="flex items-center gap-3">
-                      {prize.image && !isDefault && (
-                        <img
-                          src={prize.image}
-                          alt={prize.title}
-                          className="h-16 w-16 object-cover rounded border"
-                        />
-                      )}
-                      <div className="flex-1 min-w-0">
-                        <div className={`font-semibold ${isDefault && prize.position > 1 ? 'text-muted-foreground italic' : ''}`} data-testid={`prize-title-${prize.position}`}>
-                          {prize.position === 1 && isDefault && '🏆 '}
-                          {prize.title}
-                        </div>
-                        {prize.description && !isDefault && (
-                          <div className="text-sm text-muted-foreground mt-1" data-testid={`prize-description-${prize.position}`}>
-                            {prize.description}
-                          </div>
-                        )}
+                  <div className="flex items-center gap-3">
+                    {prize.image && !isDefault && (
+                      <img
+                        src={prize.image}
+                        alt={prize.title}
+                        className="h-16 w-16 object-cover rounded border"
+                      />
+                    )}
+                    <div className="flex-1 min-w-0">
+                      <div className={`font-semibold ${isDefault && prize.position > 1 ? 'text-muted-foreground italic' : ''}`} data-testid={`prize-title-${prize.position}`}>
+                        {prize.title}
                       </div>
+                      {prize.description && !isDefault && (
+                        <div className="text-sm text-muted-foreground mt-1" data-testid={`prize-description-${prize.position}`}>
+                          {prize.description}
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
-              );
-            })}
+              </div>
+            );
+          })}
+        </div>
+
+        {leaderboard.length === 0 && (
+          <div className="mt-4 text-sm text-center text-muted-foreground py-2 border-t" data-testid="participate-message">
+            Be the first to participate and compete for these prizes!
           </div>
         )}
 
