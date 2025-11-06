@@ -241,24 +241,23 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
           </p>
           
           {/* Show goals list (visible to everyone) */}
-          <div className="space-y-3">
-            {goalEvents.map((goal, index) => {
-              const voteCount = goalRankings?.find(r => r.event.id === goal.id)?.votes || 0;
-              return (
-                <div
-                  key={goal.id}
-                  className={`border rounded-lg p-4 ${
-                    user && selectedGoalId === goal.id ? "border-primary bg-primary/5 hover-elevate" : "border-muted"
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    {user ? (
-                      <>
+          {user ? (
+            <RadioGroup value={selectedGoalId || ""} onValueChange={setSelectedGoalId}>
+              <div className="space-y-3">
+                {goalEvents.map((goal, index) => {
+                  const voteCount = goalRankings?.find(r => r.event.id === goal.id)?.votes || 0;
+                  return (
+                    <div
+                      key={goal.id}
+                      className={`border rounded-lg p-4 ${
+                        selectedGoalId === goal.id ? "border-primary bg-primary/5 hover-elevate" : "border-muted"
+                      }`}
+                    >
+                      <div className="flex items-start gap-4">
                         <RadioGroupItem
                           value={goal.id}
                           id={`goal-${goal.id}`}
                           data-testid={`radio-goal-${index}`}
-                          onClick={() => setSelectedGoalId(goal.id)}
                         />
                         <div className="flex-1">
                           <Label
@@ -290,8 +289,22 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                             </div>
                           </Label>
                         </div>
-                      </>
-                    ) : (
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </RadioGroup>
+          ) : (
+            <div className="space-y-3">
+              {goalEvents.map((goal, index) => {
+                const voteCount = goalRankings?.find(r => r.event.id === goal.id)?.votes || 0;
+                return (
+                  <div
+                    key={goal.id}
+                    className="border rounded-lg p-4 border-muted"
+                  >
+                    <div className="flex items-start gap-4">
                       <div className="flex-1 flex flex-col gap-2">
                         <div className="flex items-center gap-2 flex-wrap">
                           <Badge variant="default" className="bg-primary">
@@ -317,12 +330,12 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                           )}
                         </div>
                       </div>
-                    )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          )}
           
           {/* Vote button or Login prompt */}
           {user ? (
