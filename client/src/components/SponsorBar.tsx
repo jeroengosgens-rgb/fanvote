@@ -20,35 +20,35 @@ export default function SponsorBar({ sponsors }: SponsorBarProps) {
   };
 
   return (
-    <div className="border-t border-b py-4">
+    <div className="border-t border-b py-6 bg-muted/30">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             Sponsored by
           </span>
         </div>
-        <div className="flex items-center gap-8 overflow-x-auto scrollbar-hide">
+        <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-2">
           {sponsors.map((sponsor) => (
             <a
               key={sponsor.id}
               href={sponsor.link || "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-shrink-0 hover-elevate active-elevate-2 rounded-md p-2"
+              className="flex-shrink-0 w-48 h-24 bg-card border-2 border-border rounded-lg p-4 hover-elevate active-elevate-2 transition-all flex items-center justify-center"
               data-testid={`link-sponsor-${sponsor.id}`}
             >
               {isValidImage(sponsor.logo) && !failedImages.has(sponsor.id) ? (
                 <img
                   src={sponsor.logo}
                   alt={sponsor.name}
-                  className="h-16 object-contain transition-all"
+                  className="max-w-full max-h-full object-contain"
                   onError={() => handleImageError(sponsor.id)}
                   data-testid="img-sponsor-logo"
                 />
               ) : (
-                <div className="h-16 px-4 flex items-center gap-2 bg-muted rounded border border-border">
+                <div className="flex items-center gap-2">
                   <ImageOff className="h-5 w-5 text-muted-foreground" />
-                  <span className="text-sm font-medium text-foreground">{sponsor.name}</span>
+                  <span className="text-sm font-semibold text-foreground truncate">{sponsor.name}</span>
                 </div>
               )}
             </a>
