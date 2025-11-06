@@ -24,8 +24,9 @@ import { AccessManagement } from "@/components/AccessManagement";
 import GoalVotingCard from "@/components/GoalVotingCard";
 import PredictionsCard from "@/components/PredictionsCard";
 import { PrizeCabinet } from "@/components/PrizeCabinet";
+import MatchProgressBar from "@/components/MatchProgressBar";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { Match, Player, Sponsor } from "@shared/schema";
+import type { Match, Player, Sponsor, Prediction } from "@shared/schema";
 
 export default function MatchDetail() {
   const { t } = useLanguage();
@@ -81,6 +82,24 @@ export default function MatchDetail() {
     canDeleteMatch: boolean;
   }>({
     queryKey: ["/api/matches", matchId, "permissions"],
+    enabled: !!matchId && !!user,
+  });
+
+  // Fetch player vote status
+  const { data: voteStatus } = useQuery<{ hasVoted: boolean }>({
+    queryKey: ["/api/matches", matchId, "vote/status"],
+    enabled: !!matchId,
+  });
+
+  // Fetch goal vote status
+  const { data: goalVoteStatus } = useQuery<{ hasVoted: boolean }>({
+    queryKey: ["/api/matches", matchId, "goal-vote/status"],
+    enabled: !!matchId,
+  });
+
+  // Fetch user's prediction
+  const { data: userPrediction } = useQuery<Prediction | null>({
+    queryKey: ["/api/matches", matchId, "prediction"],
     enabled: !!matchId && !!user,
   });
 
@@ -292,6 +311,26 @@ export default function MatchDetail() {
         <div className="mb-6 flex items-center gap-2">
           <ReactionBar matchId={match.id} />
         </div>
+
+        {/* Progress Bar - Only show if user is authenticated */}
+        {user && (
+          <div className="mb-6">
+            <MatchProgressBar
+              hasPlayerVote={voteStatus?.hasVoted || false}
+              hasGoalVote={goalVoteStatus?.hasVoted || false}
+              hasPrediction={!!userPrediction}
+              predictionData={userPrediction ? {
+                halftimeScoreHome: userPrediction.halftimeScoreHome,
+                halftimeScoreAway: userPrediction.halftimeScoreAway,
+                finalScoreHome: userPrediction.finalScoreHome,
+                finalScoreAway: userPrediction.finalScoreAway,
+                firstGoalMinute: userPrediction.firstGoalMinute,
+                firstGoalScorer: userPrediction.firstGoalScorer,
+                firstScoringTeam: userPrediction.firstScoringTeam
+              } : undefined}
+            />
+          </div>
+        )}
 
         <div className="space-y-4">
           {/* Opstelling (Teams & Players) - Collapsible */}

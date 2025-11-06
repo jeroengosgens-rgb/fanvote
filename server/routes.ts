@@ -548,6 +548,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Check if user has voted for a match (player vote)
+  app.get("/api/matches/:id/vote/status", async (req, res) => {
+    try {
+      const matchId = req.params.id;
+      const sessionId = req.sessionID;
+
+      const existingVote = await storage.getVoteBySessionAndMatch(sessionId, matchId);
+      res.json({ hasVoted: !!existingVote });
+    } catch (error) {
+      console.error("Error checking vote status:", error);
+      res.status(500).json({ error: "Failed to check vote status" });
+    }
+  });
+
   // Get match rankings with detailed vote breakdown
   app.get("/api/matches/:id/rankings", async (req, res) => {
     try {
@@ -637,6 +651,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error submitting goal vote:", error);
       res.status(400).json({ error: "Failed to submit goal vote" });
+    }
+  });
+
+  // Check if user has voted for goal of the match
+  app.get("/api/matches/:id/goal-vote/status", async (req, res) => {
+    try {
+      const matchId = req.params.id;
+      const sessionId = req.sessionID;
+
+      const existingVote = await storage.getGoalVoteBySessionAndMatch(sessionId, matchId);
+      res.json({ hasVoted: !!existingVote });
+    } catch (error) {
+      console.error("Error checking goal vote status:", error);
+      res.status(500).json({ error: "Failed to check goal vote status" });
     }
   });
 

@@ -344,6 +344,21 @@ const translations = {
     // Permissions
     "permissions.lineupLocked": "Lineup is locked. Only moderators can make changes within 10 minutes of kick-off.",
     "permissions.noEditPermission": "You do not have permission to edit this match.",
+
+    // Progress
+    "progress.title": "Your Progress",
+    "progress.predictions": "Predictions",
+    "progress.votes": "Votes",
+
+    // Predictions
+    "predictions.halftimeScore": "Halftime Score",
+    "predictions.finalScore": "Final Score",
+    "predictions.firstGoalMinute": "First Goal Minute",
+    "predictions.firstGoalScorer": "First Goal Scorer",
+
+    // Vote types
+    "vote.playerVote": "Player Vote",
+    "vote.goalVote": "Goal of the Match",
   },
   nl: {
     // Navigation
@@ -680,6 +695,21 @@ const translations = {
     // Permissions
     "permissions.lineupLocked": "Lineup is vergrendeld. Alleen moderators kunnen wijzigingen maken binnen 10 minuten voor aftrap.",
     "permissions.noEditPermission": "Je hebt geen toestemming om deze wedstrijd te bewerken.",
+
+    // Progress
+    "progress.title": "Jouw Voortgang",
+    "progress.predictions": "Voorspellingen",
+    "progress.votes": "Stemmen",
+
+    // Predictions
+    "predictions.halftimeScore": "Ruststand",
+    "predictions.finalScore": "Eindstand",
+    "predictions.firstGoalMinute": "Eerste Doelpunt Minuut",
+    "predictions.firstGoalScorer": "Eerste Doelpuntenmaker",
+
+    // Vote types
+    "vote.playerVote": "Speler Stem",
+    "vote.goalVote": "Doelpunt van de Wedstrijd",
   },
 };
 

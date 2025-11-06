@@ -14,7 +14,7 @@ Preferred communication style: Simple, everyday language.
 - **State Management**: TanStack Query for server state management and caching.
 - **Form Handling**: React Hook Form for forms, Zod for validation, Drizzle-Zod for type-safe schemas.
 - **Design System**: Roboto/Inter fonts (Google Fonts), Material Icons, hierarchical typography, consistent spacing.
-- **Language**: English-only application. LanguageContext infrastructure still present (with English and Dutch translations) but LanguageSelector is hidden in header and default language is English.
+- **Language**: Bilingual application supporting English and Dutch. LanguageContext infrastructure with comprehensive translations, LanguageSelector visible in header as globe icon for easy language switching. User's language preference persists in localStorage.
 
 ### Backend
 - **Server**: Express.js with Node.js (ES modules).
@@ -98,6 +98,7 @@ Preferred communication style: Simple, everyday language.
 - **Player Status**: Players can be designated as "Basisspeler" (starting lineup, isStarting=1) or "Wissel" (substitute, isStarting=0). Status is selectable during match creation (both single and bulk import) and when adding players via edit page. Status displayed with badges (default variant for Basis, secondary variant for Wissel).
 - **Social Sharing**: Square image (1080x1080px) generation for Instagram/Facebook/TikTok/WhatsApp. ShareImageButton with dropdown menu offers download or direct WhatsApp share. ShareImageTemplate renders match details (teams, scores, goals, top 3 players) with official BestPlayers logo integration. Uses html2canvas for image generation. WhatsApp share uses api.whatsapp.com for mobile/desktop compatibility. No emoji in templates - uses Lucide icons (Target, MapPin) for visual elements.
 - **Match Predictions System**: Fans can predict match outcomes 1 week before kickoff. Predictions close when match starts. Features include: halftime score (2 points each team), final score (3 points each team), first goal minute (3 points if within ±5 minutes), first goal scorer (5 points), first scoring team (2 points). Users can update predictions until kickoff. PredictionsCard component displays form before match and locked prediction after kickoff. Global leaderboard at `/predictions` shows top predictors with total points, correct predictions count, and accuracy percentage. Leaderboard accessible via header navigation with Trophy icon. Points system encourages engagement and rewards prediction accuracy.
+- **Progress Tracking System**: MatchProgressBar component displays participant completion status on match detail pages. Shows progress for 4 prediction items (halftime score, final score, first goal minute, first goal scorer) and 2 vote types (player vote for best 3 players, goal of the match vote). Uses visual indicators (checkmarks for completed, circles for pending) and progress bar showing percentage completion. Only visible to authenticated users. Helps participants track what actions they still need to complete for each match. API endpoints `/api/matches/:id/vote/status` and `/api/matches/:id/goal-vote/status` check completion status using session-based tracking.
 
 ## External Dependencies
 
