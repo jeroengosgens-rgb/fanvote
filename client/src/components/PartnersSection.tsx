@@ -20,13 +20,13 @@ export default function PartnersSection() {
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-white uppercase tracking-wide" data-testid="text-partners-title">
-            Onze Partners
+            Our Partners
           </h2>
           <button 
             className="text-white/80 hover:text-white transition-colors flex items-center gap-2 text-sm font-medium"
             data-testid="button-view-all-partners"
           >
-            Bekijk alles
+            View All
             <ExternalLink className="h-4 w-4" />
           </button>
         </div>

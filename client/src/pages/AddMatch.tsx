@@ -212,18 +212,18 @@ export default function AddMatch() {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardHeader>
-            <CardTitle className="text-center">Inloggen vereist</CardTitle>
+            <CardTitle className="text-center">Login Required</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-center text-muted-foreground">
-              Je moet ingelogd zijn om een wedstrijd aan te maken.
+              You must be logged in to create a match.
             </p>
             <div className="flex flex-col gap-2">
               <Button asChild className="w-full" data-testid="button-login">
-                <Link href="/login">Inloggen</Link>
+                <Link href="/login">Login</Link>
               </Button>
               <Button asChild variant="outline" className="w-full" data-testid="button-back-home">
-                <Link href="/">Terug naar Home</Link>
+                <Link href="/">Back to Home</Link>
               </Button>
             </div>
           </CardContent>
@@ -243,7 +243,7 @@ export default function AddMatch() {
             </Button>
           </Link>
           <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
-            Nieuwe Wedstrijd Toevoegen
+            Add New Match
           </h1>
           <div className="flex gap-2">
             {[1, 2, 3].map((s) => (
@@ -263,18 +263,18 @@ export default function AddMatch() {
         {step === 1 && (
           <Card>
             <CardHeader>
-              <CardTitle data-testid="text-step-title">Wedstrijd Details</CardTitle>
+              <CardTitle data-testid="text-step-title">Match Details</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="space-y-4">
-                <h3 className="font-semibold">Thuisploeg</h3>
+                <h3 className="font-semibold">Home Team</h3>
                 <div className="space-y-2">
-                  <Label htmlFor="homeTeam">Team Naam</Label>
+                  <Label htmlFor="homeTeam">Team Name</Label>
                   <Input
                     id="homeTeam"
                     value={matchData.homeTeam}
                     onChange={(e) => setMatchData({ ...matchData, homeTeam: e.target.value })}
-                    placeholder="Bijv. Ajax, Feyenoord"
+                    placeholder="e.g. Ajax, Feyenoord"
                     data-testid="input-home-team"
                   />
                 </div>
@@ -368,14 +368,14 @@ export default function AddMatch() {
               </div>
 
               <div className="space-y-4">
-                <h3 className="font-semibold">Uitploeg</h3>
+                <h3 className="font-semibold">Away Team</h3>
                 <div className="space-y-2">
-                  <Label htmlFor="awayTeam">Team Naam</Label>
+                  <Label htmlFor="awayTeam">Team Name</Label>
                   <Input
                     id="awayTeam"
                     value={matchData.awayTeam}
                     onChange={(e) => setMatchData({ ...matchData, awayTeam: e.target.value })}
-                    placeholder="Bijv. PSV, AZ"
+                    placeholder="e.g. PSV, AZ"
                     data-testid="input-away-team"
                   />
                 </div>
@@ -495,16 +495,16 @@ export default function AddMatch() {
                   id="venue"
                   value={matchData.venue}
                   onChange={(e) => setMatchData({ ...matchData, venue: e.target.value })}
-                  placeholder="Bijv. Sportpark De Toekomst, Amsterdam"
+                  placeholder="e.g. Sportpark De Toekomst, Amsterdam"
                   data-testid="input-venue"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Voer de locatienaam of adres in
+                  Enter location name or address
                 </p>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="gender">Geslacht</Label>
+                  <Label htmlFor="gender">Gender</Label>
                   <Select
                     value={matchData.gender}
                     onValueChange={(value: "male" | "female") => setMatchData({ ...matchData, gender: value })}
@@ -519,7 +519,7 @@ export default function AddMatch() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="matchFormat">Wedstrijd Formaat</Label>
+                  <Label htmlFor="matchFormat">Match Format</Label>
                   <Select
                     value={matchData.matchFormat}
                     onValueChange={(value: "11v11" | "9v9" | "7v7" | "5v5") => setMatchData({ ...matchData, matchFormat: value })}
@@ -538,7 +538,7 @@ export default function AddMatch() {
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="firstHalfDuration">Lengte 1e Helft (minuten)</Label>
+                  <Label htmlFor="firstHalfDuration">First Half Duration (minutes)</Label>
                   <Input
                     id="firstHalfDuration"
                     type="number"
@@ -550,7 +550,7 @@ export default function AddMatch() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="secondHalfDuration">Lengte 2e Helft (minuten)</Label>
+                  <Label htmlFor="secondHalfDuration">Second Half Duration (minutes)</Label>
                   <Input
                     id="secondHalfDuration"
                     type="number"
@@ -568,7 +568,7 @@ export default function AddMatch() {
                 className="w-full"
                 data-testid="button-next-step"
               >
-                Volgende: Spelers Toevoegen
+                Next: Add Players
               </Button>
             </CardContent>
           </Card>
@@ -580,30 +580,30 @@ export default function AddMatch() {
               <Card>
                 <CardHeader>
                   <CardTitle data-testid="text-home-team-players">
-                    {matchData.homeTeam ? `${matchData.homeTeam} ${matchData.homeAgeCategory}-${matchData.homeTeamNumber}` : "Thuisploeg"} Spelers
+                    {matchData.homeTeam ? `${matchData.homeTeam} ${matchData.homeAgeCategory}-${matchData.homeTeamNumber}` : "Home Team"} Players
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Tabs defaultValue="single" className="w-full">
                     <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="single">Eén voor één</TabsTrigger>
-                      <TabsTrigger value="bulk">Bulk toevoegen</TabsTrigger>
+                      <TabsTrigger value="single">One by One</TabsTrigger>
+                      <TabsTrigger value="bulk">Bulk Add</TabsTrigger>
                     </TabsList>
                     
                     <TabsContent value="single" className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="homePlayerName">Spelersnaam</Label>
+                        <Label htmlFor="homePlayerName">Player Name</Label>
                         <Input
                           id="homePlayerName"
                           value={newHomePlayer.name}
                           onChange={(e) => setNewHomePlayer({ ...newHomePlayer, name: e.target.value })}
-                          placeholder="Naam speler"
+                          placeholder="Player name"
                           data-testid="input-home-player-name"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="homePlayerJerseyNumber">Rugnummer (optioneel)</Label>
+                          <Label htmlFor="homePlayerJerseyNumber">Jersey Number (optional)</Label>
                           <Input
                             id="homePlayerJerseyNumber"
                             type="number"
@@ -611,12 +611,12 @@ export default function AddMatch() {
                             max="99"
                             value={newHomePlayer.jerseyNumber}
                             onChange={(e) => setNewHomePlayer({ ...newHomePlayer, jerseyNumber: e.target.value })}
-                            placeholder="Bijv. 10"
+                            placeholder="e.g. 10"
                             data-testid="input-home-player-jersey"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="homePlayerPosition">Positie (optioneel)</Label>
+                          <Label htmlFor="homePlayerPosition">Position (optional)</Label>
                           <Select
                             value={newHomePlayer.position}
                             onValueChange={(value) => setNewHomePlayer({ ...newHomePlayer, position: value })}
@@ -644,20 +644,20 @@ export default function AddMatch() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="1">Basisspeler</SelectItem>
-                            <SelectItem value="0">Wissel</SelectItem>
+                            <SelectItem value="1">Starting</SelectItem>
+                            <SelectItem value="0">Substitute</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <Button onClick={handleAddHomePlayer} className="w-full gap-2" data-testid="button-add-home-player">
                         <Plus className="h-4 w-4" />
-                        Speler Toevoegen
+                        Add Player
                       </Button>
                     </TabsContent>
                     
                     <TabsContent value="bulk" className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="homeBulkPlayers">Spelers (één naam per regel)</Label>
+                        <Label htmlFor="homeBulkPlayers">Players (one name per line)</Label>
                         <Textarea
                           id="homeBulkPlayers"
                           placeholder="John Doe&#10;Jane Smith&#10;Mike Johnson"
@@ -665,18 +665,18 @@ export default function AddMatch() {
                           data-testid="textarea-home-bulk-players"
                         />
                         <p className="text-xs text-muted-foreground">
-                          Plak alle spelersnamen (één per regel). Posities kun je later invullen.
+                          Paste all player names (one per line). You can fill in positions later.
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="homeBulkStatus">Status voor alle spelers</Label>
+                        <Label htmlFor="homeBulkStatus">Status for all players</Label>
                         <Select defaultValue="1">
                           <SelectTrigger id="homeBulkStatus" data-testid="select-home-bulk-status">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="1">Basisspelers</SelectItem>
-                            <SelectItem value="0">Wissels</SelectItem>
+                            <SelectItem value="1">Starting Lineup</SelectItem>
+                            <SelectItem value="0">Substitutes</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -696,7 +696,7 @@ export default function AddMatch() {
                         data-testid="button-add-home-bulk"
                       >
                         <Plus className="h-4 w-4" />
-                        {homePlayers.length > 0 ? 'Meer Spelers Toevoegen' : 'Spelers Toevoegen'}
+                        {homePlayers.length > 0 ? 'Add More Players' : 'Add Players'}
                       </Button>
                     </TabsContent>
                   </Tabs>
@@ -715,7 +715,7 @@ export default function AddMatch() {
                           <div className="flex items-center gap-2">
                             <div className="font-medium flex-1">{player.name}</div>
                             <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
-                              {player.isStarting === 1 ? "Basis" : "Wissel"}
+                              {player.isStarting === 1 ? "Starting" : "Sub"}
                             </Badge>
                           </div>
                           <div className="grid grid-cols-3 gap-2">
@@ -723,7 +723,7 @@ export default function AddMatch() {
                               type="number"
                               min="1"
                               max="99"
-                              placeholder="Rugnr."
+                              placeholder="Jersey"
                               value={player.jerseyNumber || ""}
                               onChange={(e) => {
                                 const updated = [...homePlayers];
@@ -742,7 +742,7 @@ export default function AddMatch() {
                               }}
                             >
                               <SelectTrigger className="h-8 text-xs" data-testid={`select-position-home-${index}`}>
-                                <SelectValue placeholder="Positie..." />
+                                <SelectValue placeholder="Position..." />
                               </SelectTrigger>
                               <SelectContent>
                                 {positions.map((pos) => (
@@ -764,8 +764,8 @@ export default function AddMatch() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="1">Basis</SelectItem>
-                                <SelectItem value="0">Wissel</SelectItem>
+                                <SelectItem value="1">Starting</SelectItem>
+                                <SelectItem value="0">Sub</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -787,30 +787,30 @@ export default function AddMatch() {
               <Card>
                 <CardHeader>
                   <CardTitle data-testid="text-away-team-players">
-                    {matchData.awayTeam ? `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}` : "Uitploeg"} Spelers
+                    {matchData.awayTeam ? `${matchData.awayTeam} ${matchData.awayAgeCategory}-${matchData.awayTeamNumber}` : "Away Team"} Players
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <Tabs defaultValue="single" className="w-full">
                     <TabsList className="grid w-full grid-cols-2">
-                      <TabsTrigger value="single">Eén voor één</TabsTrigger>
-                      <TabsTrigger value="bulk">Bulk toevoegen</TabsTrigger>
+                      <TabsTrigger value="single">One by One</TabsTrigger>
+                      <TabsTrigger value="bulk">Bulk Add</TabsTrigger>
                     </TabsList>
                     
                     <TabsContent value="single" className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="awayPlayerName">Spelersnaam</Label>
+                        <Label htmlFor="awayPlayerName">Player Name</Label>
                         <Input
                           id="awayPlayerName"
                           value={newAwayPlayer.name}
                           onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, name: e.target.value })}
-                          placeholder="Naam speler"
+                          placeholder="Player name"
                           data-testid="input-away-player-name"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="awayPlayerJerseyNumber">Rugnummer (optioneel)</Label>
+                          <Label htmlFor="awayPlayerJerseyNumber">Jersey Number (optional)</Label>
                           <Input
                             id="awayPlayerJerseyNumber"
                             type="number"
@@ -818,12 +818,12 @@ export default function AddMatch() {
                             max="99"
                             value={newAwayPlayer.jerseyNumber}
                             onChange={(e) => setNewAwayPlayer({ ...newAwayPlayer, jerseyNumber: e.target.value })}
-                            placeholder="Bijv. 10"
+                            placeholder="e.g. 10"
                             data-testid="input-away-player-jersey"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="awayPlayerPosition">Positie (optioneel)</Label>
+                          <Label htmlFor="awayPlayerPosition">Position (optional)</Label>
                           <Select
                             value={newAwayPlayer.position}
                             onValueChange={(value) => setNewAwayPlayer({ ...newAwayPlayer, position: value })}
@@ -851,20 +851,20 @@ export default function AddMatch() {
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="1">Basisspeler</SelectItem>
-                            <SelectItem value="0">Wissel</SelectItem>
+                            <SelectItem value="1">Starting</SelectItem>
+                            <SelectItem value="0">Substitute</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <Button onClick={handleAddAwayPlayer} className="w-full gap-2" data-testid="button-add-away-player">
                         <Plus className="h-4 w-4" />
-                        Speler Toevoegen
+                        Add Player
                       </Button>
                     </TabsContent>
                     
                     <TabsContent value="bulk" className="space-y-4">
                       <div className="space-y-2">
-                        <Label htmlFor="awayBulkPlayers">Spelers (één naam per regel)</Label>
+                        <Label htmlFor="awayBulkPlayers">Players (one name per line)</Label>
                         <Textarea
                           id="awayBulkPlayers"
                           placeholder="Alex Martinez&#10;Carlos Garcia&#10;Luis Rodriguez"
@@ -872,18 +872,18 @@ export default function AddMatch() {
                           data-testid="textarea-away-bulk-players"
                         />
                         <p className="text-xs text-muted-foreground">
-                          Plak alle spelersnamen (één per regel). Posities kun je later invullen.
+                          Paste all player names (one per line). You can fill in positions later.
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="awayBulkStatus">Status voor alle spelers</Label>
+                        <Label htmlFor="awayBulkStatus">Status for all players</Label>
                         <Select defaultValue="1">
                           <SelectTrigger id="awayBulkStatus" data-testid="select-away-bulk-status">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="1">Basisspelers</SelectItem>
-                            <SelectItem value="0">Wissels</SelectItem>
+                            <SelectItem value="1">Starting Lineup</SelectItem>
+                            <SelectItem value="0">Substitutes</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -903,7 +903,7 @@ export default function AddMatch() {
                         data-testid="button-add-away-bulk"
                       >
                         <Plus className="h-4 w-4" />
-                        {awayPlayers.length > 0 ? 'Meer Spelers Toevoegen' : 'Spelers Toevoegen'}
+                        {awayPlayers.length > 0 ? 'Add More Players' : 'Add Players'}
                       </Button>
                     </TabsContent>
                   </Tabs>
@@ -922,7 +922,7 @@ export default function AddMatch() {
                           <div className="flex items-center gap-2">
                             <div className="font-medium flex-1">{player.name}</div>
                             <Badge variant={player.isStarting === 1 ? "default" : "secondary"} className="text-xs">
-                              {player.isStarting === 1 ? "Basis" : "Wissel"}
+                              {player.isStarting === 1 ? "Starting" : "Sub"}
                             </Badge>
                           </div>
                           <div className="grid grid-cols-3 gap-2">
@@ -930,7 +930,7 @@ export default function AddMatch() {
                               type="number"
                               min="1"
                               max="99"
-                              placeholder="Rugnr."
+                              placeholder="Jersey"
                               value={player.jerseyNumber || ""}
                               onChange={(e) => {
                                 const updated = [...awayPlayers];
@@ -949,7 +949,7 @@ export default function AddMatch() {
                               }}
                             >
                               <SelectTrigger className="h-8 text-xs" data-testid={`select-position-away-${index}`}>
-                                <SelectValue placeholder="Positie..." />
+                                <SelectValue placeholder="Position..." />
                               </SelectTrigger>
                               <SelectContent>
                                 {positions.map((pos) => (
@@ -971,8 +971,8 @@ export default function AddMatch() {
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
-                                <SelectItem value="1">Basis</SelectItem>
-                                <SelectItem value="0">Wissel</SelectItem>
+                                <SelectItem value="1">Starting</SelectItem>
+                                <SelectItem value="0">Sub</SelectItem>
                               </SelectContent>
                             </Select>
                           </div>
@@ -994,7 +994,7 @@ export default function AddMatch() {
 
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => setStep(1)} data-testid="button-back-step">
-                Terug
+                Back
               </Button>
               <Button
                 onClick={() => setStep(3)}
@@ -1002,7 +1002,7 @@ export default function AddMatch() {
                 className="flex-1"
                 data-testid="button-next-sponsors"
               >
-                Volgende: Sponsoren Toevoegen
+                Next: Add Sponsors
               </Button>
             </div>
           </div>
@@ -1011,11 +1011,11 @@ export default function AddMatch() {
         {step === 3 && (
           <Card>
             <CardHeader>
-              <CardTitle data-testid="text-sponsors-title">Wedstrijd Sponsoren</CardTitle>
+              <CardTitle data-testid="text-sponsors-title">Match Sponsors</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="sponsorName">Sponsor Naam</Label>
+                <Label htmlFor="sponsorName">Sponsor Name</Label>
                 <Input
                   id="sponsorName"
                   value={newSponsor.name}
@@ -1059,7 +1059,7 @@ export default function AddMatch() {
                 data-testid="button-add-sponsor"
               >
                 <Plus className="h-4 w-4" />
-                Sponsor Toevoegen
+                Add Sponsor
               </Button>
 
               {sponsors.length > 0 && (
@@ -1086,10 +1086,10 @@ export default function AddMatch() {
 
               <div className="flex gap-2 pt-4">
                 <Button variant="outline" onClick={() => setStep(2)} data-testid="button-back-to-players">
-                  Terug
+                  Back
                 </Button>
                 <Button onClick={handleSubmit} className="flex-1" data-testid="button-create-match">
-                  Wedstrijd Aanmaken
+                  Create Match
                 </Button>
               </div>
             </CardContent>
