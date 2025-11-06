@@ -29,6 +29,21 @@ interface MatchCardProps {
 
 export default function MatchCard({ match, playerCount, topPlayers = [], goalScorers = [], rankings = [], timelineEvents = [], onVoteClick }: MatchCardProps) {
   const { t } = useLanguage();
+  
+  // Check if voting is still open (1 hour after match end)
+  const isVotingOpen = () => {
+    if (!match.matchDateTime) {
+      return true; // Legacy matches always allow voting
+    }
+    
+    const now = new Date();
+    const matchStart = new Date(match.matchDateTime);
+    const matchEnd = new Date(matchStart.getTime() + 2 * 60 * 60 * 1000); // Match ends 2 hours after start
+    const votingDeadline = new Date(matchEnd.getTime() + 1 * 60 * 60 * 1000); // Voting closes 1 hour after match end
+    
+    return now < votingDeadline;
+  };
+  
   const getStatusColor = (status: string) => {
     switch (status) {
       case "live":
@@ -259,7 +274,7 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
 
       <CardFooter className="flex flex-col gap-3">
         <div className="w-full">
-          {match.status === "completed" ? (
+          {match.status === "completed" && !isVotingOpen() ? (
             <Button 
               className="w-full" 
               variant="default"

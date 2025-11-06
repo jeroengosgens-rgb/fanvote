@@ -57,21 +57,43 @@ export default function VoteModal({
     enabled: open && !!matchId,
   });
 
+  // Fetch timeline events to check if match has started
+  const { data: timelineEvents = [] } = useQuery({
+    queryKey: ["/api/matches", matchId, "timeline"],
+    queryFn: async () => {
+      const response = await fetch(`/api/matches/${matchId}/timeline`);
+      if (!response.ok) throw new Error("Failed to fetch timeline");
+      return response.json();
+    },
+    enabled: open && !!matchId,
+  });
+
   const allPlayers = matchData?.players || [];
   const homePlayers = allPlayers.filter((p: Player) => p.team === "home");
   const awayPlayers = allPlayers.filter((p: Player) => p.team === "away");
 
-  // Check voting status
+  // Check voting status (voting opens when match starts, closes 1 hour after match ends)
   const checkVotingStatus = (): "not_started" | "open" | "closed" => {
     if (!matchData?.match?.matchDateTime) {
       return "open"; // Allow voting for legacy matches without datetime
     }
+    
+    // Priority 1: Check if match has started via timeline events
+    const hasStartEvent = timelineEvents.some((event: any) => 
+      event.type === 'start_first_half' || event.type === 'start_second_half'
+    );
     
     const now = new Date();
     const matchStart = new Date(matchData.match.matchDateTime);
     const matchEnd = new Date(matchStart.getTime() + 2 * 60 * 60 * 1000); // Match ends 2 hours after start
     const votingDeadline = new Date(matchEnd.getTime() + 1 * 60 * 60 * 1000); // Voting closes 1 hour after match end
     
+    // If match has started via timeline, voting is open (unless past deadline)
+    if (hasStartEvent) {
+      return now < votingDeadline ? "open" : "closed";
+    }
+    
+    // Priority 2: Fall back to time-based check
     if (now < matchStart) {
       return "not_started";
     } else if (now < votingDeadline) {
