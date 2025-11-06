@@ -71,9 +71,11 @@ export default function Header() {
                   {t("match.addMatch")}
                 </Button>
               </Link>
-              <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide" data-testid="link-blog">
-                {t("nav.blog")}
-              </Button>
+              <Link href="/blog" data-testid="link-blog">
+                <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
+                  {t("nav.blog")}
+                </Button>
+              </Link>
             </nav>
 
             <div className="flex items-center gap-2 md:ml-2">

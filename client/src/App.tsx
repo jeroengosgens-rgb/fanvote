@@ -14,6 +14,9 @@ import AcceptInvite from "@/pages/AcceptInvite";
 import Login from "@/pages/Login";
 import Register from "@/pages/Register";
 import PredictionsLeaderboard from "@/pages/PredictionsLeaderboard";
+import BlogList from "@/pages/BlogList";
+import BlogDetail from "@/pages/BlogDetail";
+import BlogEditor from "@/pages/BlogEditor";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -28,6 +31,10 @@ function Router() {
       <Route path="/add-match" component={AddMatch} />
       <Route path="/invite/:token" component={AcceptInvite} />
       <Route path="/predictions" component={PredictionsLeaderboard} />
+      <Route path="/blog" component={BlogList} />
+      <Route path="/blog/new" component={BlogEditor} />
+      <Route path="/blog/:slug/edit" component={BlogEditor} />
+      <Route path="/blog/:slug" component={BlogDetail} />
       <Route component={NotFound} />
     </Switch>
   );
