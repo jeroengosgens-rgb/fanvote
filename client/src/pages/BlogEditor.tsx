@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams, useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { ArrowLeft, Save, Upload } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import type { BlogPost } from "@shared/schema";
-import { useMutation, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
 export default function BlogEditor() {
@@ -61,15 +61,50 @@ export default function BlogEditor() {
     }
   };
 
-  const handleImageSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       setImageFile(file);
+      
+      // Show preview immediately
       const reader = new FileReader();
       reader.onloadend = () => {
         setFeaturedImage(reader.result as string);
       };
       reader.readAsDataURL(file);
+
+      // Upload to server
+      try {
+        const formData = new FormData();
+        formData.append("image", file);
+
+        const response = await fetch("/api/blog/upload", {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to upload image");
+        }
+
+        const data = await response.json();
+        setFeaturedImage(data.url);
+        
+        toast({
+          title: "Image uploaded",
+          description: "Your image has been uploaded successfully",
+        });
+      } catch (error) {
+        toast({
+          title: "Upload failed",
+          description: "Failed to upload image. Please try again.",
+          variant: "destructive",
+        });
+        setImageFile(null);
+        setFeaturedImage("");
+        if (fileInputRef.current) fileInputRef.current.value = "";
+      }
     }
   };
 

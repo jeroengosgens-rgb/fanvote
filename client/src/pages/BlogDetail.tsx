@@ -1,13 +1,14 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Link, useParams, useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, User, ArrowLeft, Edit, Trash2 } from "lucide-react";
 import { format } from "date-fns";
-import type { BlogPost, User as UserType } from "@shared/schema";
-import { useMutation, queryClient } from "@/lib/queryClient";
+import type { BlogPost } from "@shared/schema";
+import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -24,10 +25,7 @@ export default function BlogDetail() {
   const params = useParams<{ slug: string }>();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-
-  const { data: user } = useQuery<UserType | null>({
-    queryKey: ['/api/user'],
-  });
+  const { user } = useAuth();
 
   const { data: post, isLoading } = useQuery<BlogPost>({
     queryKey: [`/api/blog/${params.slug}`],

@@ -6,6 +6,10 @@ import { setupAuth, isAuthenticated, hashPassword } from "./replitAuth";
 import { getUserPermissions, canManageInvites, canEditLineup, canManageTimeline, canDeleteMatch } from "./permissions";
 import crypto from "crypto";
 import passport from "passport";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+import { nanoid } from "nanoid";
 
 // Helper functions for match status and voting deadlines
 function getMatchStatus(matchDateTime: Date | null, timelineEvents?: any[]): 'upcoming' | 'live' | 'completed' {
@@ -1826,6 +1830,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // ===== Blog Routes =====
+  
+  // Configure multer for blog image uploads
+  const blogUploadDir = path.join(process.cwd(), "attached_assets", "blog");
+  if (!fs.existsSync(blogUploadDir)) {
+    fs.mkdirSync(blogUploadDir, { recursive: true });
+  }
+
+  const blogStorage = multer.diskStorage({
+    destination: (req, file, cb) => {
+      cb(null, blogUploadDir);
+    },
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname);
+      const filename = `${nanoid()}-${Date.now()}${ext}`;
+      cb(null, filename);
+    },
+  });
+
+  const blogUpload = multer({
+    storage: blogStorage,
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = /jpeg|jpg|png|gif|webp/;
+      const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
+      const mimetype = allowedTypes.test(file.mimetype);
+      
+      if (extname && mimetype) {
+        cb(null, true);
+      } else {
+        cb(new Error("Only image files are allowed"));
+      }
+    },
+  });
+
+  // Upload blog image (authenticated only)
+  app.post("/api/blog/upload", isAuthenticated, blogUpload.single("image"), (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No image file provided" });
+      }
+
+      const imageUrl = `/attached_assets/blog/${req.file.filename}`;
+      res.json({ url: imageUrl });
+    } catch (error: any) {
+      console.error("Error uploading blog image:", error);
+      res.status(500).json({ error: error.message || "Failed to upload image" });
+    }
+  });
   
   // Get all published blog posts (public)
   app.get("/api/blog", async (req, res) => {

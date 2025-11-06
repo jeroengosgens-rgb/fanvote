@@ -6,11 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Calendar, User, Plus } from "lucide-react";
 import { format } from "date-fns";
 import type { BlogPost } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function BlogList() {
-  const { data: user } = useQuery<{ id: string; email: string; firstName: string; lastName: string } | null>({
-    queryKey: ['/api/user'],
-  });
+  const { user, isAuthenticated } = useAuth();
 
   const { data: posts, isLoading } = useQuery<BlogPost[]>({
     queryKey: ['/api/blog'],
