@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertGoalVoteSchema, insertPredictionSchema, updatePredictionSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema, registerUserSchema, loginSchema } from "@shared/schema";
+import { insertMatchSchema, updateMatchSchema, insertPlayerSchema, updatePlayerSchema, insertSponsorSchema, updateSponsorSchema, insertVoteSchema, insertGoalVoteSchema, insertPredictionSchema, updatePredictionSchema, insertPartnerSchema, updatePartnerSchema, insertFollowSchema, insertReactionSchema, insertCommentSchema, insertTimelineEventSchema, updateTimelineEventSchema, insertInviteSchema, registerUserSchema, loginSchema, insertBlogPostSchema, updateBlogPostSchema } from "@shared/schema";
 import { setupAuth, isAuthenticated, hashPassword } from "./replitAuth";
 import { getUserPermissions, canManageInvites, canEditLineup, canManageTimeline, canDeleteMatch } from "./permissions";
 import crypto from "crypto";
@@ -1822,6 +1822,120 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching participation:", error);
       res.status(500).json({ error: "Failed to fetch participation status" });
+    }
+  });
+
+  // ===== Blog Routes =====
+  
+  // Get all published blog posts (public)
+  app.get("/api/blog", async (req, res) => {
+    try {
+      const posts = await storage.getAllBlogPosts("published");
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching blog posts:", error);
+      res.status(500).json({ error: "Failed to fetch blog posts" });
+    }
+  });
+
+  // Get all blog posts including drafts (authenticated only)
+  app.get("/api/blog/all", isAuthenticated, async (req, res) => {
+    try {
+      const posts = await storage.getAllBlogPosts();
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching all blog posts:", error);
+      res.status(500).json({ error: "Failed to fetch blog posts" });
+    }
+  });
+
+  // Get single blog post by slug (public)
+  app.get("/api/blog/:slug", async (req, res) => {
+    try {
+      const { slug } = req.params;
+      const post = await storage.getBlogPostBySlug(slug);
+      
+      if (!post) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      // Only show published posts to non-authenticated users
+      if (post.status === "draft" && !req.user) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      res.json(post);
+    } catch (error) {
+      console.error("Error fetching blog post:", error);
+      res.status(500).json({ error: "Failed to fetch blog post" });
+    }
+  });
+
+  // Create new blog post (authenticated only)
+  app.post("/api/blog", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = getUserId(req.user);
+      
+      const validatedData = insertBlogPostSchema.parse({
+        ...req.body,
+        authorId: userId,
+      });
+
+      const post = await storage.createBlogPost(validatedData);
+      res.status(201).json(post);
+    } catch (error: any) {
+      console.error("Error creating blog post:", error);
+      res.status(400).json({ error: error.message || "Failed to create blog post" });
+    }
+  });
+
+  // Update blog post (author or admin only)
+  app.patch("/api/blog/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = getUserId(req.user);
+      
+      const existingPost = await storage.getBlogPost(id);
+      if (!existingPost) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      // Only author can update their post
+      if (existingPost.authorId !== userId) {
+        return res.status(403).json({ error: "You can only edit your own blog posts" });
+      }
+
+      const validatedData = updateBlogPostSchema.parse(req.body);
+      const updatedPost = await storage.updateBlogPost(id, validatedData);
+      
+      res.json(updatedPost);
+    } catch (error: any) {
+      console.error("Error updating blog post:", error);
+      res.status(400).json({ error: error.message || "Failed to update blog post" });
+    }
+  });
+
+  // Delete blog post (author only)
+  app.delete("/api/blog/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = getUserId(req.user);
+      
+      const existingPost = await storage.getBlogPost(id);
+      if (!existingPost) {
+        return res.status(404).json({ error: "Blog post not found" });
+      }
+
+      // Only author can delete their post
+      if (existingPost.authorId !== userId) {
+        return res.status(403).json({ error: "You can only delete your own blog posts" });
+      }
+
+      await storage.deleteBlogPost(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting blog post:", error);
+      res.status(500).json({ error: "Failed to delete blog post" });
     }
   });
 
