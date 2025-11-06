@@ -168,7 +168,7 @@ const translations = {
     "howItWorks.step1Title": "Add Match",
     "howItWorks.step1Desc": "Create a match by adding teams, players, date, time and location. Set up your match in minutes and turn it into an experience with fan votes, predictions and prizes.",
     "howItWorks.step2Title": "Share Match",
-    "howItWorks.step2Desc": "Share the match with fans, friends and family. Get everyone engaged and ready to vote.",
+    "howItWorks.step2Desc": "Share the match with fans, friends and family. Turn every game into a shared experience where everyone can vote, predict and play for prizes.",
     "howItWorks.step3Title": "Vote!",
     "howItWorks.step3Desc": "Let fans vote for the best players. Rankings update in real-time as votes come in.",
     
