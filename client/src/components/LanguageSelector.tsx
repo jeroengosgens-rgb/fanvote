@@ -31,9 +31,8 @@ export function LanguageSelector() {
           className={language === "en" ? "bg-accent" : ""}
         >
           <span className="flex items-center gap-2 w-full">
-            <span className="text-lg">🇬🇧</span>
             <span>English</span>
-            {language === "en" && <span className="ml-auto">✓</span>}
+            {language === "en" && <span className="ml-auto text-primary">✓</span>}
           </span>
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -42,9 +41,8 @@ export function LanguageSelector() {
           className={language === "nl" ? "bg-accent" : ""}
         >
           <span className="flex items-center gap-2 w-full">
-            <span className="text-lg">🇳🇱</span>
             <span>Nederlands</span>
-            {language === "nl" && <span className="ml-auto">✓</span>}
+            {language === "nl" && <span className="ml-auto text-primary">✓</span>}
           </span>
         </DropdownMenuItem>
       </DropdownMenuContent>

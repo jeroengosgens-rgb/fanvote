@@ -122,10 +122,9 @@ export default function Header() {
                 )
               )}
 
-              {/* Language selector hidden - app is English only */}
-              {/* <div className="text-white/90 hover:text-white">
+              <div className="text-white/90 hover:text-white">
                 <LanguageSelector />
-              </div> */}
+              </div>
 
               <div className="md:hidden">
                 <DropdownMenu>
