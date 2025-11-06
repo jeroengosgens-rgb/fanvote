@@ -41,13 +41,13 @@ export default function SponsorBar({ sponsors }: SponsorBarProps) {
                 <img
                   src={sponsor.logo}
                   alt={sponsor.name}
-                  className="h-12 object-contain grayscale hover:grayscale-0 transition-all"
+                  className="h-16 object-contain transition-all"
                   onError={() => handleImageError(sponsor.id)}
                   data-testid="img-sponsor-logo"
                 />
               ) : (
-                <div className="h-12 px-4 flex items-center gap-2 bg-muted rounded border border-border">
-                  <ImageOff className="h-4 w-4 text-muted-foreground" />
+                <div className="h-16 px-4 flex items-center gap-2 bg-muted rounded border border-border">
+                  <ImageOff className="h-5 w-5 text-muted-foreground" />
                   <span className="text-sm font-medium text-foreground">{sponsor.name}</span>
                 </div>
               )}

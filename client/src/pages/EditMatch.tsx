@@ -348,16 +348,7 @@ export default function EditMatch() {
   };
 
   const handleAddSponsor = () => {
-    console.log("handleAddSponsor called", {
-      name: newSponsor.name,
-      hasLogo: !!newSponsor.logo,
-      logoLength: newSponsor.logo?.length,
-      matchId,
-      isDisabled: !newSponsor.name || !newSponsor.logo || addSponsorMutation.isPending
-    });
-    
     if (newSponsor.name && newSponsor.logo && matchId) {
-      console.log("Mutating sponsor add...");
       addSponsorMutation.mutate({
         matchId,
         name: newSponsor.name,
@@ -365,12 +356,6 @@ export default function EditMatch() {
         link: null,
       });
       setNewSponsor({ name: "", logo: "" });
-    } else {
-      console.log("Validation failed", {
-        hasName: !!newSponsor.name,
-        hasLogo: !!newSponsor.logo,
-        hasMatchId: !!matchId
-      });
     }
   };
 
