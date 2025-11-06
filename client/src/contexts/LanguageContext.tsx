@@ -170,7 +170,7 @@ const translations = {
     "howItWorks.step2Title": "Share Match",
     "howItWorks.step2Desc": "Share the match with fans, friends and family. Turn every game into a shared experience where everyone can vote, predict and play for prizes.",
     "howItWorks.step3Title": "Vote!",
-    "howItWorks.step3Desc": "Let fans vote for the best players. Rankings update in real-time as votes come in.",
+    "howItWorks.step3Desc": "Let fans vote for the best players and predict what will happen next. Rankings update live as fans make their choices and compete for prizes.",
     
     // Match Detail
     "match.teams": "Teams & Players",
