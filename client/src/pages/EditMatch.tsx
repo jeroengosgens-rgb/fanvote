@@ -28,8 +28,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { Match, Player, Sponsor } from "@shared/schema";
+import type { Match, Player, Sponsor, MatchPrize } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function EditMatch() {
   const { t } = useLanguage();
@@ -58,12 +59,16 @@ export default function EditMatch() {
   });
 
   const sponsorLogoInputRef = useRef<HTMLInputElement>(null);
+  const prizeImageInputRef = useRef<HTMLInputElement>(null);
 
   const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Goalkeeper", jerseyNumber: "", isStarting: 1 });
   const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Goalkeeper", jerseyNumber: "", isStarting: 1 });
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
   const [editingPlayer, setEditingPlayer] = useState<string | null>(null);
   const [editPlayerData, setEditPlayerData] = useState({ name: "", position: "", jerseyNumber: "" });
+  const [newPrize, setNewPrize] = useState({ position: 1, title: "", description: "", image: "" });
+  const [editingPrize, setEditingPrize] = useState<string | null>(null);
+  const [editPrizeData, setEditPrizeData] = useState({ title: "", description: "", image: "" });
 
   const positions = [
     "GK - Goalkeeper",
@@ -109,6 +114,12 @@ export default function EditMatch() {
   }>({
     queryKey: ["/api/matches", matchId, "permissions"],
     enabled: !!matchId,
+  });
+
+  // Fetch prizes
+  const { data: prizes = [] } = useQuery<MatchPrize[]>({
+    queryKey: [`/api/matches/${matchId}/prizes`],
+    enabled: !!matchId && permissions?.isModerator,
   });
 
   // Initialize form with existing data
@@ -278,6 +289,28 @@ export default function EditMatch() {
     },
   });
 
+  // Prize mutations
+  const savePrizeMutation = useMutation({
+    mutationFn: async (prize: any) => {
+      const response = await apiRequest("POST", `/api/matches/${matchId}/prizes`, prize);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/matches/${matchId}/prizes`] });
+      toast({
+        title: "Prize Saved",
+        description: "Prize has been saved successfully.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error?.message || "Could not save prize.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleUpdateMatch = async () => {
     const updates: any = {
       homeTeam: matchData.homeTeam,
@@ -357,6 +390,69 @@ export default function EditMatch() {
       });
       setNewSponsor({ name: "", logo: "" });
     }
+  };
+
+  const handlePrizeImageUpload = (file: File) => {
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64String = reader.result as string;
+        if (editingPrize) {
+          setEditPrizeData(prev => ({ ...prev, image: base64String }));
+        } else {
+          setNewPrize(prev => ({ ...prev, image: base64String }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSavePrize = () => {
+    if (!matchId) return;
+
+    const existingPrize = prizes.find(p => p.position === newPrize.position);
+
+    const prizeData = {
+      matchId,
+      position: newPrize.position,
+      title: newPrize.title || undefined,
+      description: newPrize.description || undefined,
+      image: newPrize.image || undefined,
+    };
+
+    savePrizeMutation.mutate(prizeData, {
+      onSuccess: () => {
+        setNewPrize({ position: 1, title: "", description: "", image: "" });
+      }
+    });
+  };
+
+  const handleEditPrize = (prize: MatchPrize) => {
+    setEditingPrize(prize.id);
+    setEditPrizeData({
+      title: prize.title,
+      description: prize.description || "",
+      image: prize.image || "",
+    });
+  };
+
+  const handleUpdatePrize = (prizeId: string, position: number) => {
+    if (!matchId) return;
+
+    const prizeData = {
+      matchId,
+      position,
+      title: editPrizeData.title || undefined,
+      description: editPrizeData.description || undefined,
+      image: editPrizeData.image || undefined,
+    };
+
+    savePrizeMutation.mutate(prizeData, {
+      onSuccess: () => {
+        setEditingPrize(null);
+        setEditPrizeData({ title: "", description: "", image: "" });
+      }
+    });
   };
 
   // Show loading while checking authentication and fetching match data
@@ -1257,6 +1353,217 @@ export default function EditMatch() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Prize Cabinet - Only visible to moderators */}
+        {permissions?.isModerator && (
+          <Card data-testid="prize-management">
+            <CardHeader>
+              <CardTitle>Prize Cabinet Management</CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                Configure up to 5 prizes for top participants. Default prizes shown if not customized.
+              </p>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Current Prizes */}
+              <div className="space-y-3">
+                <h4 className="font-semibold text-sm">Current Prizes</h4>
+                {[1, 2, 3, 4, 5].map(position => {
+                  const prize = prizes.find(p => p.position === position);
+                  const isDefault = prize?.id.startsWith('default-');
+                  const isEditing = editingPrize === prize?.id;
+
+                  return (
+                    <div key={position} className="border rounded-lg p-4 space-y-3" data-testid={`prize-slot-${position}`}>
+                      <div className="flex items-center justify-between">
+                        <Badge variant={position === 1 ? "default" : "secondary"}>
+                          Position #{position}
+                        </Badge>
+                        {prize && !isDefault && !isEditing && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEditPrize(prize)}
+                            data-testid={`button-edit-prize-${position}`}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+
+                      {isEditing && prize ? (
+                        <div className="space-y-3">
+                          <Input
+                            placeholder="Prize Title"
+                            value={editPrizeData.title}
+                            onChange={(e) => setEditPrizeData({ ...editPrizeData, title: e.target.value })}
+                            data-testid={`input-edit-prize-title-${position}`}
+                          />
+                          <Textarea
+                            placeholder="Prize Description"
+                            value={editPrizeData.description}
+                            onChange={(e) => setEditPrizeData({ ...editPrizeData, description: e.target.value })}
+                            rows={2}
+                            data-testid={`textarea-edit-prize-description-${position}`}
+                          />
+                          <div className="space-y-2">
+                            <input
+                              type="file"
+                              ref={prizeImageInputRef}
+                              className="hidden"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                if (file) handlePrizeImageUpload(file);
+                              }}
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full gap-2"
+                              onClick={() => prizeImageInputRef.current?.click()}
+                              data-testid={`button-upload-prize-image-${position}`}
+                            >
+                              <Upload className="h-4 w-4" />
+                              {editPrizeData.image ? "Image Uploaded" : "Upload Prize Image"}
+                            </Button>
+                            {editPrizeData.image && (
+                              <div className="border rounded-lg p-2 flex items-center justify-center bg-muted">
+                                <img src={editPrizeData.image} alt="Prize preview" className="h-20 object-contain" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              onClick={() => handleUpdatePrize(prize.id, position)}
+                              disabled={savePrizeMutation.isPending}
+                              data-testid={`button-save-prize-${position}`}
+                            >
+                              <Check className="h-4 w-4 mr-2" />
+                              Save
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              onClick={() => {
+                                setEditingPrize(null);
+                                setEditPrizeData({ title: "", description: "", image: "" });
+                              }}
+                              data-testid={`button-cancel-prize-${position}`}
+                            >
+                              <X className="h-4 w-4 mr-2" />
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          {prize && prize.image && !isDefault && (
+                            <div className="flex items-center gap-3">
+                              <img src={prize.image} alt={prize.title} className="h-16 w-16 object-cover rounded border" />
+                            </div>
+                          )}
+                          <div className={isDefault ? "italic text-muted-foreground" : ""}>
+                            <div className="font-semibold">{prize?.title || `Default Prize #${position}`}</div>
+                            {prize?.description && <div className="text-sm text-muted-foreground mt-1">{prize.description}</div>}
+                          </div>
+                          {!prize && (
+                            <p className="text-sm text-muted-foreground">No custom prize set (default will be used)</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Add New Prize */}
+              <div className="border-t pt-6 space-y-4">
+                <h4 className="font-semibold">Customize Prize</h4>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <Label htmlFor="prize-position">Position (1-5)</Label>
+                    <Select
+                      value={newPrize.position.toString()}
+                      onValueChange={(value) => setNewPrize({ ...newPrize, position: parseInt(value) })}
+                    >
+                      <SelectTrigger data-testid="select-prize-position">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">1st Place</SelectItem>
+                        <SelectItem value="2">2nd Place</SelectItem>
+                        <SelectItem value="3">3rd Place</SelectItem>
+                        <SelectItem value="4">4th Place</SelectItem>
+                        <SelectItem value="5">5th Place</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="prize-title">Prize Title</Label>
+                    <Input
+                      id="prize-title"
+                      placeholder="e.g., Match Champion Jersey"
+                      value={newPrize.title}
+                      onChange={(e) => setNewPrize({ ...newPrize, title: e.target.value })}
+                      data-testid="input-prize-title"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="prize-description">Description (Optional)</Label>
+                    <Textarea
+                      id="prize-description"
+                      placeholder="Describe the prize..."
+                      value={newPrize.description}
+                      onChange={(e) => setNewPrize({ ...newPrize, description: e.target.value })}
+                      rows={2}
+                      data-testid="textarea-prize-description"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label>Prize Image (Optional)</Label>
+                    <input
+                      type="file"
+                      ref={prizeImageInputRef}
+                      className="hidden"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) handlePrizeImageUpload(file);
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full gap-2"
+                      onClick={() => prizeImageInputRef.current?.click()}
+                      data-testid="button-upload-new-prize-image"
+                    >
+                      <Upload className="h-4 w-4" />
+                      {newPrize.image ? "Image Uploaded" : "Upload Prize Image"}
+                    </Button>
+                    {newPrize.image && (
+                      <div className="border rounded-lg p-2 flex items-center justify-center bg-muted">
+                        <img src={newPrize.image} alt="Prize preview" className="h-20 object-contain" />
+                      </div>
+                    )}
+                  </div>
+
+                  <Button 
+                    onClick={handleSavePrize} 
+                    disabled={!newPrize.title || savePrizeMutation.isPending}
+                    className="w-full"
+                    data-testid="button-save-new-prize"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    Save Prize
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
