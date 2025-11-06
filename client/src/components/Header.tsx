@@ -15,7 +15,6 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { User as UserType } from "@shared/schema";
-import appLogo from "@assets/tokensports_1762012745591.jpg";
 
 export default function Header() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -50,9 +49,8 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center h-16 gap-4">
           <Link href="/" data-testid="link-home">
-            <div className="flex items-center gap-3 hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
-              <img src={appLogo} alt="FanVote" className="h-10 w-10 rounded-full" />
-              <span className="text-2xl font-bold text-white hidden sm:inline">FANVOTE</span>
+            <div className="flex items-center hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
+              <span className="text-2xl font-bold text-white">FANVOTE</span>
             </div>
           </Link>
 
