@@ -354,13 +354,7 @@ export default function MatchDetail() {
               </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
-              <div className="p-4">
-                {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold mb-3">{t("match.rankings")}</h3>
-                    <RankingsLeaderboard rankings={rankings} />
-                  </div>
-                )}
+              <div className="p-4 space-y-6">
                 <Button
                   onClick={() => setVoteModalOpen(true)}
                   className="w-full"
@@ -369,6 +363,12 @@ export default function MatchDetail() {
                 >
                   {t("vote.title")}
                 </Button>
+                {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
+                  <div>
+                    <h3 className="text-lg font-semibold mb-3">{t("match.rankings")}</h3>
+                    <RankingsLeaderboard rankings={rankings} />
+                  </div>
+                )}
               </div>
             </CollapsibleContent>
           </Collapsible>
