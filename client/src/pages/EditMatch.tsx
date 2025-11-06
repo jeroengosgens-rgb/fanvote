@@ -60,6 +60,7 @@ export default function EditMatch() {
 
   const sponsorLogoInputRef = useRef<HTMLInputElement>(null);
   const prizeImageInputRef = useRef<HTMLInputElement>(null);
+  const newPrizeImageInputRef = useRef<HTMLInputElement>(null);
 
   const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Goalkeeper", jerseyNumber: "", isStarting: 1 });
   const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Goalkeeper", jerseyNumber: "", isStarting: 1 });
@@ -1525,7 +1526,7 @@ export default function EditMatch() {
                     <Label>Prize Image (Optional)</Label>
                     <input
                       type="file"
-                      ref={prizeImageInputRef}
+                      ref={newPrizeImageInputRef}
                       className="hidden"
                       accept="image/*"
                       onChange={(e) => {
@@ -1537,7 +1538,7 @@ export default function EditMatch() {
                       type="button"
                       variant="outline"
                       className="w-full gap-2"
-                      onClick={() => prizeImageInputRef.current?.click()}
+                      onClick={() => newPrizeImageInputRef.current?.click()}
                       data-testid="button-upload-new-prize-image"
                     >
                       <Upload className="h-4 w-4" />
