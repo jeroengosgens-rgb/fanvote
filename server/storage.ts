@@ -280,8 +280,10 @@ export class MemStorage implements IStorage {
       status: insertMatch.status ?? "upcoming",
       gender: insertMatch.gender ?? "male",
       homeScore: insertMatch.homeScore ?? 0,
-      createdAt: new Date(),
       awayScore: insertMatch.awayScore ?? 0,
+      halftimeHomeScore: null,
+      halftimeAwayScore: null,
+      createdAt: new Date(),
       createdByUserId: insertMatch.createdByUserId ?? null,
     };
     this.matches.set(id, match);
