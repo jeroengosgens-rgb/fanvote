@@ -38,6 +38,11 @@ export default function EditMatch() {
   const [, params] = useRoute("/match/:id/edit");
   const matchId = params?.id;
 
+  // Check if user is authenticated
+  const { data: user, isLoading: isLoadingUser } = useQuery<{ id: string; role: string } | null>({
+    queryKey: ["/api/auth/user"],
+  });
+
   const [matchData, setMatchData] = useState({
     homeTeam: "",
     awayTeam: "",
@@ -159,14 +164,14 @@ export default function EditMatch() {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       queryClient.invalidateQueries({ queryKey: ["/api/matches"] });
       toast({
-        title: "Wedstrijd bijgewerkt!",
-        description: "De wedstrijd is succesvol bijgewerkt.",
+        title: "Match Updated!",
+        description: "The match has been updated successfully.",
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Fout",
-        description: error?.message || "Kon wedstrijd niet bijwerken.",
+        title: "Error",
+        description: error?.message || "Could not update match.",
         variant: "destructive",
       });
     },
@@ -181,7 +186,7 @@ export default function EditMatch() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
-        title: "Speler toegevoegd!",
+        title: "Player Added!",
       });
     },
   });
@@ -195,7 +200,7 @@ export default function EditMatch() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
-        title: "Speler verwijderd",
+        title: "Player Removed",
       });
     },
   });
@@ -209,14 +214,14 @@ export default function EditMatch() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
-        title: "Speler bijgewerkt",
-        description: "De speler status is aangepast.",
+        title: "Player Updated",
+        description: "The player status has been updated.",
       });
     },
     onError: (error: any) => {
       toast({
-        title: "Fout",
-        description: error?.message || "Kon speler niet bijwerken.",
+        title: "Error",
+        description: error?.message || "Could not update player.",
         variant: "destructive",
       });
     },
@@ -231,7 +236,7 @@ export default function EditMatch() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
-        title: "Sponsor toegevoegd!",
+        title: "Sponsor Added!",
       });
     },
   });
@@ -245,7 +250,7 @@ export default function EditMatch() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId] });
       toast({
-        title: "Sponsor verwijderd",
+        title: "Sponsor Removed",
       });
     },
   });
@@ -354,10 +359,26 @@ export default function EditMatch() {
     }
   };
 
-  if (isLoading) {
+  // Show loading while checking authentication and fetching match data
+  if (isLoadingUser || isLoading) {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  // Redirect to login if not authenticated
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <h2 className="text-2xl font-bold">Authentication Required</h2>
+          <p className="text-muted-foreground">You must be logged in to edit matches.</p>
+          <Link href="/login">
+            <Button>Login</Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -366,9 +387,9 @@ export default function EditMatch() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-2">{t("match.notFound")}</h2>
+          <h2 className="text-2xl font-bold mb-2">Match Not Found</h2>
           <Link href="/">
-            <Button>{t("common.backToHome")}</Button>
+            <Button>Back to Home</Button>
           </Link>
         </div>
       </div>
@@ -386,11 +407,11 @@ export default function EditMatch() {
           <Link href={`/match/${matchId}`}>
             <Button variant="ghost" className="gap-2 mb-4" data-testid="button-back">
               <ArrowLeft className="h-4 w-4" />
-              Terug
+              Back
             </Button>
           </Link>
           <h1 className="text-3xl font-bold mb-2" data-testid="text-page-title">
-            Wedstrijd Bewerken
+            Edit Match
           </h1>
         </div>
       </div>
@@ -399,12 +420,12 @@ export default function EditMatch() {
         {/* Match Details */}
         <Card>
           <CardHeader>
-            <CardTitle>Wedstrijd Details</CardTitle>
+            <CardTitle>Match Details</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="homeTeam">Thuisploeg</Label>
+                <Label htmlFor="homeTeam">Home Team</Label>
                 <Input
                   id="homeTeam"
                   value={matchData.homeTeam}
@@ -413,7 +434,7 @@ export default function EditMatch() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="awayTeam">Uitploeg</Label>
+                <Label htmlFor="awayTeam">Away Team</Label>
                 <Input
                   id="awayTeam"
                   value={matchData.awayTeam}
@@ -425,7 +446,7 @@ export default function EditMatch() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="homeTeamLogo">Thuisploeg Logo</Label>
+                <Label htmlFor="homeTeamLogo">Home Team Logo</Label>
                 <div className="flex items-center gap-2">
                   {matchData.homeTeamLogo && (
                     <img src={matchData.homeTeamLogo} alt="Home team logo" className="h-12 w-12 rounded-md object-contain border" />
@@ -449,7 +470,7 @@ export default function EditMatch() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="awayTeamLogo">Uitploeg Logo</Label>
+                <Label htmlFor="awayTeamLogo">Away Team Logo</Label>
                 <div className="flex items-center gap-2">
                   {matchData.awayTeamLogo && (
                     <img src={matchData.awayTeamLogo} alt="Away team logo" className="h-12 w-12 rounded-md object-contain border" />
@@ -476,7 +497,7 @@ export default function EditMatch() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="date">Datum</Label>
+                <Label htmlFor="date">Date</Label>
                 <Input
                   id="date"
                   type="date"
@@ -486,7 +507,7 @@ export default function EditMatch() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="time">Tijd</Label>
+                <Label htmlFor="time">Time</Label>
                 <Input
                   id="time"
                   type="time"
@@ -498,7 +519,7 @@ export default function EditMatch() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="venue">Locatie</Label>
+              <Label htmlFor="venue">Location</Label>
               <Input
                 id="venue"
                 value={matchData.venue}
@@ -509,7 +530,7 @@ export default function EditMatch() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="gender">Geslacht</Label>
+                <Label htmlFor="gender">Gender</Label>
                 <Select
                   value={matchData.gender}
                   onValueChange={(value: "male" | "female") => setMatchData({ ...matchData, gender: value })}
@@ -524,7 +545,7 @@ export default function EditMatch() {
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="matchFormat">Wedstrijd Formaat</Label>
+                <Label htmlFor="matchFormat">Match Format</Label>
                 <Select
                   value={matchData.matchFormat}
                   onValueChange={(value: "11v11" | "9v9" | "7v7" | "5v5") => setMatchData({ ...matchData, matchFormat: value })}
@@ -544,7 +565,7 @@ export default function EditMatch() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="homeScore">Thuisstand</Label>
+                <Label htmlFor="homeScore">Home Score</Label>
                 <Input
                   id="homeScore"
                   type="number"
@@ -555,7 +576,7 @@ export default function EditMatch() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="awayScore">Uitstand</Label>
+                <Label htmlFor="awayScore">Away Score</Label>
                 <Input
                   id="awayScore"
                   type="number"
@@ -1216,7 +1237,7 @@ export default function EditMatch() {
                     data-testid="button-upload-sponsor-logo"
                   >
                     <Upload className="h-4 w-4" />
-                    {newSponsor.logo ? "Logo Geüpload" : "Upload Logo"}
+                    {newSponsor.logo ? "Logo Uploaded" : "Upload Logo"}
                   </Button>
                   {newSponsor.logo && (
                     <div className="border rounded-lg p-2 flex items-center justify-center bg-muted">
