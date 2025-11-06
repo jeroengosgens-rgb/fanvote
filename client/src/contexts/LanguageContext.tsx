@@ -252,8 +252,8 @@ const translations = {
     // Hero Section
     "hero.title": "Vote for the Best Player",
     "hero.subtitle": "Join thousands of fans rating players in every match",
-    "hero.voteFor": "Vote for the",
-    "hero.bestPlayers": "Best Players",
+    "hero.voteFor": "Vote & Predict",
+    "hero.bestPlayers": "Football Matches",
     "hero.description": "Join thousands of fans rating players in every match",
     "hero.top3": "Top 3 Players",
     "hero.voteForFavorites": "Vote for your favorites",
@@ -588,8 +588,8 @@ const translations = {
     // Hero Section
     "hero.title": "Stem op de Beste Speler",
     "hero.subtitle": "Sluit je aan bij duizenden fans die spelers beoordelen in elke wedstrijd",
-    "hero.voteFor": "Stem op de",
-    "hero.bestPlayers": "Beste Spelers",
+    "hero.voteFor": "Stem & Voorspel",
+    "hero.bestPlayers": "Voetbalwedstrijden",
     "hero.description": "Sluit je aan bij duizenden fans die spelers beoordelen in elke wedstrijd",
     "hero.top3": "Top 3 Spelers",
     "hero.voteForFavorites": "Stem op je favorieten",
