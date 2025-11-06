@@ -36,7 +36,7 @@ export function ShareButton({
   };
 
   const getShareText = () => {
-    return `Stem nu op de beste speler! ${homeTeam} vs ${awayTeam} - ${date} | #BestPlayer`;
+    return `Vote for the best player! ${homeTeam} vs ${awayTeam} - ${date} | #FanVote`;
   };
 
   const handleWhatsAppShare = () => {
@@ -60,7 +60,7 @@ export function ShareButton({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'BestPlayer',
+          title: 'FanVote',
           text: text,
           url: url,
         });

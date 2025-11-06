@@ -341,24 +341,24 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         // Download image (with clean team names)
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = `bestplayer-${cleanTeamName(match.homeTeam)}-vs-${cleanTeamName(match.awayTeam)}.png`;
+        link.download = `fanvote-${cleanTeamName(match.homeTeam)}-vs-${cleanTeamName(match.awayTeam)}.png`;
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
 
         toast({
-          title: "Afbeelding gedownload!",
-          description: "Je kan de afbeelding nu delen op social media.",
+          title: "Image downloaded!",
+          description: "You can now share the image on social media.",
         });
       } else if (action === 'whatsapp') {
         // Share via WhatsApp with text
-        const text = `${match.homeTeam} ${match.homeScore ?? 0} - ${match.awayScore ?? 0} ${match.awayTeam}\n\nStem op de beste speler op BestPlayer!`;
+        const text = `${match.homeTeam} ${match.homeScore ?? 0} - ${match.awayScore ?? 0} ${match.awayTeam}\n\nVote for the best player on FanVote!`;
         const whatsappUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
         
         // Also download the image for manual sharing
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
-        link.download = `bestplayer-${cleanTeamName(match.homeTeam)}-vs-${cleanTeamName(match.awayTeam)}.png`;
+        link.download = `fanvote-${cleanTeamName(match.homeTeam)}-vs-${cleanTeamName(match.awayTeam)}.png`;
         link.href = url;
         link.click();
         URL.revokeObjectURL(url);
@@ -367,8 +367,8 @@ export function ShareImageButton({ match, rankings, variant = "outline", size = 
         window.open(whatsappUrl, '_blank');
 
         toast({
-          title: "Afbeelding gedownload!",
-          description: "De afbeelding is gedownload. Upload deze in WhatsApp om te delen.",
+          title: "Image downloaded!",
+          description: "The image has been downloaded. Upload it in WhatsApp to share.",
         });
       }
     } catch (error) {
