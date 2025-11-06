@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Menu, LogIn, LogOut, User, Newspaper, Trophy } from "lucide-react";
+import { Menu, LogIn, LogOut, User, Newspaper } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -69,12 +69,6 @@ export default function Header() {
               <Link href="/add-match" data-testid="link-add-match">
                 <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide">
                   {t("match.addMatch")}
-                </Button>
-              </Link>
-              <Link href="/predictions" data-testid="link-predictions">
-                <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide flex items-center gap-2">
-                  <Trophy className="h-4 w-4" />
-                  Predictions
                 </Button>
               </Link>
               <Button variant="ghost" className="text-white/90 hover:text-white hover:bg-white/10 uppercase tracking-wide" data-testid="link-blog">

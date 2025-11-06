@@ -15,6 +15,8 @@ export const matches = pgTable("matches", {
   status: text("status").notNull().default("upcoming"),
   homeScore: integer("home_score").default(0),
   awayScore: integer("away_score").default(0),
+  halftimeHomeScore: integer("halftime_home_score"),
+  halftimeAwayScore: integer("halftime_away_score"),
   gender: text("gender").notNull().default("male"),
   matchFormat: text("match_format").notNull().default("11v11"),
   firstHalfDuration: integer("first_half_duration").default(45),
@@ -221,6 +223,49 @@ export const matchLocks = pgTable("match_locks", {
   unlockedAt: timestamp("unlocked_at"),
 });
 
+// Match prizes - prizes that can be won per match (max 5)
+export const matchPrizes = pgTable("match_prizes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  position: integer("position").notNull(),
+  title: text("title").notNull(),
+  description: text("description"),
+  createdAt: timestamp("created_at").defaultNow(),
+}, (table) => ({
+  uniqueMatchPosition: uniqueIndex("unique_match_prize_position").on(table.matchId, table.position),
+}));
+
+// Match participants - tracks which users participate and which events they've completed
+export const matchParticipants = pgTable("match_participants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  completedHalftimePrediction: integer("completed_halftime_prediction").notNull().default(0),
+  completedFinalPrediction: integer("completed_final_prediction").notNull().default(0),
+  completedFirstGoalMinute: integer("completed_first_goal_minute").notNull().default(0),
+  completedFirstGoalScorer: integer("completed_first_goal_scorer").notNull().default(0),
+  completedBestPlayerVote: integer("completed_best_player_vote").notNull().default(0),
+  completedBestGoalVote: integer("completed_best_goal_vote").notNull().default(0),
+  totalPoints: integer("total_points").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+}, (table) => ({
+  uniqueUserMatch: uniqueIndex("unique_participant_user_match").on(table.userId, table.matchId),
+}));
+
+// Match leaderboard - top 5 participants with scores for each match
+export const matchLeaderboard = pgTable("match_leaderboard", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  matchId: varchar("match_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  position: integer("position").notNull(),
+  points: integer("points").notNull(),
+  completedAllEvents: integer("completed_all_events").notNull(),
+  calculatedAt: timestamp("calculated_at").defaultNow(),
+}, (table) => ({
+  uniqueMatchPosition: uniqueIndex("unique_match_leaderboard_position").on(table.matchId, table.position),
+}));
+
 export const insertMatchSchema = createInsertSchema(matches).omit({ id: true, createdAt: true }).extend({
   matchDateTime: z.coerce.date().nullable().optional(),
   gender: z.enum(["male", "female"]).optional().default("male"),
@@ -275,6 +320,13 @@ export const insertInviteSchema = createInsertSchema(invites).omit({ id: true, c
 export const insertAuditLogSchema = createInsertSchema(auditLog).omit({ id: true, createdAt: true });
 export const insertMatchLockSchema = createInsertSchema(matchLocks).omit({ id: true });
 export const updateMatchLockSchema = insertMatchLockSchema.partial();
+export const insertMatchPrizeSchema = createInsertSchema(matchPrizes).omit({ id: true, createdAt: true }).extend({
+  position: z.number().min(1).max(5),
+  title: z.string().min(1).max(100),
+  description: z.string().max(500).nullable().optional(),
+});
+export const insertMatchParticipantSchema = createInsertSchema(matchParticipants).omit({ id: true, createdAt: true, updatedAt: true, totalPoints: true });
+export const insertMatchLeaderboardSchema = createInsertSchema(matchLeaderboard).omit({ id: true, calculatedAt: true });
 export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, updatedAt: true });
 export const registerUserSchema = insertUserSchema.extend({
   email: z.string().email(),
@@ -339,6 +391,18 @@ export type AuditLog = typeof auditLog.$inferSelect;
 export type InsertMatchLock = z.infer<typeof insertMatchLockSchema>;
 export type UpdateMatchLock = z.infer<typeof updateMatchLockSchema>;
 export type MatchLock = typeof matchLocks.$inferSelect;
+
+// Match prize types
+export type InsertMatchPrize = z.infer<typeof insertMatchPrizeSchema>;
+export type MatchPrize = typeof matchPrizes.$inferSelect;
+
+// Match participant types
+export type InsertMatchParticipant = z.infer<typeof insertMatchParticipantSchema>;
+export type MatchParticipant = typeof matchParticipants.$inferSelect;
+
+// Match leaderboard types
+export type InsertMatchLeaderboard = z.infer<typeof insertMatchLeaderboardSchema>;
+export type MatchLeaderboard = typeof matchLeaderboard.$inferSelect;
 
 // User types (Email/Password Authentication)
 export type InsertUser = z.infer<typeof insertUserSchema>;

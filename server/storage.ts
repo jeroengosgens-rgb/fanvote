@@ -41,6 +41,12 @@ import {
   type MatchLock,
   type InsertMatchLock,
   type UpdateMatchLock,
+  type MatchPrize,
+  type InsertMatchPrize,
+  type MatchParticipant,
+  type InsertMatchParticipant,
+  type MatchLeaderboard,
+  type InsertMatchLeaderboard,
   matches,
   players,
   sponsors,
@@ -57,7 +63,10 @@ import {
   matchRoles,
   invites,
   auditLog,
-  matchLocks
+  matchLocks,
+  matchPrizes,
+  matchParticipants,
+  matchLeaderboard
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { drizzle } from "drizzle-orm/neon-http";
@@ -173,6 +182,23 @@ export interface IStorage {
   getMatchLock(matchId: string): Promise<MatchLock | undefined>;
   createMatchLock(lock: InsertMatchLock): Promise<MatchLock>;
   updateMatchLock(matchId: string, lock: UpdateMatchLock): Promise<MatchLock | undefined>;
+  
+  // Match Prizes
+  getPrizesByMatch(matchId: string): Promise<MatchPrize[]>;
+  createPrize(prize: InsertMatchPrize): Promise<MatchPrize>;
+  updatePrize(id: string, prize: Partial<InsertMatchPrize>): Promise<MatchPrize | undefined>;
+  deletePrize(id: string): Promise<boolean>;
+  deleteAllPrizesByMatch(matchId: string): Promise<void>;
+  
+  // Match Participants
+  getParticipantByUserAndMatch(userId: string, matchId: string): Promise<MatchParticipant | undefined>;
+  getParticipantsByMatch(matchId: string): Promise<MatchParticipant[]>;
+  createParticipant(participant: InsertMatchParticipant): Promise<MatchParticipant>;
+  updateParticipant(userId: string, matchId: string, updates: Partial<MatchParticipant>): Promise<MatchParticipant | undefined>;
+  
+  // Match Leaderboard
+  getLeaderboardByMatch(matchId: string): Promise<MatchLeaderboard[]>;
+  updateLeaderboard(matchId: string, entries: InsertMatchLeaderboard[]): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -601,6 +627,45 @@ export class MemStorage implements IStorage {
   }
   async updateMatchLock(_matchId: string, _lock: UpdateMatchLock): Promise<MatchLock | undefined> {
     throw new Error("MemStorage match lock methods not implemented. Use DbStorage.");
+  }
+
+  // Match Prizes (not implemented - use DbStorage)
+  async getPrizesByMatch(_matchId: string): Promise<MatchPrize[]> {
+    throw new Error("MemStorage match prize methods not implemented. Use DbStorage.");
+  }
+  async createPrize(_prize: InsertMatchPrize): Promise<MatchPrize> {
+    throw new Error("MemStorage match prize methods not implemented. Use DbStorage.");
+  }
+  async updatePrize(_id: string, _prize: Partial<InsertMatchPrize>): Promise<MatchPrize | undefined> {
+    throw new Error("MemStorage match prize methods not implemented. Use DbStorage.");
+  }
+  async deletePrize(_id: string): Promise<boolean> {
+    throw new Error("MemStorage match prize methods not implemented. Use DbStorage.");
+  }
+  async deleteAllPrizesByMatch(_matchId: string): Promise<void> {
+    throw new Error("MemStorage match prize methods not implemented. Use DbStorage.");
+  }
+
+  // Match Participants (not implemented - use DbStorage)
+  async getParticipantByUserAndMatch(_userId: string, _matchId: string): Promise<MatchParticipant | undefined> {
+    throw new Error("MemStorage match participant methods not implemented. Use DbStorage.");
+  }
+  async getParticipantsByMatch(_matchId: string): Promise<MatchParticipant[]> {
+    throw new Error("MemStorage match participant methods not implemented. Use DbStorage.");
+  }
+  async createParticipant(_participant: InsertMatchParticipant): Promise<MatchParticipant> {
+    throw new Error("MemStorage match participant methods not implemented. Use DbStorage.");
+  }
+  async updateParticipant(_userId: string, _matchId: string, _updates: Partial<MatchParticipant>): Promise<MatchParticipant | undefined> {
+    throw new Error("MemStorage match participant methods not implemented. Use DbStorage.");
+  }
+
+  // Match Leaderboard (not implemented - use DbStorage)
+  async getLeaderboardByMatch(_matchId: string): Promise<MatchLeaderboard[]> {
+    throw new Error("MemStorage match leaderboard methods not implemented. Use DbStorage.");
+  }
+  async updateLeaderboard(_matchId: string, _entries: InsertMatchLeaderboard[]): Promise<void> {
+    throw new Error("MemStorage match leaderboard methods not implemented. Use DbStorage.");
   }
 }
 
@@ -1093,6 +1158,72 @@ export class DbStorage implements IStorage {
       .where(eq(matchLocks.matchId, matchId))
       .returning();
     return results[0];
+  }
+
+  // Match Prizes
+  async getPrizesByMatch(matchId: string): Promise<MatchPrize[]> {
+    return await this.db.select().from(matchPrizes).where(eq(matchPrizes.matchId, matchId)).orderBy(asc(matchPrizes.position));
+  }
+
+  async createPrize(prize: InsertMatchPrize): Promise<MatchPrize> {
+    const results = await this.db.insert(matchPrizes).values(prize).returning();
+    return results[0];
+  }
+
+  async updatePrize(id: string, prize: Partial<InsertMatchPrize>): Promise<MatchPrize | undefined> {
+    const results = await this.db.update(matchPrizes)
+      .set(prize)
+      .where(eq(matchPrizes.id, id))
+      .returning();
+    return results[0];
+  }
+
+  async deletePrize(id: string): Promise<boolean> {
+    const result = await this.db.delete(matchPrizes).where(eq(matchPrizes.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async deleteAllPrizesByMatch(matchId: string): Promise<void> {
+    await this.db.delete(matchPrizes).where(eq(matchPrizes.matchId, matchId));
+  }
+
+  // Match Participants
+  async getParticipantByUserAndMatch(userId: string, matchId: string): Promise<MatchParticipant | undefined> {
+    const results = await this.db.select().from(matchParticipants)
+      .where(and(eq(matchParticipants.userId, userId), eq(matchParticipants.matchId, matchId)));
+    return results[0];
+  }
+
+  async getParticipantsByMatch(matchId: string): Promise<MatchParticipant[]> {
+    return await this.db.select().from(matchParticipants).where(eq(matchParticipants.matchId, matchId));
+  }
+
+  async createParticipant(participant: InsertMatchParticipant): Promise<MatchParticipant> {
+    const results = await this.db.insert(matchParticipants).values(participant).returning();
+    return results[0];
+  }
+
+  async updateParticipant(userId: string, matchId: string, updates: Partial<MatchParticipant>): Promise<MatchParticipant | undefined> {
+    const results = await this.db.update(matchParticipants)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(and(eq(matchParticipants.userId, userId), eq(matchParticipants.matchId, matchId)))
+      .returning();
+    return results[0];
+  }
+
+  // Match Leaderboard
+  async getLeaderboardByMatch(matchId: string): Promise<MatchLeaderboard[]> {
+    return await this.db.select().from(matchLeaderboard)
+      .where(eq(matchLeaderboard.matchId, matchId))
+      .orderBy(asc(matchLeaderboard.position));
+  }
+
+  async updateLeaderboard(matchId: string, entries: InsertMatchLeaderboard[]): Promise<void> {
+    await this.db.delete(matchLeaderboard).where(eq(matchLeaderboard.matchId, matchId));
+    
+    if (entries.length > 0) {
+      await this.db.insert(matchLeaderboard).values(entries);
+    }
   }
 }
 

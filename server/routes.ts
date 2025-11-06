@@ -1589,6 +1589,151 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get prizes for a match
+  app.get("/api/matches/:id/prizes", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const prizes = await storage.getPrizesByMatch(id);
+      res.json(prizes);
+    } catch (error) {
+      console.error("Error fetching prizes:", error);
+      res.status(500).json({ error: "Failed to fetch prizes" });
+    }
+  });
+
+  // Create/update prizes for a match (moderators only)
+  app.post("/api/matches/:id/prizes", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = getUserId(req.user);
+      const prizes = req.body.prizes as Array<{ position: number; title: string; description?: string }>;
+
+      if (!await canManageTimeline(userId, id)) {
+        return res.status(403).json({ error: "Only moderators can manage prizes" });
+      }
+
+      if (!Array.isArray(prizes) || prizes.length > 5) {
+        return res.status(400).json({ error: "Must provide 1-5 prizes" });
+      }
+
+      await storage.deleteAllPrizesByMatch(id);
+
+      const created = [];
+      for (const prize of prizes) {
+        const result = await storage.createPrize({
+          matchId: id,
+          position: prize.position,
+          title: prize.title,
+          description: prize.description || null,
+        });
+        created.push(result);
+      }
+
+      res.json(created);
+    } catch (error) {
+      console.error("Error saving prizes:", error);
+      res.status(500).json({ error: "Failed to save prizes" });
+    }
+  });
+
+  // Get leaderboard for a match
+  app.get("/api/matches/:id/leaderboard", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const leaderboard = await storage.getLeaderboardByMatch(id);
+      
+      const withUserInfo = await Promise.all(
+        leaderboard.map(async (entry) => {
+          const user = await storage.getUserById(entry.userId);
+          return {
+            ...entry,
+            userName: user ? `${user.firstName} ${user.lastName}` : "Unknown User",
+            userEmail: user?.email,
+          };
+        })
+      );
+      
+      res.json(withUserInfo);
+    } catch (error) {
+      console.error("Error fetching leaderboard:", error);
+      res.status(500).json({ error: "Failed to fetch leaderboard" });
+    }
+  });
+
+  // Calculate/recalculate leaderboard for a match
+  app.post("/api/matches/:id/leaderboard/calculate", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = getUserId(req.user);
+
+      if (!await canManageTimeline(userId, id)) {
+        return res.status(403).json({ error: "Only moderators can recalculate leaderboard" });
+      }
+
+      const match = await storage.getMatch(id);
+      if (!match) {
+        return res.status(404).json({ error: "Match not found" });
+      }
+
+      const participants = await storage.getParticipantsByMatch(id);
+      const eligibleParticipants = participants.filter(p => 
+        p.completedHalftimePrediction === 1 &&
+        p.completedFinalPrediction === 1 &&
+        p.completedFirstGoalMinute === 1 &&
+        p.completedFirstGoalScorer === 1 &&
+        p.completedBestPlayerVote === 1 &&
+        p.completedBestGoalVote === 1
+      );
+
+      const sorted = eligibleParticipants
+        .sort((a, b) => b.totalPoints - a.totalPoints)
+        .slice(0, 5);
+
+      const leaderboardEntries = sorted.map((p, index) => ({
+        matchId: id,
+        userId: p.userId,
+        position: index + 1,
+        points: p.totalPoints,
+        completedAllEvents: 1,
+      }));
+
+      await storage.updateLeaderboard(id, leaderboardEntries);
+
+      res.json({ success: true, topFive: leaderboardEntries });
+    } catch (error) {
+      console.error("Error calculating leaderboard:", error);
+      res.status(500).json({ error: "Failed to calculate leaderboard" });
+    }
+  });
+
+  // Get participant status for current user and match
+  app.get("/api/matches/:id/participation", isAuthenticated, async (req: any, res) => {
+    try {
+      const { id } = req.params;
+      const userId = getUserId(req.user);
+
+      let participant = await storage.getParticipantByUserAndMatch(userId, id);
+      
+      if (!participant) {
+        participant = await storage.createParticipant({
+          userId,
+          matchId: id,
+          completedHalftimePrediction: 0,
+          completedFinalPrediction: 0,
+          completedFirstGoalMinute: 0,
+          completedFirstGoalScorer: 0,
+          completedBestPlayerVote: 0,
+          completedBestGoalVote: 0,
+        });
+      }
+
+      res.json(participant);
+    } catch (error) {
+      console.error("Error fetching participation:", error);
+      res.status(500).json({ error: "Failed to fetch participation status" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
