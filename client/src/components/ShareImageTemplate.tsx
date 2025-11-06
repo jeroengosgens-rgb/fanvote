@@ -31,13 +31,13 @@ export function ShareImageTemplate({ match, rankings }: ShareImageTemplateProps)
         height: '1080px'
       }}
     >
-      {/* BestPlayers Logo - Top Left */}
+      {/* FanVote Logo - Top Left */}
       <div className="absolute top-12 left-12">
         <div className="flex items-center gap-4">
-          <img src={appLogo} alt="BestPlayer" className="h-16 w-16 rounded-full object-cover" />
+          <img src={appLogo} alt="FanVote" className="h-16 w-16 rounded-full object-cover" />
           <div>
-            <h1 className="text-3xl font-bold text-white">BESTPLAYER</h1>
-            <p className="text-base text-white/90 font-medium">Vote for the Best</p>
+            <h1 className="text-3xl font-bold text-white">FANVOTE</h1>
+            <p className="text-base text-white/90 font-medium">Vote & Predict</p>
           </div>
         </div>
       </div>

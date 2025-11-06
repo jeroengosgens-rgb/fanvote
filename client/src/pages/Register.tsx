@@ -35,7 +35,7 @@ export default function Register() {
       queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
       toast({
         title: t("auth.registerSuccess") || "Registration successful",
-        description: t("auth.welcomeMessage") || "Welcome to BestPlayer!",
+        description: t("auth.welcomeMessage") || "Welcome to FanVote!",
       });
       navigate("/");
     },

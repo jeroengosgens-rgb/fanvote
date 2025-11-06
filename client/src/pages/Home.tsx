@@ -250,7 +250,7 @@ export default function Home() {
               <div className="inline-block">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="h-1 w-12 bg-white rounded-full" />
-                  <span className="text-xl font-bold tracking-wider text-white uppercase">BestPlayer Platform</span>
+                  <span className="text-xl font-bold tracking-wider text-white uppercase">FanVote Platform</span>
                   <div className="h-1 w-12 bg-white rounded-full" />
                 </div>
               </div>

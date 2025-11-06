@@ -1,7 +1,7 @@
-# BestPlayer - Football Player Rating Platform
+# FanVote - Vote & Predict Football Matches
 
 ## Overview
-BestPlayer is a football player rating application designed for users to vote for the best players in matches, featuring real-time rankings in English. Inspired by sports platforms like FotMob and ESPN, it boasts a mobile-first design and integrates sponsor promotions. The platform aims to provide an engaging experience for football enthusiasts, built with a modern tech stack to ensure scalability and a rich user interface.
+FanVote is a football engagement platform designed for fans to vote for the best players in matches and predict match outcomes, featuring real-time rankings and predictions leaderboard in English. Inspired by sports platforms like FotMob and ESPN, it boasts a mobile-first design and integrates sponsor promotions. The platform aims to provide an engaging experience for football enthusiasts with voting, predictions, and social sharing features, built with a modern tech stack to ensure scalability and a rich user interface.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.

@@ -51,8 +51,8 @@ export default function Header() {
         <div className="flex items-center h-16 gap-4">
           <Link href="/" data-testid="link-home">
             <div className="flex items-center gap-3 hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
-              <img src={appLogo} alt="BestPlayer" className="h-10 w-10 rounded-full" />
-              <span className="text-2xl font-bold text-white hidden sm:inline">BESTPLAYER</span>
+              <img src={appLogo} alt="FanVote" className="h-10 w-10 rounded-full" />
+              <span className="text-2xl font-bold text-white hidden sm:inline">FANVOTE</span>
             </div>
           </Link>
 
