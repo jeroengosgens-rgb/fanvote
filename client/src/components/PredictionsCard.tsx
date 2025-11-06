@@ -101,45 +101,26 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
     return null;
   }
 
-  if (!user) {
-    return (
-      <Card data-testid="card-predictions">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-primary" />
-            Match Predictions
-            {predictionStats && predictionStats.total > 0 && (
-              <span className="text-sm font-normal text-muted-foreground">
-                ({predictionStats.total} {predictionStats.total === 1 ? "prediction" : "predictions"})
-              </span>
-            )}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-lg p-6 text-center space-y-3">
-            <div className="flex justify-center">
-              <Lock className="h-12 w-12 text-amber-500" />
-            </div>
-            <h3 className="font-semibold text-lg">Login Required</h3>
-            <p className="text-sm text-muted-foreground">
-              {matchStarted 
-                ? "Login to view predictions and see how others predicted this match"
-                : "Login to make your prediction for this match and compete on the leaderboard"}
-            </p>
-            <Button 
-              variant="default" 
-              className="gap-2"
-              onClick={() => window.location.href = "/api/login"}
-              data-testid="button-login-predictions"
-            >
-              <LogIn className="h-4 w-4" />
-              Login to Predict
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+  // Calculate aggregate stats from all predictions
+  const aggregateStats = predictionStats && predictionStats.predictions.length > 0 ? {
+    avgHalftimeHome: Math.round(predictionStats.predictions.filter(p => p.halftimeScoreHome !== null).reduce((sum, p) => sum + (p.halftimeScoreHome || 0), 0) / predictionStats.predictions.filter(p => p.halftimeScoreHome !== null).length * 10) / 10,
+    avgHalftimeAway: Math.round(predictionStats.predictions.filter(p => p.halftimeScoreAway !== null).reduce((sum, p) => sum + (p.halftimeScoreAway || 0), 0) / predictionStats.predictions.filter(p => p.halftimeScoreAway !== null).length * 10) / 10,
+    avgFinalHome: Math.round(predictionStats.predictions.filter(p => p.finalScoreHome !== null).reduce((sum, p) => sum + (p.finalScoreHome || 0), 0) / predictionStats.predictions.filter(p => p.finalScoreHome !== null).length * 10) / 10,
+    avgFinalAway: Math.round(predictionStats.predictions.filter(p => p.finalScoreAway !== null).reduce((sum, p) => sum + (p.finalScoreAway || 0), 0) / predictionStats.predictions.filter(p => p.finalScoreAway !== null).length * 10) / 10,
+    popularScorer: predictionStats.predictions.filter(p => p.firstGoalScorer).reduce((acc, p) => {
+      const scorer = p.firstGoalScorer!;
+      acc[scorer] = (acc[scorer] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>),
+    popularTeam: predictionStats.predictions.filter(p => p.firstScoringTeam).reduce((acc, p) => {
+      const team = p.firstScoringTeam!;
+      acc[team] = (acc[team] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>)
+  } : null;
+
+  const mostPopularScorer = aggregateStats ? Object.entries(aggregateStats.popularScorer).sort((a, b) => b[1] - a[1])[0]?.[0] : null;
+  const mostPopularTeam = aggregateStats ? Object.entries(aggregateStats.popularTeam).sort((a, b) => b[1] - a[1])[0]?.[0] : null;
 
   return (
     <Card data-testid="card-predictions">
@@ -156,8 +137,49 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
       </CardHeader>
 
       <CardContent>
-        {matchStarted ? (
-          <div className="space-y-4">
+        <div className="space-y-4">
+          {/* Show aggregate stats if available */}
+          {aggregateStats && predictionStats && predictionStats.total > 0 && (
+            <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-lg p-4">
+              <h3 className="font-semibold mb-3 flex items-center gap-2">
+                <TrendingUp className="h-4 w-4" />
+                Community Predictions ({predictionStats.total} {predictionStats.total === 1 ? "prediction" : "predictions"})
+              </h3>
+              
+              <div className="space-y-2 text-sm">
+                {!isNaN(aggregateStats.avgHalftimeHome) && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Average Halftime:</span>
+                    <span className="font-medium">{aggregateStats.avgHalftimeHome} - {aggregateStats.avgHalftimeAway}</span>
+                  </div>
+                )}
+                
+                {!isNaN(aggregateStats.avgFinalHome) && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Average Final Score:</span>
+                    <span className="font-medium">{aggregateStats.avgFinalHome} - {aggregateStats.avgFinalAway}</span>
+                  </div>
+                )}
+                
+                {mostPopularScorer && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Most Predicted Scorer:</span>
+                    <span className="font-medium">{mostPopularScorer}</span>
+                  </div>
+                )}
+                
+                {mostPopularTeam && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Most Predicted Team:</span>
+                    <span className="font-medium">{mostPopularTeam === 'home' ? match.homeTeam : match.awayTeam}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Show user's own prediction if logged in and has predicted */}
+          {user && userPrediction && (
             <div className="bg-gradient-to-r from-primary/10 to-blue-500/10 border border-primary/20 rounded-lg p-4">
               <h3 className="font-semibold mb-3 flex items-center gap-2">
                 <Target className="h-4 w-4" />
@@ -165,35 +187,35 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
               </h3>
               
               <div className="space-y-2 text-sm">
-                {userPrediction && userPrediction.halftimeScoreHome !== null && userPrediction.halftimeScoreAway !== null && (
+                {userPrediction.halftimeScoreHome !== null && userPrediction.halftimeScoreAway !== null && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Halftime Score:</span>
                     <span className="font-medium">{userPrediction.halftimeScoreHome} - {userPrediction.halftimeScoreAway}</span>
                   </div>
                 )}
                 
-                {userPrediction && userPrediction.finalScoreHome !== null && userPrediction.finalScoreAway !== null && (
+                {userPrediction.finalScoreHome !== null && userPrediction.finalScoreAway !== null && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Final Score:</span>
                     <span className="font-medium">{userPrediction.finalScoreHome} - {userPrediction.finalScoreAway}</span>
                   </div>
                 )}
                 
-                {userPrediction?.firstGoalMinute && (
+                {userPrediction.firstGoalMinute && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">First Goal Minute:</span>
                     <span className="font-medium">{userPrediction.firstGoalMinute}'</span>
                   </div>
                 )}
                 
-                {userPrediction?.firstGoalScorer && (
+                {userPrediction.firstGoalScorer && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">First Scorer:</span>
                     <span className="font-medium">{userPrediction.firstGoalScorer}</span>
                   </div>
                 )}
                 
-                {userPrediction?.firstScoringTeam && (
+                {userPrediction.firstScoringTeam && (
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">First Scoring Team:</span>
                     <span className="font-medium">{userPrediction.firstScoringTeam === 'home' ? match.homeTeam : match.awayTeam}</span>
@@ -201,13 +223,12 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
                 )}
               </div>
             </div>
+          )}
 
-            <div className="text-sm text-muted-foreground text-center">
-              Predictions are locked once the match starts. Good luck!
-            </div>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Show form or login prompt based on match status and user auth */}
+          {!matchStarted && (
+            user ? (
+              <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
                 <div>
@@ -311,20 +332,47 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
               </div>
             </div>
 
-            <Button 
-              type="submit" 
-              className="w-full" 
-              disabled={savePredictionMutation.isPending}
-              data-testid="button-save-prediction"
-            >
-              {savePredictionMutation.isPending ? "Saving..." : userPrediction ? "Update Prediction" : "Save Prediction"}
-            </Button>
+                <Button 
+                  type="submit" 
+                  className="w-full" 
+                  disabled={savePredictionMutation.isPending}
+                  data-testid="button-save-prediction"
+                >
+                  {savePredictionMutation.isPending ? "Saving..." : userPrediction ? "Update Prediction" : "Save Prediction"}
+                </Button>
 
-            <div className="text-xs text-muted-foreground text-center">
-              You can update your predictions until the match starts
+                <div className="text-xs text-muted-foreground text-center">
+                  You can update your predictions until the match starts
+                </div>
+              </form>
+            ) : (
+              <div className="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-lg p-6 text-center space-y-3">
+                <div className="flex justify-center">
+                  <Lock className="h-12 w-12 text-amber-500" />
+                </div>
+                <h3 className="font-semibold text-lg">Login to Predict</h3>
+                <p className="text-sm text-muted-foreground">
+                  Login to make your prediction and compete on the leaderboard
+                </p>
+                <Button 
+                  variant="default" 
+                  className="gap-2"
+                  onClick={() => window.location.href = "/api/login"}
+                  data-testid="button-login-predictions"
+                >
+                  <LogIn className="h-4 w-4" />
+                  Login to Predict
+                </Button>
+              </div>
+            )
+          )}
+
+          {matchStarted && (
+            <div className="text-sm text-muted-foreground text-center">
+              Predictions are locked once the match starts. {user ? "Good luck!" : "Login to see your prediction and compete!"}
             </div>
-          </form>
-        )}
+          )}
+        </div>
       </CardContent>
     </Card>
   );
