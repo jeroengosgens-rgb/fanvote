@@ -227,146 +227,136 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
             </div>
           )}
 
-          {/* Show form or login prompt based on match status and user auth */}
-          {!matchStarted && (
-            user ? (
-              <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+          {/* Show button or form based on match status and user auth */}
+          {!matchStarted && !user && (
+            <Button
+              onClick={() => window.location.href = "/api/login"}
+              className="w-full"
+              size="lg"
+              data-testid="button-make-prediction"
+            >
+              Make your Match Predictions
+            </Button>
+          )}
+
+          {!matchStarted && user && (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="halftime-home" className="text-xs">Halftime Score - {match.homeTeam}</Label>
+                    <Input
+                      id="halftime-home"
+                      type="number"
+                      min="0"
+                      max="99"
+                      value={halftimeScoreHome}
+                      onChange={(e) => setHalftimeScoreHome(e.target.value)}
+                      placeholder="0"
+                      data-testid="input-halftime-home"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="halftime-away" className="text-xs">Halftime Score - {match.awayTeam}</Label>
+                    <Input
+                      id="halftime-away"
+                      type="number"
+                      min="0"
+                      max="99"
+                      value={halftimeScoreAway}
+                      onChange={(e) => setHalftimeScoreAway(e.target.value)}
+                      placeholder="0"
+                      data-testid="input-halftime-away"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="final-home" className="text-xs">Final Score - {match.homeTeam}</Label>
+                    <Input
+                      id="final-home"
+                      type="number"
+                      min="0"
+                      max="99"
+                      value={finalScoreHome}
+                      onChange={(e) => setFinalScoreHome(e.target.value)}
+                      placeholder="0"
+                      data-testid="input-final-home"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="final-away" className="text-xs">Final Score - {match.awayTeam}</Label>
+                    <Input
+                      id="final-away"
+                      type="number"
+                      min="0"
+                      max="99"
+                      value={finalScoreAway}
+                      onChange={(e) => setFinalScoreAway(e.target.value)}
+                      placeholder="0"
+                      data-testid="input-final-away"
+                    />
+                  </div>
+                </div>
+
                 <div>
-                  <Label htmlFor="halftime-home" className="text-xs">Halftime Score - {match.homeTeam}</Label>
+                  <Label htmlFor="first-goal-minute" className="text-xs">First Goal Minute</Label>
                   <Input
-                    id="halftime-home"
+                    id="first-goal-minute"
                     type="number"
-                    min="0"
-                    max="99"
-                    value={halftimeScoreHome}
-                    onChange={(e) => setHalftimeScoreHome(e.target.value)}
-                    placeholder="0"
-                    data-testid="input-halftime-home"
+                    min="1"
+                    max="150"
+                    value={firstGoalMinute}
+                    onChange={(e) => setFirstGoalMinute(e.target.value)}
+                    placeholder="e.g., 23"
+                    data-testid="input-first-goal-minute"
                   />
                 </div>
+
                 <div>
-                  <Label htmlFor="halftime-away" className="text-xs">Halftime Score - {match.awayTeam}</Label>
-                  <Input
-                    id="halftime-away"
-                    type="number"
-                    min="0"
-                    max="99"
-                    value={halftimeScoreAway}
-                    onChange={(e) => setHalftimeScoreAway(e.target.value)}
-                    placeholder="0"
-                    data-testid="input-halftime-away"
-                  />
+                  <Label htmlFor="first-goal-scorer" className="text-xs">First Goal Scorer</Label>
+                  <Select value={firstGoalScorer} onValueChange={setFirstGoalScorer}>
+                    <SelectTrigger id="first-goal-scorer" data-testid="select-first-scorer">
+                      <SelectValue placeholder="Select player" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {players.map((player) => (
+                        <SelectItem key={player.id} value={player.name} data-testid={`option-scorer-${player.id}`}>
+                          {player.name} ({player.team === 'home' ? match.homeTeam : match.awayTeam})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <Label htmlFor="final-home" className="text-xs">Final Score - {match.homeTeam}</Label>
-                  <Input
-                    id="final-home"
-                    type="number"
-                    min="0"
-                    max="99"
-                    value={finalScoreHome}
-                    onChange={(e) => setFinalScoreHome(e.target.value)}
-                    placeholder="0"
-                    data-testid="input-final-home"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="final-away" className="text-xs">Final Score - {match.awayTeam}</Label>
-                  <Input
-                    id="final-away"
-                    type="number"
-                    min="0"
-                    max="99"
-                    value={finalScoreAway}
-                    onChange={(e) => setFinalScoreAway(e.target.value)}
-                    placeholder="0"
-                    data-testid="input-final-away"
-                  />
+                  <Label htmlFor="first-scoring-team" className="text-xs">First Scoring Team</Label>
+                  <Select value={firstScoringTeam} onValueChange={setFirstScoringTeam}>
+                    <SelectTrigger id="first-scoring-team" data-testid="select-first-team">
+                      <SelectValue placeholder="Select team" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="home" data-testid="option-team-home">{match.homeTeam}</SelectItem>
+                      <SelectItem value="away" data-testid="option-team-away">{match.awayTeam}</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
-              <div>
-                <Label htmlFor="first-goal-minute" className="text-xs">First Goal Minute</Label>
-                <Input
-                  id="first-goal-minute"
-                  type="number"
-                  min="1"
-                  max="150"
-                  value={firstGoalMinute}
-                  onChange={(e) => setFirstGoalMinute(e.target.value)}
-                  placeholder="e.g., 23"
-                  data-testid="input-first-goal-minute"
-                />
-              </div>
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={savePredictionMutation.isPending}
+                data-testid="button-save-prediction"
+              >
+                {savePredictionMutation.isPending ? "Saving..." : userPrediction ? "Update Prediction" : "Save Prediction"}
+              </Button>
 
-              <div>
-                <Label htmlFor="first-goal-scorer" className="text-xs">First Goal Scorer</Label>
-                <Select value={firstGoalScorer} onValueChange={setFirstGoalScorer}>
-                  <SelectTrigger id="first-goal-scorer" data-testid="select-first-scorer">
-                    <SelectValue placeholder="Select player" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {players.map((player) => (
-                      <SelectItem key={player.id} value={player.name} data-testid={`option-scorer-${player.id}`}>
-                        {player.name} ({player.team === 'home' ? match.homeTeam : match.awayTeam})
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+              <div className="text-xs text-muted-foreground text-center">
+                You can update your predictions until the match starts
               </div>
-
-              <div>
-                <Label htmlFor="first-scoring-team" className="text-xs">First Scoring Team</Label>
-                <Select value={firstScoringTeam} onValueChange={setFirstScoringTeam}>
-                  <SelectTrigger id="first-scoring-team" data-testid="select-first-team">
-                    <SelectValue placeholder="Select team" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="home" data-testid="option-team-home">{match.homeTeam}</SelectItem>
-                    <SelectItem value="away" data-testid="option-team-away">{match.awayTeam}</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-                <Button 
-                  type="submit" 
-                  className="w-full" 
-                  disabled={savePredictionMutation.isPending}
-                  data-testid="button-save-prediction"
-                >
-                  {savePredictionMutation.isPending ? "Saving..." : userPrediction ? "Update Prediction" : "Save Prediction"}
-                </Button>
-
-                <div className="text-xs text-muted-foreground text-center">
-                  You can update your predictions until the match starts
-                </div>
-              </form>
-            ) : (
-              <div className="bg-gradient-to-r from-primary/10 to-blue-500/10 border border-primary/20 rounded-lg p-6 text-center space-y-3">
-                <div className="flex justify-center">
-                  <Lock className="h-12 w-12 text-primary" />
-                </div>
-                <h3 className="font-semibold text-lg">Login to Predict</h3>
-                <p className="text-sm text-muted-foreground">
-                  Login to make your prediction and compete on the leaderboard
-                </p>
-                <Button 
-                  variant="default" 
-                  className="gap-2"
-                  onClick={() => window.location.href = "/api/login"}
-                  data-testid="button-login-predictions"
-                >
-                  <LogIn className="h-4 w-4" />
-                  Login to Predict
-                </Button>
-              </div>
-            )
+            </form>
           )}
 
           {matchStarted && (
