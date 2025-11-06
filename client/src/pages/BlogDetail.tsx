@@ -190,7 +190,14 @@ export default function BlogDetail() {
               <div 
                 className="prose prose-lg max-w-none dark:prose-invert"
                 data-testid="text-post-content"
-                dangerouslySetInnerHTML={{ __html: post.content }}
+                dangerouslySetInnerHTML={{ 
+                  __html: post.content
+                    .split('\n\n')
+                    .map(para => para.trim())
+                    .filter(para => para.length > 0)
+                    .map(para => `<p>${para.replace(/\n/g, '<br>')}</p>`)
+                    .join('') 
+                }}
               />
             </CardContent>
           </Card>
