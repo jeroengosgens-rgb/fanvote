@@ -27,6 +27,11 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
   const { t } = useLanguage();
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
 
+  // Check if user is authenticated
+  const { data: user } = useQuery<{ id: string; role: string }>({
+    queryKey: ["/api/auth/user"],
+  });
+
   // Get or create persistent session ID
   const getSessionId = () => {
     let sessionId = localStorage.getItem('bestplayer-session-id');
@@ -228,6 +233,19 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
               )}
             </div>
           </div>
+        </div>
+      ) : !user ? (
+        <div className="bg-muted/50 rounded-lg p-6 text-center">
+          <p className="text-sm text-muted-foreground mb-3">
+            Please log in to vote for Goal of the Match
+          </p>
+          <Button
+            variant="default"
+            onClick={() => window.location.href = '/login'}
+            data-testid="button-login-to-vote"
+          >
+            Log In
+          </Button>
         </div>
       ) : votingOpen ? (
         <div className="space-y-4">
