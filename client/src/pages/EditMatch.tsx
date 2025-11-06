@@ -59,32 +59,32 @@ export default function EditMatch() {
 
   const sponsorLogoInputRef = useRef<HTMLInputElement>(null);
 
-  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
-  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Keeper", jerseyNumber: "", isStarting: 1 });
+  const [newHomePlayer, setNewHomePlayer] = useState({ name: "", position: "GK - Goalkeeper", jerseyNumber: "", isStarting: 1 });
+  const [newAwayPlayer, setNewAwayPlayer] = useState({ name: "", position: "GK - Goalkeeper", jerseyNumber: "", isStarting: 1 });
   const [newSponsor, setNewSponsor] = useState({ name: "", logo: "" });
   const [editingPlayer, setEditingPlayer] = useState<string | null>(null);
   const [editPlayerData, setEditPlayerData] = useState({ name: "", position: "", jerseyNumber: "" });
 
   const positions = [
-    "GK - Keeper",
-    "RB - Rechtsback",
-    "RCB - Rechtse centrale verdediger",
-    "LCB - Linkse centrale verdediger",
-    "LB - Linksback",
-    "RWB - Rechtse wingback",
-    "LWB - Linkse wingback",
-    "CDM - Verdedigende middenvelder",
-    "CM - Centrale middenvelder",
-    "CAM - Aanvallende middenvelder",
-    "RM - Rechtshalf",
-    "LM - Linkshalf",
+    "GK - Goalkeeper",
+    "RB - Right Back",
+    "RCB - Right Center Back",
+    "LCB - Left Center Back",
+    "LB - Left Back",
+    "RWB - Right Wing Back",
+    "LWB - Left Wing Back",
+    "CDM - Defensive Midfielder",
+    "CM - Central Midfielder",
+    "CAM - Attacking Midfielder",
+    "RM - Right Midfielder",
+    "LM - Left Midfielder",
     "Regista",
-    "Box-to-box middenvelder",
-    "RW - Rechtsbuiten",
-    "LW - Linksbuiten",
-    "SS - Schaduwspits",
-    "ST - Spits",
-    "Valse 9",
+    "Box-to-box Midfielder",
+    "RW - Right Winger",
+    "LW - Left Winger",
+    "SS - Second Striker",
+    "ST - Striker",
+    "False 9",
     "Sweeper / Libero",
   ];
 

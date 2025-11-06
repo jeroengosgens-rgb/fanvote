@@ -274,10 +274,6 @@ export default function MatchCard({ match, playerCount, topPlayers = [], goalSco
           ) : (
             <Button 
               className="w-full" 
-              onClick={(e) => {
-                e.preventDefault();
-                onVoteClick();
-              }}
               data-testid={`button-vote-${match.id}`}
             >
               {t("match.voteNow")}
