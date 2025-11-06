@@ -332,15 +332,15 @@ export default function MatchDetail() {
               <div className="p-4 space-y-6">
                 <MatchTimeline matchId={match.id} />
                 {permissions?.canManageTimeline && <TimelineAdmin matchId={match.id} />}
+                
+                {/* Goal of the Match Voting - shown under timeline events */}
+                <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
               </div>
             </CollapsibleContent>
           </Collapsible>
 
           {/* Match Predictions */}
           <PredictionsCard match={match} players={players} user={user} />
-
-          {/* Goal of the Match Voting */}
-          <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
 
           {/* Prize Cabinet */}
           <PrizeCabinet matchId={match.id} />
