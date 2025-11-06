@@ -1681,17 +1681,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { id } = req.params;
       const userId = getUserId(req.user);
-      const prizes = req.body.prizes as Array<{ position: number; title: string; description?: string }>;
 
       if (!await canManageTimeline(userId, id)) {
         return res.status(403).json({ error: "Only moderators can manage prizes" });
       }
 
+      // Handle both single prize and array of prizes
+      const isSinglePrize = req.body.position !== undefined;
+      const prizes = isSinglePrize ? [req.body] : req.body.prizes;
+
       if (!Array.isArray(prizes) || prizes.length > 5) {
         return res.status(400).json({ error: "Must provide 1-5 prizes" });
       }
 
-      await storage.deleteAllPrizesByMatch(id);
+      // For single prize update, only delete/update that specific position
+      if (isSinglePrize) {
+        const position = req.body.position;
+        const existingPrizes = await storage.getPrizesByMatch(id);
+        const existingPrize = existingPrizes.find(p => p.position === position);
+        
+        if (existingPrize && !existingPrize.id.startsWith('default-')) {
+          await storage.deletePrize(existingPrize.id);
+        }
+      } else {
+        // Bulk update - delete all existing prizes
+        await storage.deleteAllPrizesByMatch(id);
+      }
 
       const created = [];
       for (const prize of prizes) {
@@ -1700,11 +1715,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           position: prize.position,
           title: prize.title,
           description: prize.description || null,
+          image: prize.image || null,
         });
         created.push(result);
       }
 
-      res.json(created);
+      res.json(isSinglePrize ? created[0] : created);
     } catch (error) {
       console.error("Error saving prizes:", error);
       res.status(500).json({ error: "Failed to save prizes" });
