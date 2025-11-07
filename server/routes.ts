@@ -803,12 +803,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const timelineEvents = await storage.getTimelineEventsByMatch(matchId);
       const matchStatus = getMatchStatus(match.matchDateTime, timelineEvents);
       
+      console.log(`[Prediction Results] Match ${matchId} status: ${matchStatus}`);
+      
       if (matchStatus !== 'completed') {
         return res.status(400).json({ error: "Match is not completed yet" });
       }
 
       // Get all predictions for this match
       const predictions = await storage.getPredictionsByMatch(matchId);
+      
+      console.log(`[Prediction Results] Found ${predictions.length} predictions for match ${matchId}`);
       
       if (predictions.length === 0) {
         return res.json([]);
