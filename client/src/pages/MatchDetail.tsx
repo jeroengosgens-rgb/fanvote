@@ -23,6 +23,8 @@ import { TimelineAdmin } from "@/components/TimelineAdmin";
 import { AccessManagement } from "@/components/AccessManagement";
 import GoalVotingCard from "@/components/GoalVotingCard";
 import PredictionsCard from "@/components/PredictionsCard";
+import PredictionResultsCard from "@/components/PredictionResultsCard";
+import VoteResultsCard from "@/components/VoteResultsCard";
 import { PrizeCabinet } from "@/components/PrizeCabinet";
 import MatchProgressBar from "@/components/MatchProgressBar";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -378,39 +380,47 @@ export default function MatchDetail() {
             </CollapsibleContent>
           </Collapsible>
 
-          {/* Match Predictions */}
-          <PredictionsCard match={match} players={players} user={user} />
+          {/* Match Predictions - Show results for completed matches */}
+          {match.status === 'completed' ? (
+            <PredictionResultsCard match={match} />
+          ) : (
+            <PredictionsCard match={match} players={players} user={user} />
+          )}
 
           {/* Prize Cabinet */}
           <PrizeCabinet matchId={match.id} />
 
-          {/* Vote Now - Collapsible */}
-          <Collapsible>
-            <CollapsibleTrigger className="w-full" data-testid="toggle-vote">
-              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
-                <h2 className="text-xl font-bold">{t("vote.title")}</h2>
-                <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
-              </div>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="mt-2">
-              <div className="p-4 space-y-6">
-                <Button
-                  onClick={() => setVoteModalOpen(true)}
-                  className="w-full"
-                  size="lg"
-                  data-testid="button-vote-now"
-                >
-                  {t("vote.title")}
-                </Button>
-                {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
-                  <div>
-                    <h3 className="text-lg font-semibold mb-3">{t("match.rankings")}</h3>
-                    <RankingsLeaderboard rankings={rankings} />
-                  </div>
-                )}
-              </div>
-            </CollapsibleContent>
-          </Collapsible>
+          {/* Vote Results or Vote Now - Show results for completed matches */}
+          {match.status === 'completed' ? (
+            <VoteResultsCard match={match} />
+          ) : (
+            <Collapsible>
+              <CollapsibleTrigger className="w-full" data-testid="toggle-vote">
+                <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+                  <h2 className="text-xl font-bold">{t("vote.title")}</h2>
+                  <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
+                </div>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="mt-2">
+                <div className="p-4 space-y-6">
+                  <Button
+                    onClick={() => setVoteModalOpen(true)}
+                    className="w-full"
+                    size="lg"
+                    data-testid="button-vote-now"
+                  >
+                    {t("vote.title")}
+                  </Button>
+                  {match.status !== "upcoming" && rankings && rankings.some(r => r.totalPoints > 0) && (
+                    <div>
+                      <h3 className="text-lg font-semibold mb-3">{t("match.rankings")}</h3>
+                      <RankingsLeaderboard rankings={rankings} />
+                    </div>
+                  )}
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
 
           {/* Comments - Always Open */}
           <section>
