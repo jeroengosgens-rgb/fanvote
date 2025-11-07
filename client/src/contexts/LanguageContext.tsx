@@ -355,10 +355,17 @@ const translations = {
     "predictions.finalScore": "Final Score",
     "predictions.firstGoalMinute": "First Goal Minute",
     "predictions.firstGoalScorer": "First Goal Scorer",
+    "predictions.resultsTitle": "Prediction Results",
+    "predictions.points": "points",
+    "predictions.halftime": "Halftime",
+    "predictions.noPredictions": "No predictions have been made for this match.",
 
     // Vote types
     "vote.playerVote": "Player Vote",
     "vote.goalVote": "Goal of the Match",
+    "vote.resultsTitle": "Voting Results",
+    "vote.votingClosed": "Voting has closed",
+    "vote.topPlayers": "Top 3 Players",
   },
   nl: {
     // Navigation
@@ -706,10 +713,17 @@ const translations = {
     "predictions.finalScore": "Eindstand",
     "predictions.firstGoalMinute": "Eerste Doelpunt Minuut",
     "predictions.firstGoalScorer": "Eerste Doelpuntenmaker",
+    "predictions.resultsTitle": "Voorspelling Resultaten",
+    "predictions.points": "punten",
+    "predictions.halftime": "Ruststand",
+    "predictions.noPredictions": "Er zijn geen voorspellingen gedaan voor deze wedstrijd.",
 
     // Vote types
     "vote.playerVote": "Speler Stem",
     "vote.goalVote": "Doelpunt van de Wedstrijd",
+    "vote.resultsTitle": "Stem Resultaten",
+    "vote.votingClosed": "Stemmen is gesloten",
+    "vote.topPlayers": "Top 3 Spelers",
   },
 };
 
