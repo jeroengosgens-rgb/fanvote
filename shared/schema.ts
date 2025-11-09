@@ -327,7 +327,7 @@ export const insertTimelineEventSchema = createInsertSchema(timelineEvents).omit
   playerIn: z.string().nullable().optional(),
   playerOut: z.string().nullable().optional(),
   minute: z.number().nullable().optional(),
-  description: z.string().nullable().optional(),
+  description: z.string().max(1000).nullable().optional(),
 });
 export const updateTimelineEventSchema = insertTimelineEventSchema.partial();
 export const insertMatchRoleSchema = createInsertSchema(matchRoles).omit({ id: true, grantedAt: true }).extend({

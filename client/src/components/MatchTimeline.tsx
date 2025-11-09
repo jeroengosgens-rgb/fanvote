@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Clock, Activity, Coffee, Target, ArrowLeftRight } from "lucide-react";
+import { Clock, Activity, Coffee, Target, ArrowLeftRight, Square, FileText } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -23,6 +23,12 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
         return <Target className="h-4 w-4" />;
       case "substitution":
         return <ArrowLeftRight className="h-4 w-4" />;
+      case "yellow_card":
+        return <Square className="h-4 w-4 fill-current text-yellow-500" />;
+      case "red_card":
+        return <Square className="h-4 w-4 fill-current text-red-600" />;
+      case "open_event":
+        return <FileText className="h-4 w-4" />;
       case "halftime":
         return <Coffee className="h-4 w-4" />;
       case "start_first_half":
@@ -61,6 +67,20 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
       );
     }
     
+    if ((event.type === "yellow_card" || event.type === "red_card") && event.playerName) {
+      const teamLabel = event.team ? t(`timeline.${event.team}`) : "";
+      return `${baseLabel} - ${event.playerName} ${teamLabel ? `(${teamLabel})` : ""}`;
+    }
+    
+    if (event.type === "open_event" && event.description) {
+      return (
+        <span className="flex flex-col gap-1">
+          <span className="font-semibold">{baseLabel}</span>
+          <span className="text-sm font-normal opacity-90">{event.description}</span>
+        </span>
+      );
+    }
+    
     return baseLabel;
   };
 
@@ -70,6 +90,12 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
         return "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400";
       case "substitution":
         return "bg-purple-500/10 border-purple-500/20 text-purple-700 dark:text-purple-400";
+      case "yellow_card":
+        return "bg-yellow-500/10 border-yellow-500/20 text-yellow-700 dark:text-yellow-400";
+      case "red_card":
+        return "bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-400";
+      case "open_event":
+        return "bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400";
       case "halftime":
         return "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400";
       case "start_first_half":

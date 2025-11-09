@@ -466,8 +466,12 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder={t("timeline.descriptionPlaceholder")}
                 rows={4}
+                maxLength={1000}
                 data-testid="textarea-event-description"
               />
+              <p className="text-xs text-muted-foreground">
+                {description.length}/1000
+              </p>
             </div>
           )}
         </div>
