@@ -106,6 +106,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       assistPlayerName?: string | null;
       playerIn?: string | null;
       playerOut?: string | null;
+      description?: string | null;
     }) => {
       return await apiRequest("POST", `/api/matches/${matchId}/timeline`, eventData);
     },
