@@ -72,12 +72,16 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
       return `${baseLabel} - ${event.playerName} ${teamLabel ? `(${teamLabel})` : ""}`;
     }
     
-    if (event.type === "open_event" && event.description) {
+    if (event.type === "open_event") {
       return (
-        <span className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1">
           <span className="font-semibold">{baseLabel}</span>
-          <span className="text-sm font-normal opacity-90">{event.description}</span>
-        </span>
+          {event.description && (
+            <span className="text-sm font-normal opacity-80 leading-relaxed">
+              {event.description}
+            </span>
+          )}
+        </div>
       );
     }
     
@@ -87,23 +91,23 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
   const getEventColor = (type: string) => {
     switch (type) {
       case "goal":
-        return "bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400";
+        return "bg-[#00A8E8]/10 border-[#00A8E8]/30 text-[#00A8E8] dark:text-[#00A8E8]";
       case "substitution":
-        return "bg-purple-500/10 border-purple-500/20 text-purple-700 dark:text-purple-400";
+        return "bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-400";
       case "yellow_card":
-        return "bg-yellow-500/10 border-yellow-500/20 text-yellow-700 dark:text-yellow-400";
+        return "bg-yellow-500/15 border-yellow-500/40 text-yellow-700 dark:text-yellow-400";
       case "red_card":
-        return "bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-400";
+        return "bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-400";
       case "open_event":
-        return "bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400";
+        return "bg-[#003566]/10 border-[#003566]/30 text-[#003566] dark:text-[#00A8E8]";
       case "halftime":
-        return "bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400";
+        return "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400";
       case "start_first_half":
       case "start_second_half":
-        return "bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400";
+        return "bg-[#00A8E8]/10 border-[#00A8E8]/30 text-[#00A8E8] dark:text-[#00A8E8]";
       case "end_first_half":
       case "end_match":
-        return "bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-400";
+        return "bg-[#003566]/10 border-[#003566]/30 text-[#003566] dark:text-[#003566]";
       default:
         return "bg-muted border-border text-muted-foreground";
     }
@@ -131,30 +135,32 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
       <h2 className="text-2xl font-bold mb-4" data-testid="text-timeline-title">
         {t("timeline.title")}
       </h2>
-      <Card className="p-6">
-        <div className="space-y-3">
+      <Card className="p-4">
+        <div className="space-y-2">
           {sortedEvents.map((event, index) => (
             <div
               key={event.id}
-              className="flex items-center gap-4"
+              className="flex items-start gap-3"
               data-testid={`timeline-event-${event.id}`}
             >
-              <div className="flex items-center justify-center min-w-12">
+              <div className="flex items-center justify-center min-w-11">
                 {event.minute !== null && (
-                  <Badge variant="outline" className="font-mono text-sm">
+                  <Badge variant="outline" className="font-mono text-xs px-2">
                     {event.minute}'
                   </Badge>
                 )}
               </div>
               <div
-                className={`flex items-center gap-3 px-4 py-2 rounded-md border flex-1 ${getEventColor(
+                className={`flex items-start gap-2.5 px-3 py-2 rounded-md border flex-1 ${getEventColor(
                   event.type
                 )}`}
               >
-                {getEventIcon(event.type)}
-                <span className="font-medium" data-testid={`text-event-label-${event.id}`}>
+                <div className="mt-0.5">
+                  {getEventIcon(event.type)}
+                </div>
+                <div className="font-medium flex-1" data-testid={`text-event-label-${event.id}`}>
                   {getEventLabel(event)}
-                </span>
+                </div>
               </div>
             </div>
           ))}
