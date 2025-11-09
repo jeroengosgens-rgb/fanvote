@@ -126,40 +126,46 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
                 </h3>
                 
                 <div className="space-y-2 text-sm">
-                  {userPrediction.halftimeScoreHome !== null && userPrediction.halftimeScoreAway !== null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Halftime Score:</span>
-                      <span className="font-medium">{userPrediction.halftimeScoreHome} - {userPrediction.halftimeScoreAway}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Halftime Score:</span>
+                    <span className="font-medium">
+                      {userPrediction.halftimeScoreHome !== null || userPrediction.halftimeScoreAway !== null
+                        ? `${userPrediction.halftimeScoreHome ?? '-'} - ${userPrediction.halftimeScoreAway ?? '-'}`
+                        : '-'}
+                    </span>
+                  </div>
                   
-                  {userPrediction.finalScoreHome !== null && userPrediction.finalScoreAway !== null && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Final Score:</span>
-                      <span className="font-medium">{userPrediction.finalScoreHome} - {userPrediction.finalScoreAway}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Final Score:</span>
+                    <span className="font-medium">
+                      {userPrediction.finalScoreHome !== null || userPrediction.finalScoreAway !== null
+                        ? `${userPrediction.finalScoreHome ?? '-'} - ${userPrediction.finalScoreAway ?? '-'}`
+                        : '-'}
+                    </span>
+                  </div>
                   
-                  {userPrediction.firstGoalMinute && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">First Goal Minute:</span>
-                      <span className="font-medium">{userPrediction.firstGoalMinute}'</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">First Goal Minute:</span>
+                    <span className="font-medium">
+                      {userPrediction.firstGoalMinute ? `${userPrediction.firstGoalMinute}'` : '-'}
+                    </span>
+                  </div>
                   
-                  {userPrediction.firstGoalScorer && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">First Scorer:</span>
-                      <span className="font-medium">{userPrediction.firstGoalScorer}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">First Scorer:</span>
+                    <span className="font-medium">
+                      {userPrediction.firstGoalScorer || '-'}
+                    </span>
+                  </div>
                   
-                  {userPrediction.firstScoringTeam && (
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">First Scoring Team:</span>
-                      <span className="font-medium">{userPrediction.firstScoringTeam === 'home' ? match.homeTeam : match.awayTeam}</span>
-                    </div>
-                  )}
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">First Scoring Team:</span>
+                    <span className="font-medium">
+                      {userPrediction.firstScoringTeam 
+                        ? (userPrediction.firstScoringTeam === 'home' ? match.homeTeam : match.awayTeam)
+                        : '-'}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}
