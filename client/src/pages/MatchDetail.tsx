@@ -337,7 +337,7 @@ export default function MatchDetail() {
               hasPlayerVote={voteStatus?.hasVoted || false}
               hasGoalVote={goalVoteStatus?.hasVoted || false}
               hasPrediction={!!userPrediction}
-              predictionData={userPrediction ? {
+              predictionData={(userPrediction && userPrediction.matchId === matchId) ? {
                 halftimeScoreHome: userPrediction.halftimeScoreHome,
                 halftimeScoreAway: userPrediction.halftimeScoreAway,
                 finalScoreHome: userPrediction.finalScoreHome,
