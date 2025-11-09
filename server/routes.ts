@@ -1360,7 +1360,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/matches/:matchId/timeline", isAuthenticated, async (req: any, res) => {
     try {
       const { matchId } = req.params;
-      const { type, team, playerName, assistPlayerName, playerIn, playerOut, minute } = req.body;
+      const { type, team, playerName, assistPlayerName, playerIn, playerOut, minute, description } = req.body;
       
       // Check if user is moderator for this match
       const canManage = await canManageTimeline(getUserId(req.user), matchId);
@@ -1371,7 +1371,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== Timeline Event POST Request ===");
       console.log("Match ID:", matchId);
       console.log("Request body:", JSON.stringify(req.body, null, 2));
-      console.log("Extracted values:", { type, team, playerName, assistPlayerName, playerIn, playerOut, minute });
+      console.log("Extracted values:", { type, team, playerName, assistPlayerName, playerIn, playerOut, minute, description });
       
       // Validate input
       const validated = insertTimelineEventSchema.parse({ 
@@ -1382,7 +1382,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         assistPlayerName,
         playerIn,
         playerOut,
-        minute 
+        minute,
+        description
       });
       
       // Additional validation: goals must have a team
