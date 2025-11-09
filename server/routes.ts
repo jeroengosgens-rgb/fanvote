@@ -759,7 +759,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get user's prediction for a match
-  app.get("/api/matches/:id/prediction", isAuthenticated, async (req: any, res) => {
+  app.get("/api/matches/:id/predictions", isAuthenticated, async (req: any, res) => {
     try {
       const matchId = req.params.id;
       const userId = getUserId(req.user);

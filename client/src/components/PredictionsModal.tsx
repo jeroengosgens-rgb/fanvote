@@ -46,7 +46,7 @@ export default function PredictionsModal({
 
   // Fetch user's existing prediction
   const { data: userPrediction } = useQuery<Prediction | null>({
-    queryKey: ["/api/matches", match.id, "predictions", "user"],
+    queryKey: ["/api/matches", match.id, "predictions"],
     enabled: !!user && open,
   });
 

@@ -101,7 +101,7 @@ export default function MatchDetail() {
 
   // Fetch user's prediction
   const { data: userPrediction } = useQuery<Prediction | null>({
-    queryKey: ["/api/matches", matchId, "prediction"],
+    queryKey: ["/api/matches", matchId, "predictions"],
     enabled: !!matchId && !!user,
   });
 
