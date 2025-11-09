@@ -127,8 +127,22 @@ export default function MatchDetail() {
   }
 
   const { match, players, sponsors } = matchData;
-  const homePlayers = players.filter((p: Player) => p.team === "home");
-  const awayPlayers = players.filter((p: Player) => p.team === "away");
+  const homePlayers = players
+    .filter((p: Player) => p.team === "home")
+    .sort((a, b) => {
+      if (a.isStarting !== b.isStarting) {
+        return (b.isStarting || 0) - (a.isStarting || 0);
+      }
+      return (a.jerseyNumber || 999) - (b.jerseyNumber || 999);
+    });
+  const awayPlayers = players
+    .filter((p: Player) => p.team === "away")
+    .sort((a, b) => {
+      if (a.isStarting !== b.isStarting) {
+        return (b.isStarting || 0) - (a.isStarting || 0);
+      }
+      return (a.jerseyNumber || 999) - (b.jerseyNumber || 999);
+    });
 
   // Calculate minutes played based on timeline events (manual control)
   const getMinutesPlayed = () => {
