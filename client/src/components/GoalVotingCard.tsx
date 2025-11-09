@@ -79,6 +79,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
         description: "Your vote for Goal of the Match has been saved.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "goal-rankings"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/matches", matchId, "goal-vote/status"] });
       setSelectedGoalId(null);
     },
     onError: (error: any) => {
