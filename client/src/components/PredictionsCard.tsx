@@ -16,7 +16,7 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
   const [modalOpen, setModalOpen] = useState(false);
 
   const { data: userPrediction } = useQuery<Prediction | null>({
-    queryKey: ["/api/matches", match.id, "predictions", "user"],
+    queryKey: ["/api/matches", match.id, "predictions"],
     enabled: !!user,
   });
 
