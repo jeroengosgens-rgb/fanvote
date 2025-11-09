@@ -60,6 +60,14 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
   const [description, setDescription] = useState<string>("");
   const [deleteEventId, setDeleteEventId] = useState<string | null>(null);
 
+  const sortedEventTypes = useMemo(() => {
+    return [...EVENT_TYPES].sort((a, b) => {
+      const labelA = t(`timeline.${a}`);
+      const labelB = t(`timeline.${b}`);
+      return labelA.localeCompare(labelB);
+    });
+  }, [t]);
+
   const { data: user } = useQuery<{ id: string; role: string }>({
     queryKey: ["/api/auth/user"],
   });
@@ -199,7 +207,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
                 <SelectValue placeholder={t("timeline.eventType")} />
               </SelectTrigger>
               <SelectContent>
-                {EVENT_TYPES.map((type) => (
+                {sortedEventTypes.map((type) => (
                   <SelectItem key={type} value={type} data-testid={`option-event-type-${type}`}>
                     {t(`timeline.${type}`)}
                   </SelectItem>
