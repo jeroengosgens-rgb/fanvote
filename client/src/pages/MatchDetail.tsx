@@ -389,12 +389,12 @@ export default function MatchDetail() {
               <div className="p-4 space-y-6">
                 <MatchTimeline matchId={match.id} />
                 {permissions?.canManageTimeline && <TimelineAdmin matchId={match.id} />}
-                
-                {/* Goal of the Match Voting - shown under timeline events */}
-                <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
               </div>
             </CollapsibleContent>
           </Collapsible>
+
+          {/* Goal of the Match Voting */}
+          <GoalVotingCard matchId={match.id} matchDateTime={match.matchDateTime} />
 
           {/* Match Predictions - Show results for completed matches */}
           {match.status === 'completed' ? (
