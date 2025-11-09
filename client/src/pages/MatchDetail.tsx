@@ -103,6 +103,8 @@ export default function MatchDetail() {
   const { data: userPrediction } = useQuery<Prediction | null>({
     queryKey: ["/api/matches", matchId, "predictions"],
     enabled: !!matchId && !!user,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   if (isLoadingMatch || isLoadingRankings) {

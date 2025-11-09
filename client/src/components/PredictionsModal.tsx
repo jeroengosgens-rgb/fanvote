@@ -48,6 +48,8 @@ export default function PredictionsModal({
   const { data: userPrediction } = useQuery<Prediction | null>({
     queryKey: ["/api/matches", match.id, "predictions"],
     enabled: !!user && open,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   // Load existing prediction into form

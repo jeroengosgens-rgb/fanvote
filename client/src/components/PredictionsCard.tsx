@@ -18,6 +18,8 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
   const { data: userPrediction } = useQuery<Prediction | null>({
     queryKey: ["/api/matches", match.id, "predictions"],
     enabled: !!user,
+    staleTime: 0,
+    gcTime: 0,
   });
 
   const { data: predictionStats } = useQuery<{ total: number; predictions: Prediction[] }>({
