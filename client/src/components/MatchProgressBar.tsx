@@ -29,19 +29,19 @@ export default function MatchProgressBar({
   const predictionItems = [
     {
       label: t("predictions.halftimeScore") || "Halftime Score",
-      completed: predictionData?.halftimeScoreHome !== null && predictionData?.halftimeScoreAway !== null
+      completed: predictionData?.halftimeScoreHome != null && predictionData?.halftimeScoreAway != null
     },
     {
       label: t("predictions.finalScore") || "Final Score",
-      completed: predictionData?.finalScoreHome !== null && predictionData?.finalScoreAway !== null
+      completed: predictionData?.finalScoreHome != null && predictionData?.finalScoreAway != null
     },
     {
       label: t("predictions.firstGoalMinute") || "First Goal Minute",
-      completed: predictionData?.firstGoalMinute !== null
+      completed: predictionData?.firstGoalMinute != null
     },
     {
       label: t("predictions.firstGoalScorer") || "First Goal Scorer",
-      completed: predictionData?.firstGoalScorer !== null
+      completed: predictionData?.firstGoalScorer != null
     }
   ];
 
