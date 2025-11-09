@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,6 +40,9 @@ const EVENT_TYPES = [
   "end_match",
   "goal",
   "substitution",
+  "yellow_card",
+  "red_card",
+  "open_event",
 ] as const;
 
 export function TimelineAdmin({ matchId }: TimelineAdminProps) {
@@ -53,6 +57,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
   const [assistPlayerName, setAssistPlayerName] = useState<string>("");
   const [playerIn, setPlayerIn] = useState<string>("");
   const [playerOut, setPlayerOut] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
   const [deleteEventId, setDeleteEventId] = useState<string | null>(null);
 
   const { data: user } = useQuery<{ id: string; role: string }>({
@@ -111,6 +116,7 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
       setAssistPlayerName("");
       setPlayerIn("");
       setPlayerOut("");
+      setDescription("");
     },
     onError: () => {
       toast({
@@ -158,11 +164,12 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
     const eventData = {
       type: eventType,
       minute: minute ? parseInt(minute, 10) : null,
-      team: (eventType === "goal" || eventType === "substitution") && team ? team : null,
-      playerName: eventType === "goal" && playerName ? playerName : null,
+      team: (eventType === "goal" || eventType === "substitution" || eventType === "yellow_card" || eventType === "red_card") && team ? team : null,
+      playerName: (eventType === "goal" || eventType === "yellow_card" || eventType === "red_card") && playerName ? playerName : null,
       assistPlayerName: eventType === "goal" && assistPlayerName && assistPlayerName !== "__none__" ? assistPlayerName : null,
       playerIn: eventType === "substitution" && playerIn ? playerIn : null,
       playerOut: eventType === "substitution" && playerOut ? playerOut : null,
+      description: eventType === "open_event" && description ? description : null,
     };
 
     createMutation.mutate(eventData);
@@ -391,6 +398,77 @@ export function TimelineAdmin({ matchId }: TimelineAdminProps) {
                 </Select>
               </div>
             </>
+          )}
+
+          {(eventType === "yellow_card" || eventType === "red_card") && match && (
+            <>
+              <div className="space-y-2">
+                <Label htmlFor="team">{t("timeline.team")}</Label>
+                <Select 
+                  value={team} 
+                  onValueChange={(value) => {
+                    setTeam(value);
+                    setPlayerName("");
+                  }}
+                >
+                  <SelectTrigger id="team" data-testid="select-team">
+                    <SelectValue placeholder={t("timeline.team")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="home" data-testid="option-team-home">
+                      {match.homeTeam}
+                    </SelectItem>
+                    <SelectItem value="away" data-testid="option-team-away">
+                      {match.awayTeam}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="playerName">{t("timeline.playerName")}</Label>
+                <Select 
+                  value={playerName} 
+                  onValueChange={setPlayerName}
+                  disabled={!team || availablePlayers.length === 0}
+                >
+                  <SelectTrigger id="playerName" data-testid="select-player-name">
+                    <SelectValue placeholder={
+                      !team 
+                        ? t("timeline.selectTeamFirst") 
+                        : availablePlayers.length === 0 
+                        ? t("timeline.noPlayers")
+                        : t("timeline.playerName")
+                    } />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availablePlayers.map((player) => (
+                      <SelectItem 
+                        key={player.id} 
+                        value={player.name}
+                        data-testid={`option-player-${player.id}`}
+                      >
+                        {player.jerseyNumber ? `#${player.jerseyNumber} ` : ''}{player.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </>
+          )}
+
+          {eventType === "open_event" && (
+            <div className="space-y-2 md:col-span-2">
+              <Label htmlFor="description">{t("timeline.description")}</Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t("timeline.descriptionPlaceholder")}
+                rows={4}
+                data-testid="textarea-event-description"
+              />
+            </div>
           )}
         </div>
 

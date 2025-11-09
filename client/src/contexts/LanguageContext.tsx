@@ -148,6 +148,9 @@ const translations = {
     "timeline.end_match": "End Match",
     "timeline.goal": "Goal",
     "timeline.substitution": "Substitution",
+    "timeline.yellow_card": "Yellow Card",
+    "timeline.red_card": "Red Card",
+    "timeline.open_event": "Open Event",
     "timeline.minute": "Minute",
     "timeline.team": "Team",
     "timeline.playerName": "Player Name",
@@ -161,6 +164,8 @@ const translations = {
     "timeline.assist": "Assist",
     "timeline.optional": "optional",
     "timeline.noAssist": "No assist",
+    "timeline.description": "Description",
+    "timeline.descriptionPlaceholder": "Add match report details, highlights, or other notes...",
     
     // How it Works
     "howItWorks.title": "How it Works",
@@ -364,7 +369,6 @@ const translations = {
     "vote.playerVote": "Player Vote",
     "vote.goalVote": "Goal of the Match",
     "vote.resultsTitle": "Voting Results",
-    "vote.votingClosed": "Voting has closed",
     "vote.topPlayers": "Top 3 Players",
   },
   nl: {
@@ -474,6 +478,9 @@ const translations = {
     "timeline.end_match": "Einde Wedstrijd",
     "timeline.goal": "Doelpunt",
     "timeline.substitution": "Wissel",
+    "timeline.yellow_card": "Gele Kaart",
+    "timeline.red_card": "Rode Kaart",
+    "timeline.open_event": "Open Gebeurtenis",
     "timeline.minute": "Minuut",
     "timeline.team": "Team",
     "timeline.playerName": "Speler Naam",
@@ -487,6 +494,8 @@ const translations = {
     "timeline.assist": "Assist",
     "timeline.optional": "optioneel",
     "timeline.noAssist": "Geen assist",
+    "timeline.description": "Beschrijving",
+    "timeline.descriptionPlaceholder": "Voeg wedstrijdverslag details, hoogtepunten of andere notities toe...",
     
     // How it Works
     "howItWorks.title": "Hoe het Werkt",
@@ -722,7 +731,6 @@ const translations = {
     "vote.playerVote": "Speler Stem",
     "vote.goalVote": "Doelpunt van de Wedstrijd",
     "vote.resultsTitle": "Stem Resultaten",
-    "vote.votingClosed": "Stemmen is gesloten",
     "vote.topPlayers": "Top 3 Spelers",
   },
 };

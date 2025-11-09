@@ -156,7 +156,7 @@ export const commentReactions = pgTable("comment_reactions", {
   uniqueUserCommentReaction: uniqueIndex("unique_user_comment_reaction").on(table.userId, table.commentId),
 }));
 
-// Timeline events - track match progress (halves, goals, substitutions, etc.)
+// Timeline events - track match progress (halves, goals, substitutions, cards, etc.)
 export const timelineEvents = pgTable("timeline_events", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   matchId: varchar("match_id").notNull(),
@@ -168,6 +168,7 @@ export const timelineEvents = pgTable("timeline_events", {
   playerIn: text("player_in"),
   playerOut: text("player_out"),
   minute: integer("minute"),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -319,13 +320,14 @@ export const insertCommentSchema = createInsertSchema(comments).omit({ id: true,
 export const updateCommentSchema = insertCommentSchema.pick({ content: true });
 export const insertCommentReactionSchema = createInsertSchema(commentReactions).omit({ id: true, createdAt: true });
 export const insertTimelineEventSchema = createInsertSchema(timelineEvents).omit({ id: true, createdAt: true, timestamp: true }).extend({
-  type: z.enum(["start_first_half", "end_first_half", "halftime", "start_second_half", "end_match", "goal", "substitution"]),
+  type: z.enum(["start_first_half", "end_first_half", "halftime", "start_second_half", "end_match", "goal", "substitution", "yellow_card", "red_card", "open_event"]),
   team: z.enum(["home", "away"]).nullable().optional(),
   playerName: z.string().nullable().optional(),
   assistPlayerName: z.string().nullable().optional(),
   playerIn: z.string().nullable().optional(),
   playerOut: z.string().nullable().optional(),
   minute: z.number().nullable().optional(),
+  description: z.string().nullable().optional(),
 });
 export const updateTimelineEventSchema = insertTimelineEventSchema.partial();
 export const insertMatchRoleSchema = createInsertSchema(matchRoles).omit({ id: true, grantedAt: true }).extend({
@@ -401,7 +403,7 @@ export type CommentReaction = typeof commentReactions.$inferSelect;
 export type InsertTimelineEvent = z.infer<typeof insertTimelineEventSchema>;
 export type UpdateTimelineEvent = z.infer<typeof updateTimelineEventSchema>;
 export type TimelineEvent = typeof timelineEvents.$inferSelect;
-export type TimelineEventType = "start_first_half" | "end_first_half" | "halftime" | "start_second_half" | "end_match" | "goal" | "substitution";
+export type TimelineEventType = "start_first_half" | "end_first_half" | "halftime" | "start_second_half" | "end_match" | "goal" | "substitution" | "yellow_card" | "red_card" | "open_event";
 
 // Match role types
 export type InsertMatchRole = z.infer<typeof insertMatchRoleSchema>;
