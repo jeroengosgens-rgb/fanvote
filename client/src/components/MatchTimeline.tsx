@@ -74,10 +74,10 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
     
     if (event.type === "open_event") {
       return (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <span className="font-semibold">{baseLabel}</span>
           {event.description && (
-            <span className="text-sm font-normal opacity-80 leading-relaxed">
+            <span className="text-sm font-normal leading-relaxed">
               {event.description}
             </span>
           )}
