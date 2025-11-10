@@ -370,6 +370,16 @@ const translations = {
     "vote.goalVote": "Goal of the Match",
     "vote.resultsTitle": "Voting Results",
     "vote.topPlayers": "Top 3 Players",
+
+    // Prize Showcase
+    "prize.showcaseTitle": "Win Amazing Prizes!",
+    "prize.showcaseCTA": "Ready to Win?",
+    "prize.showcaseDescription": "Follow this match to compete for prizes!",
+    "prize.morePrizes": "more prize",
+    "prize.morePrizesPlural": "more prizes",
+    "prize.position": "#",
+    "prize.joinFans": "Join {count} fans",
+    "prize.seeDetails": "See prize details",
   },
   nl: {
     // Navigation
@@ -732,6 +742,16 @@ const translations = {
     "vote.goalVote": "Doelpunt van de Wedstrijd",
     "vote.resultsTitle": "Stem Resultaten",
     "vote.topPlayers": "Top 3 Spelers",
+
+    // Prize Showcase
+    "prize.showcaseTitle": "Win Geweldige Prijzen!",
+    "prize.showcaseCTA": "Klaar om te Winnen?",
+    "prize.showcaseDescription": "Volg deze wedstrijd om mee te dingen naar prijzen!",
+    "prize.morePrizes": "extra prijs",
+    "prize.morePrizesPlural": "extra prijzen",
+    "prize.position": "#",
+    "prize.joinFans": "Doe mee met {count} fans",
+    "prize.seeDetails": "Bekijk prijsdetails",
   },
 };
 

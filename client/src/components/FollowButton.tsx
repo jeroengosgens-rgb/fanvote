@@ -4,12 +4,14 @@ import { useToast } from "@/hooks/use-toast";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 
 interface FollowButtonProps {
   matchId: string;
   variant?: "default" | "ghost" | "outline";
   size?: "default" | "sm" | "lg" | "icon";
   showCount?: boolean;
+  className?: string;
 }
 
 interface FollowData {
@@ -21,7 +23,8 @@ export function FollowButton({
   matchId, 
   variant = "ghost",
   size = "icon",
-  showCount = false
+  showCount = false,
+  className = ""
 }: FollowButtonProps) {
   const { toast } = useToast();
   const { t } = useLanguage();
@@ -103,7 +106,7 @@ export function FollowButton({
       onClick={handleClick}
       disabled={isPending || isLoading}
       data-testid={`button-follow-${matchId}`}
-      className="hover-elevate active-elevate-2 gap-1.5"
+      className={cn("hover-elevate active-elevate-2 gap-1.5", className)}
       aria-label={isFollowing ? t("common.following") : t("common.follow")}
     >
       <Heart 
