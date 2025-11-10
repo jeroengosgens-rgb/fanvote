@@ -59,78 +59,62 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
 
   return (
     <div className="bg-gradient-to-r from-[#001d3d] via-[#003566] to-[#005a9c] border-b border-primary/30">
-      <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
-        <div className="flex flex-col lg:flex-row items-center gap-6">
-          {/* Prize Display */}
-          <div className="flex-1 w-full">
-            <div className="flex items-center gap-3 mb-4">
-              <Trophy className="h-6 w-6 text-yellow-400" />
-              <h2 className="text-2xl font-bold text-white">{t("prize.showcaseTitle")}</h2>
+      <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
+        <div className="space-y-6">
+          {/* Header with title and subtle CTA */}
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <Trophy className="h-7 w-7 text-yellow-400" />
+              <h2 className="text-3xl font-bold text-white">{t("prize.showcaseTitle")}</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-              {realPrizes.slice(0, 4).map((prize) => (
-                <Card
-                  key={prize.id}
-                  className={`relative overflow-hidden bg-gradient-to-br ${getPositionGradient(prize.position)} backdrop-blur-sm border-2 ${getPositionBorder(prize.position)} hover-elevate`}
-                  data-testid={`prize-showcase-${prize.position}`}
-                >
-                  <div className="p-4">
-                    <div className="flex items-start gap-3">
-                      <div className="flex-shrink-0 mt-1">
-                        {getPositionIcon(prize.position)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                            {t("prize.position")}{prize.position}
-                          </span>
-                        </div>
-                        <h3 className="font-bold text-sm mb-1 line-clamp-1">
-                          {prize.title}
-                        </h3>
-                        <p className="text-xs text-muted-foreground line-clamp-2">
-                          {prize.description}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
-            {remainingPrizes > 0 && (
-              <p className="text-sm text-white/70 mt-3">
-                + {remainingPrizes} {remainingPrizes === 1 ? t("prize.morePrizes") : t("prize.morePrizesPlural")}
-              </p>
-            )}
+            {/* Subtle Follow Button */}
+            <FollowButton 
+              matchId={matchId} 
+              showCount={true}
+              variant="outline"
+              size="sm"
+              className="text-white border-white/30 hover:bg-white/10"
+              data-testid="button-follow-showcase"
+            />
           </div>
 
-          {/* CTA Section */}
-          <div className="lg:w-64 w-full">
-            <Card className="bg-gradient-to-br from-primary/30 to-primary/20 backdrop-blur-sm border-2 border-primary/50 p-6">
-              <div className="text-center space-y-4">
-                <div>
-                  <Trophy className="h-12 w-12 text-primary mx-auto mb-3 drop-shadow-lg" />
-                  <h3 className="text-lg font-bold mb-2 text-foreground">{t("prize.showcaseCTA")}</h3>
-                  <p className="text-sm text-foreground/80 mb-2">
-                    {t("prize.showcaseDescription")}
-                  </p>
-                  {followerCount > 0 && (
-                    <p className="text-xs text-foreground/70">
-                      {t("prize.joinFans").replace("{count}", followerCount.toString())}
-                    </p>
-                  )}
+          {/* Prize Display - Larger and more prominent */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {realPrizes.slice(0, 4).map((prize) => (
+              <Card
+                key={prize.id}
+                className={`relative overflow-hidden bg-gradient-to-br ${getPositionGradient(prize.position)} backdrop-blur-sm border-2 ${getPositionBorder(prize.position)} hover-elevate`}
+                data-testid={`prize-showcase-${prize.position}`}
+              >
+                <div className="p-5">
+                  <div className="flex items-start gap-4">
+                    <div className="flex-shrink-0 mt-1">
+                      {getPositionIcon(prize.position)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="text-sm font-bold text-muted-foreground uppercase tracking-wider">
+                          {t("prize.position")}{prize.position}
+                        </span>
+                      </div>
+                      <h3 className="font-bold text-base mb-2 line-clamp-2">
+                        {prize.title}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-3">
+                        {prize.description}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <FollowButton 
-                  matchId={matchId} 
-                  showCount={true}
-                  variant="default"
-                  size="default"
-                  className="w-full bg-primary text-white font-bold uppercase tracking-wide"
-                  data-testid="button-follow-showcase"
-                />
-              </div>
-            </Card>
+              </Card>
+            ))}
           </div>
+          
+          {remainingPrizes > 0 && (
+            <p className="text-sm text-white/70">
+              + {remainingPrizes} {remainingPrizes === 1 ? t("prize.morePrizes") : t("prize.morePrizesPlural")}
+            </p>
+          )}
         </div>
       </div>
     </div>

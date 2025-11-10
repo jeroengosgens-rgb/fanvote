@@ -372,7 +372,7 @@ const translations = {
     "vote.topPlayers": "Top 3 Players",
 
     // Prize Showcase
-    "prize.showcaseTitle": "Win Amazing Prizes!",
+    "prize.showcaseTitle": "Join this match and win amazing prizes",
     "prize.showcaseCTA": "Ready to Win?",
     "prize.showcaseDescription": "Follow this match to compete for prizes!",
     "prize.morePrizes": "more prize",
@@ -744,7 +744,7 @@ const translations = {
     "vote.topPlayers": "Top 3 Spelers",
 
     // Prize Showcase
-    "prize.showcaseTitle": "Win Geweldige Prijzen!",
+    "prize.showcaseTitle": "Doe mee met deze wedstrijd en win geweldige prijzen",
     "prize.showcaseCTA": "Klaar om te Winnen?",
     "prize.showcaseDescription": "Volg deze wedstrijd om mee te dingen naar prijzen!",
     "prize.morePrizes": "extra prijs",
