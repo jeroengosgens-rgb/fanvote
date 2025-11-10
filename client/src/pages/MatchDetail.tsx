@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRoute, Link } from "wouter";
 import { ArrowLeft, Loader2, Pencil, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -37,6 +37,11 @@ export default function MatchDetail() {
   const matchId = params?.id;
   const [voteModalOpen, setVoteModalOpen] = useState(false);
   const [allOpen, setAllOpen] = useState(false);
+
+  // Scroll to top when match page loads or changes
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [matchId]);
 
   // Helper function to clean team names (remove Senioren-1, U17-1, etc.)
   const getBaseTeamName = (fullTeamName: string) => {
