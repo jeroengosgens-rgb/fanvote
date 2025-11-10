@@ -240,9 +240,9 @@ export default function MatchDetail() {
             </Button>
           </Link>
 
-          {/* Match Info Card - Centered */}
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-card border-2 rounded-xl shadow-lg overflow-hidden">
+          {/* Match Info Card - Full Width */}
+          <div className="w-full">
+            <div className="bg-card border-2 rounded-xl overflow-hidden" style={{boxShadow: '0 10px 25px rgba(0, 53, 102, 0.3)'}}>
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
                 {/* Left: Match Teams & Score */}
                 <div className="flex flex-col items-center justify-center">
