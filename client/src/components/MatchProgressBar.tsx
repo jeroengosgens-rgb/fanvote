@@ -15,6 +15,9 @@ interface MatchProgressBarProps {
     firstGoalMinute: number | null;
     firstGoalScorer: string | null;
     firstScoringTeam: string | null;
+    totalGoalsFirstHalf: number | null;
+    totalGoalsSecondHalf: number | null;
+    totalGoalsMatch: number | null;
   };
 }
 
@@ -42,6 +45,18 @@ export default function MatchProgressBar({
     {
       label: t("predictions.firstGoalScorer") || "First Goal Scorer",
       completed: predictionData?.firstGoalScorer != null
+    },
+    {
+      label: "Total Goals First Half",
+      completed: predictionData?.totalGoalsFirstHalf != null
+    },
+    {
+      label: "Total Goals Second Half",
+      completed: predictionData?.totalGoalsSecondHalf != null
+    },
+    {
+      label: "Total Goals Match",
+      completed: predictionData?.totalGoalsMatch != null
     }
   ];
 

@@ -166,6 +166,27 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
                         : '-'}
                     </span>
                   </div>
+                  
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Goals First Half:</span>
+                    <span className="font-medium">
+                      {userPrediction.totalGoalsFirstHalf !== null && userPrediction.totalGoalsFirstHalf !== undefined ? userPrediction.totalGoalsFirstHalf : '-'}
+                    </span>
+                  </div>
+                  
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Goals Second Half:</span>
+                    <span className="font-medium">
+                      {userPrediction.totalGoalsSecondHalf !== null && userPrediction.totalGoalsSecondHalf !== undefined ? userPrediction.totalGoalsSecondHalf : '-'}
+                    </span>
+                  </div>
+                  
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Total Goals Match:</span>
+                    <span className="font-medium">
+                      {userPrediction.totalGoalsMatch !== null && userPrediction.totalGoalsMatch !== undefined ? userPrediction.totalGoalsMatch : '-'}
+                    </span>
+                  </div>
                 </div>
               </div>
             )}

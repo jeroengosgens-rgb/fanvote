@@ -344,7 +344,10 @@ export default function MatchDetail() {
                 finalScoreAway: userPrediction.finalScoreAway,
                 firstGoalMinute: userPrediction.firstGoalMinute,
                 firstGoalScorer: userPrediction.firstGoalScorer,
-                firstScoringTeam: userPrediction.firstScoringTeam
+                firstScoringTeam: userPrediction.firstScoringTeam,
+                totalGoalsFirstHalf: userPrediction.totalGoalsFirstHalf,
+                totalGoalsSecondHalf: userPrediction.totalGoalsSecondHalf,
+                totalGoalsMatch: userPrediction.totalGoalsMatch
               } : undefined}
             />
           </div>

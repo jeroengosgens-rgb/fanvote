@@ -39,6 +39,9 @@ export default function PredictionsModal({
   const [firstGoalMinute, setFirstGoalMinute] = useState("");
   const [firstGoalScorer, setFirstGoalScorer] = useState("");
   const [firstScoringTeam, setFirstScoringTeam] = useState("");
+  const [totalGoalsFirstHalf, setTotalGoalsFirstHalf] = useState("");
+  const [totalGoalsSecondHalf, setTotalGoalsSecondHalf] = useState("");
+  const [totalGoalsMatch, setTotalGoalsMatch] = useState("");
 
   const matchStartTime = match.matchDateTime ? new Date(match.matchDateTime) : null;
   const matchStarted = matchStartTime ? new Date() >= matchStartTime : false;
@@ -62,6 +65,9 @@ export default function PredictionsModal({
       setFirstGoalMinute(userPrediction.firstGoalMinute?.toString() || "");
       setFirstGoalScorer(userPrediction.firstGoalScorer || "");
       setFirstScoringTeam(userPrediction.firstScoringTeam || "");
+      setTotalGoalsFirstHalf(userPrediction.totalGoalsFirstHalf?.toString() || "");
+      setTotalGoalsSecondHalf(userPrediction.totalGoalsSecondHalf?.toString() || "");
+      setTotalGoalsMatch(userPrediction.totalGoalsMatch?.toString() || "");
     }
   }, [userPrediction]);
 
@@ -97,6 +103,9 @@ export default function PredictionsModal({
       firstGoalMinute: firstGoalMinute ? parseInt(firstGoalMinute) : null,
       firstGoalScorer: firstGoalScorer || null,
       firstScoringTeam: firstScoringTeam || null,
+      totalGoalsFirstHalf: totalGoalsFirstHalf ? parseInt(totalGoalsFirstHalf) : null,
+      totalGoalsSecondHalf: totalGoalsSecondHalf ? parseInt(totalGoalsSecondHalf) : null,
+      totalGoalsMatch: totalGoalsMatch ? parseInt(totalGoalsMatch) : null,
     };
 
     savePredictionMutation.mutate(predictionData);
@@ -264,6 +273,48 @@ export default function PredictionsModal({
                     <SelectItem value="away" data-testid="option-team-away">{match.awayTeam}</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="total-goals-first-half" className="text-xs">Total Goals First Half</Label>
+                <Input
+                  id="total-goals-first-half"
+                  type="number"
+                  min="0"
+                  max="50"
+                  value={totalGoalsFirstHalf}
+                  onChange={(e) => setTotalGoalsFirstHalf(e.target.value)}
+                  placeholder="e.g., 2"
+                  data-testid="input-total-goals-first-half"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="total-goals-second-half" className="text-xs">Total Goals Second Half</Label>
+                <Input
+                  id="total-goals-second-half"
+                  type="number"
+                  min="0"
+                  max="50"
+                  value={totalGoalsSecondHalf}
+                  onChange={(e) => setTotalGoalsSecondHalf(e.target.value)}
+                  placeholder="e.g., 3"
+                  data-testid="input-total-goals-second-half"
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="total-goals-match" className="text-xs">Total Goals Match</Label>
+                <Input
+                  id="total-goals-match"
+                  type="number"
+                  min="0"
+                  max="99"
+                  value={totalGoalsMatch}
+                  onChange={(e) => setTotalGoalsMatch(e.target.value)}
+                  placeholder="e.g., 5"
+                  data-testid="input-total-goals-match"
+                />
               </div>
             </div>
 

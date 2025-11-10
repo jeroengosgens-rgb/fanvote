@@ -76,6 +76,9 @@ export const predictions = pgTable("predictions", {
   firstGoalMinute: integer("first_goal_minute"),
   firstGoalScorer: text("first_goal_scorer"),
   firstScoringTeam: text("first_scoring_team"),
+  totalGoalsFirstHalf: integer("total_goals_first_half"),
+  totalGoalsSecondHalf: integer("total_goals_second_half"),
+  totalGoalsMatch: integer("total_goals_match"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 }, (table) => ({
