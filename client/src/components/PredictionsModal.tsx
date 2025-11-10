@@ -173,7 +173,7 @@ export default function PredictionsModal({
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4 flex-1 overflow-y-auto">
-            <div className="space-y-3 px-1">
+            <div className="space-y-3 pl-1 pr-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <Label htmlFor="halftime-home" className="text-xs">Halftime Score - {match.homeTeam}</Label>
