@@ -80,7 +80,7 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
             {/* Follow Button - Large and Prominent */}
             <Button 
               size="lg"
-              className="bg-[#003566] text-white border-[#003566] font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap"
+              className="bg-white text-[#003566] border-white font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap"
               data-testid="button-follow-showcase"
             >
               {t("prize.followThisMatch")}
