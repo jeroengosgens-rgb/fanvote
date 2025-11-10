@@ -97,16 +97,15 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
               >
                 <div className="p-7">
                   <div className="flex items-start gap-5">
-                    <div className="flex-shrink-0 mt-1">
+                    <div className="flex-shrink-0 mt-1 relative">
+                      {/* Position number badge */}
+                      <div className="absolute -top-2 -left-2 bg-[#003566] text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-lg z-10 shadow-lg">
+                        {prize.position}
+                      </div>
                       {getPositionIcon(prize.position)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-3">
-                        <span className="text-base font-bold text-muted-foreground uppercase tracking-wider">
-                          {t("prize.position")}{prize.position}
-                        </span>
-                      </div>
-                      <h3 className="font-bold text-xl line-clamp-2">
+                      <h3 className="font-bold text-2xl line-clamp-2">
                         {prize.title}
                       </h3>
                     </div>
