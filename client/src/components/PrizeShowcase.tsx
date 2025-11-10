@@ -55,7 +55,17 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
   };
 
   const followerCount = followData?.count || 0;
-  const remainingPrizes = realPrizes.length - 4;
+  
+  // Dynamic grid based on number of prizes
+  const getGridCols = () => {
+    const count = realPrizes.length;
+    if (count === 1) return "grid-cols-1";
+    if (count === 2) return "grid-cols-1 sm:grid-cols-2";
+    if (count === 3) return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+    if (count === 4) return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+    // 5 or more prizes
+    return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5";
+  };
 
   return (
     <div className="bg-gradient-to-r from-[#001d3d] via-[#003566] to-[#005a9c] border-b border-primary/30">
@@ -78,8 +88,8 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
           </div>
 
           {/* Prize Display - Extra Large and prominent */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {realPrizes.slice(0, 4).map((prize) => (
+          <div className={`grid ${getGridCols()} gap-5`}>
+            {realPrizes.map((prize) => (
               <Card
                 key={prize.id}
                 className={`relative overflow-hidden bg-gradient-to-br ${getPositionGradient(prize.position)} backdrop-blur-sm border-2 ${getPositionBorder(prize.position)} hover-elevate`}
@@ -108,12 +118,6 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
               </Card>
             ))}
           </div>
-          
-          {remainingPrizes > 0 && (
-            <p className="text-sm text-white/70">
-              + {remainingPrizes} {remainingPrizes === 1 ? t("prize.morePrizes") : t("prize.morePrizesPlural")}
-            </p>
-          )}
         </div>
       </div>
     </div>
