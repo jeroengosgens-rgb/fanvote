@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
-import { Trophy, TrendingUp, Target, ChevronDown } from "lucide-react";
+import { TrendingUp, Target, ChevronDown } from "lucide-react";
 import PredictionsModal from "@/components/PredictionsModal";
 import type { Match, Player, Prediction } from "@shared/schema";
 
@@ -64,7 +64,6 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
         <CollapsibleTrigger className="w-full" data-testid="toggle-predictions">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-primary" />
               <h2 className="text-xl font-bold">Match Predictions</h2>
               {predictionStats && predictionStats.total > 0 && (
                 <span className="text-sm font-normal text-muted-foreground">

@@ -410,9 +410,6 @@ export default function MatchDetail() {
             <PredictionsCard match={match} players={players} user={user} />
           )}
 
-          {/* Prize Cabinet */}
-          <PrizeCabinet matchId={match.id} />
-
           {/* Vote Results or Vote Now - Show results for completed matches */}
           {match.status === 'completed' ? (
             <VoteResultsCard match={match} />
@@ -444,6 +441,19 @@ export default function MatchDetail() {
               </CollapsibleContent>
             </Collapsible>
           )}
+
+          {/* Prize Cabinet - Collapsible */}
+          <Collapsible>
+            <CollapsibleTrigger className="w-full" data-testid="toggle-prize-cabinet">
+              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+                <h2 className="text-xl font-bold">{t("prize.cabinetTitle")}</h2>
+                <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
+              </div>
+            </CollapsibleTrigger>
+            <CollapsibleContent className="mt-2">
+              <PrizeCabinet matchId={match.id} />
+            </CollapsibleContent>
+          </Collapsible>
 
           {/* Comments - Always Open */}
           <section>

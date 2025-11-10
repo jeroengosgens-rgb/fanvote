@@ -1,6 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Trophy, Award, Gift } from "lucide-react";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
+import { Award, Gift } from "lucide-react";
 import type { MatchPrize, MatchLeaderboard } from "@shared/schema";
 
 interface LeaderboardWithUser extends MatchLeaderboard {
@@ -23,22 +22,12 @@ export function PrizeCabinet({ matchId }: PrizeCabinetProps) {
 
   if (prizesLoading || leaderboardLoading) {
     return (
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-primary" />
-            <h2 className="text-xl font-bold">Prize Cabinet</h2>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center text-muted-foreground py-8">Loading prizes...</div>
-        </CardContent>
-      </Card>
+      <div className="text-center text-muted-foreground py-8">Loading prizes...</div>
     );
   }
 
   const getPositionIcon = (position: number) => {
-    if (position === 1) return <Trophy className="h-6 w-6 text-yellow-500" />;
+    if (position === 1) return <Award className="h-6 w-6 text-yellow-500" />;
     if (position === 2) return <Award className="h-6 w-6 text-gray-400" />;
     if (position === 3) return <Award className="h-6 w-6 text-amber-700" />;
     return <Gift className="h-5 w-5 text-muted-foreground" />;
@@ -52,18 +41,11 @@ export function PrizeCabinet({ matchId }: PrizeCabinetProps) {
   };
 
   return (
-    <Card data-testid="prize-cabinet">
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <Trophy className="h-5 w-5 text-primary" />
-          <h2 className="text-xl font-bold">Prize Cabinet</h2>
-        </div>
-        <p className="text-sm text-muted-foreground mt-1">
-          Top 5 participants and their rewards
-        </p>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
+    <div className="p-4 space-y-6" data-testid="prize-cabinet">
+      <p className="text-sm text-muted-foreground">
+        Top 5 participants and their rewards
+      </p>
+      <div className="space-y-3">
           {prizes.slice(0, 5).map((prize) => {
             const participant = leaderboard.find(l => l.position === prize.position);
             const isDefault = prize.id.startsWith('default-');
@@ -133,7 +115,6 @@ export function PrizeCabinet({ matchId }: PrizeCabinetProps) {
             {5 - leaderboard.length} more {5 - leaderboard.length === 1 ? 'spot' : 'spots'} available
           </div>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }

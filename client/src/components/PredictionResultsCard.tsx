@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
-import { Trophy, ChevronDown, Medal, Target, Clock } from "lucide-react";
+import { ChevronDown, Medal, Target, Clock } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -45,7 +45,6 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
         <CollapsibleTrigger className="w-full" data-testid="toggle-prediction-results">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-primary" />
               <h2 className="text-xl font-bold">{t("predictions.resultsTitle")}</h2>
             </div>
             <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
@@ -66,7 +65,6 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
         <CollapsibleTrigger className="w-full" data-testid="toggle-prediction-results">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">
-              <Trophy className="h-5 w-5 text-primary" />
               <h2 className="text-xl font-bold">{t("predictions.resultsTitle")}</h2>
             </div>
             <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
@@ -82,7 +80,7 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
   }
 
   const getRankIcon = (index: number) => {
-    if (index === 0) return <Trophy className="h-5 w-5 text-amber-500" data-testid="icon-first-place" />;
+    if (index === 0) return <Medal className="h-5 w-5 text-amber-500" data-testid="icon-first-place" />;
     if (index === 1) return <Medal className="h-5 w-5 text-gray-400" data-testid="icon-second-place" />;
     if (index === 2) return <Medal className="h-5 w-5 text-amber-700" data-testid="icon-third-place" />;
     return <span className="w-5 text-center font-semibold text-muted-foreground">{index + 1}</span>;
@@ -93,7 +91,6 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
       <CollapsibleTrigger className="w-full" data-testid="toggle-prediction-results">
         <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
           <div className="flex items-center gap-2">
-            <Trophy className="h-5 w-5 text-primary" />
             <h2 className="text-xl font-bold">{t("predictions.resultsTitle")}</h2>
             <span className="text-sm font-normal text-muted-foreground">
               ({results.length})
@@ -128,7 +125,7 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
                       )}
                       {result.finalPoints > 0 && (
                         <Badge variant="secondary" className="text-xs" data-testid={`final-badge-${index}`}>
-                          <Trophy className="h-3 w-3 mr-1" />
+                          <Target className="h-3 w-3 mr-1" />
                           {t("predictions.finalScore")}: +{result.finalPoints}
                         </Badge>
                       )}
