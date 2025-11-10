@@ -34,23 +34,23 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
   }
 
   const getPositionIcon = (position: number) => {
-    if (position === 1) return <Trophy className="h-12 w-12 text-yellow-400 drop-shadow-lg" />;
-    if (position === 2) return <Award className="h-12 w-12 text-gray-300 drop-shadow-lg" />;
-    if (position === 3) return <Award className="h-12 w-12 text-amber-600 drop-shadow-lg" />;
+    if (position === 1) return <Trophy className="h-12 w-12 text-yellow-400 drop-shadow-[0_0_8px_rgba(234,179,8,0.6)]" />;
+    if (position === 2) return <Award className="h-12 w-12 text-gray-300 drop-shadow-[0_0_8px_rgba(209,213,219,0.6)]" />;
+    if (position === 3) return <Award className="h-12 w-12 text-amber-700 drop-shadow-[0_0_8px_rgba(180,83,9,0.6)]" />;
     return <Gift className="h-10 w-10 text-primary drop-shadow-lg" />;
   };
 
   const getPositionGradient = (position: number) => {
-    if (position === 1) return "from-yellow-500/20 via-amber-500/15 to-orange-500/20";
-    if (position === 2) return "from-gray-400/20 via-slate-400/15 to-gray-500/20";
-    if (position === 3) return "from-amber-600/20 via-orange-600/15 to-amber-700/20";
+    if (position === 1) return "from-yellow-400/40 via-amber-400/30 to-yellow-500/40";
+    if (position === 2) return "from-gray-300/40 via-slate-300/30 to-gray-400/40";
+    if (position === 3) return "from-amber-700/40 via-orange-700/30 to-amber-800/40";
     return "from-primary/20 via-primary/15 to-primary/20";
   };
 
   const getPositionBorder = (position: number) => {
-    if (position === 1) return "border-yellow-500/40";
-    if (position === 2) return "border-gray-400/40";
-    if (position === 3) return "border-amber-600/40";
+    if (position === 1) return "border-yellow-400/70";
+    if (position === 2) return "border-gray-300/70";
+    if (position === 3) return "border-amber-700/70";
     return "border-primary/40";
   };
 
@@ -95,8 +95,8 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
                 className={`relative overflow-hidden bg-gradient-to-br ${getPositionGradient(prize.position)} backdrop-blur-sm border-2 ${getPositionBorder(prize.position)} hover-elevate`}
                 data-testid={`prize-showcase-${prize.position}`}
               >
-                <div className="p-7">
-                  <div className="flex items-start gap-5">
+                <div className="p-6">
+                  <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 mt-1 relative">
                       {/* Position number badge */}
                       <div className="absolute -top-2 -left-2 bg-[#003566] text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-lg z-10 shadow-lg">
@@ -105,7 +105,7 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
                       {getPositionIcon(prize.position)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-2xl line-clamp-2">
+                      <h3 className="font-bold text-2xl leading-tight break-words line-clamp-3">
                         {prize.title}
                       </h3>
                     </div>
