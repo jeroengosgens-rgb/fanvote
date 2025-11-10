@@ -72,15 +72,15 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         <div className="space-y-6">
           {/* Header with title and CTA */}
-          <div className="flex flex-col lg:flex-row items-start lg:items-center gap-4 lg:gap-6">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-6">
             <div className="flex items-center gap-3">
               <Trophy className="h-7 w-7 text-yellow-400" />
               <h2 className="text-3xl font-bold text-white">{t("prize.showcaseTitle")}</h2>
             </div>
-            {/* Follow Button - Large and Prominent */}
+            {/* Follow Button - Large and Prominent, aligned right */}
             <Button 
               size="lg"
-              className="bg-white text-[#003566] border-2 border-white/20 font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap shadow-lg hover:shadow-xl"
+              className="bg-white text-[#003566] border-2 border-[#003566]/30 font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.3)] hover:shadow-[0_6px_16px_rgba(0,0,0,0.4)]"
               data-testid="button-follow-showcase"
             >
               {t("prize.followThisMatch")}
