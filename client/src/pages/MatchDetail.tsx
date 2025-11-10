@@ -232,7 +232,7 @@ export default function MatchDetail() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="border-b">
+      <div className="border-b bg-gradient-to-b from-muted/50 to-background">
         <div className="max-w-7xl mx-auto px-4 md:px-6 py-6">
           <Link href="/">
             <Button variant="ghost" className="gap-2 mb-4" data-testid="button-back">
@@ -241,80 +241,96 @@ export default function MatchDetail() {
             </Button>
           </Link>
 
-          <div className="flex items-center justify-between gap-4 flex-wrap">
-            <div className="flex items-center gap-6">
-              <div className="flex flex-col items-center">
-                {match.homeTeamLogo && <img src={match.homeTeamLogo} alt={match.homeTeam} className="h-16 w-16 rounded-md mb-2 object-cover" />}
-                <h2 className="text-xl font-bold text-center" data-testid="text-home-team">
-                  {getBaseTeamName(match.homeTeam)}
-                </h2>
-              </div>
-              
-              <div className="flex flex-col items-center gap-2">
-                <div className="flex items-center gap-3">
-                  <div className="text-4xl font-bold" data-testid="text-home-score">
-                    {match.homeScore ?? 0}
-                  </div>
-                  <div className="text-2xl font-bold text-muted-foreground">-</div>
-                  <div className="text-4xl font-bold" data-testid="text-away-score">
-                    {match.awayScore ?? 0}
+          {/* Match Info Card - Centered */}
+          <div className="max-w-4xl mx-auto">
+            <div className="bg-card border-2 rounded-xl shadow-lg overflow-hidden">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 p-6">
+                {/* Left: Match Teams & Score */}
+                <div className="flex flex-col items-center justify-center">
+                  <div className="flex items-center gap-8 mb-4">
+                    <div className="flex flex-col items-center">
+                      {match.homeTeamLogo && <img src={match.homeTeamLogo} alt={match.homeTeam} className="h-20 w-20 rounded-md mb-2 object-contain" />}
+                      <h2 className="text-lg font-bold text-center max-w-[100px] leading-tight" data-testid="text-home-team">
+                        {getBaseTeamName(match.homeTeam)}
+                      </h2>
+                    </div>
+                    
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="flex items-center gap-3">
+                        <div className="text-5xl font-bold" data-testid="text-home-score">
+                          {match.homeScore ?? 0}
+                        </div>
+                        <div className="text-3xl font-bold text-muted-foreground">-</div>
+                        <div className="text-5xl font-bold" data-testid="text-away-score">
+                          {match.awayScore ?? 0}
+                        </div>
+                      </div>
+                      {getMinutesPlayed() && (
+                        <div className="text-sm font-medium text-muted-foreground" data-testid="text-minutes-played">
+                          {getMinutesPlayed()}
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="flex flex-col items-center">
+                      {match.awayTeamLogo && <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-20 w-20 rounded-md mb-2 object-contain" />}
+                      <h2 className="text-lg font-bold text-center max-w-[100px] leading-tight" data-testid="text-away-team">
+                        {getBaseTeamName(match.awayTeam)}
+                      </h2>
+                    </div>
                   </div>
                 </div>
-                {getMinutesPlayed() && (
-                  <div className="text-sm font-medium text-muted-foreground" data-testid="text-minutes-played">
-                    {getMinutesPlayed()}
-                  </div>
-                )}
-              </div>
-              
-              <div className="flex flex-col items-center">
-                {match.awayTeamLogo && <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-16 w-16 rounded-md mb-2 object-cover" />}
-                <h2 className="text-xl font-bold text-center" data-testid="text-away-team">
-                  {getBaseTeamName(match.awayTeam)}
-                </h2>
-              </div>
-            </div>
 
-            <div className="flex flex-col gap-2">
-              <Badge className="bg-primary text-primary-foreground" data-testid="status-match">
-                {t(`status.${match.status}`)}
-              </Badge>
-              <div className="text-sm text-muted-foreground" data-testid="text-date">
-                {match.matchDateTime ? new Date(match.matchDateTime).toLocaleString(undefined, {
-                  weekday: 'short',
-                  year: 'numeric',
-                  month: 'short',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                }) : match.date}
-              </div>
-              <div className="text-sm text-muted-foreground" data-testid="text-venue">
-                {match.venue}
-              </div>
-              <div className="flex gap-2 mt-2">
-                <Button 
-                  onClick={() => setVoteModalOpen(true)}
-                  className="flex-1"
-                  data-testid={`button-vote-${matchId}`}
-                >
-                  {t("match.voteNow")}
-                </Button>
-                {permissions?.canManageInvites && (
-                  <AccessManagement matchId={match.id} />
-                )}
-                <Link href={`/match/${matchId}/edit`}>
-                  <Button variant="outline" size="icon" data-testid="button-edit-match">
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                </Link>
-                <FollowButton matchId={match.id} showCount={false} variant="outline" size="icon" />
-                <ShareImageButton 
-                  match={match}
-                  rankings={rankings}
-                  variant="outline"
-                  size="icon"
-                />
+                {/* Right: Match Details & Actions */}
+                <div className="flex flex-col gap-4">
+                  <div className="space-y-3">
+                    <Badge className="bg-primary text-primary-foreground text-sm" data-testid="status-match">
+                      {t(`status.${match.status}`)}
+                    </Badge>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="text-date">
+                      <span className="font-semibold">📅</span>
+                      <span>
+                        {match.matchDateTime ? new Date(match.matchDateTime).toLocaleString(undefined, {
+                          weekday: 'short',
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        }) : match.date}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="text-venue">
+                      <span className="font-semibold">📍</span>
+                      <span>{match.venue}</span>
+                    </div>
+                  </div>
+                  
+                  <div className="flex flex-wrap gap-2 mt-auto">
+                    <Button 
+                      onClick={() => setVoteModalOpen(true)}
+                      className="flex-1 min-w-[120px]"
+                      data-testid={`button-vote-${matchId}`}
+                    >
+                      {t("match.voteNow")}
+                    </Button>
+                    {permissions?.canManageInvites && (
+                      <AccessManagement matchId={match.id} />
+                    )}
+                    <Link href={`/match/${matchId}/edit`}>
+                      <Button variant="outline" size="icon" data-testid="button-edit-match">
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    </Link>
+                    <FollowButton matchId={match.id} showCount={false} variant="outline" size="icon" />
+                    <ShareImageButton 
+                      match={match}
+                      rankings={rankings}
+                      variant="outline"
+                      size="icon"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
