@@ -1,7 +1,7 @@
 import { Trophy, Award, Gift } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
-import { FollowButton } from "@/components/FollowButton";
+import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { MatchPrize } from "@shared/schema";
 
@@ -67,15 +67,14 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
               <Trophy className="h-7 w-7 text-yellow-400" />
               <h2 className="text-3xl font-bold text-white">{t("prize.showcaseTitle")}</h2>
             </div>
-            {/* Subtle Follow Button */}
-            <FollowButton 
-              matchId={matchId} 
-              showCount={true}
-              variant="default"
+            {/* Follow Button */}
+            <Button 
               size="sm"
-              className="bg-[#003566] text-white border-[#003566]"
+              className="bg-[#003566] text-white border-[#003566] font-bold uppercase tracking-wide"
               data-testid="button-follow-showcase"
-            />
+            >
+              {t("prize.followThisMatch")}
+            </Button>
           </div>
 
           {/* Prize Display - Larger and more prominent */}
