@@ -106,12 +106,9 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
                           {t("prize.position")}{prize.position}
                         </span>
                       </div>
-                      <h3 className="font-bold text-xl mb-3 line-clamp-2">
+                      <h3 className="font-bold text-xl line-clamp-2">
                         {prize.title}
                       </h3>
-                      <p className="text-base text-muted-foreground line-clamp-3">
-                        {prize.description}
-                      </p>
                     </div>
                   </div>
                 </div>
