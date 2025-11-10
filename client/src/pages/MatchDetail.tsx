@@ -352,13 +352,14 @@ export default function MatchDetail() {
       <PrizeShowcase matchId={match.id} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
-        <div className="mb-6 flex items-center gap-2">
+        {/* Reaction Bar Card */}
+        <div className="mb-6 bg-card border-2 rounded-xl shadow-md p-6">
           <ReactionBar matchId={match.id} />
         </div>
 
         {/* Progress Bar - Only show if user is authenticated */}
         {user && (
-          <div className="mb-6">
+          <div className="mb-6 bg-card border-2 rounded-xl shadow-md p-6">
             <MatchProgressBar
               hasPlayerVote={voteStatus?.hasVoted || false}
               hasGoalVote={goalVoteStatus?.hasVoted || false}
@@ -379,7 +380,7 @@ export default function MatchDetail() {
           </div>
         )}
 
-        <div className="space-y-4">
+        <div className="space-y-6">
           {/* Toggle All Button */}
           <div className="flex justify-end mb-2">
             <button
@@ -394,25 +395,27 @@ export default function MatchDetail() {
           {/* Opstelling (Teams & Players) - Collapsible */}
           <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
             <CollapsibleTrigger className="w-full" data-testid="toggle-teams">
-              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+              <div className="flex items-center justify-between w-full p-4 bg-card border-2 rounded-xl shadow-md hover-elevate active-elevate-2">
                 <h2 className="text-xl font-bold">{t("match.teamsPlayers")}</h2>
                 <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
               </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-4">
-                <TeamRosterCard
-                  teamName={getBaseTeamName(match.homeTeam)}
-                  teamLogo={match.homeTeamLogo}
-                  players={homePlayers}
-                  testIdPrefix="home"
-                />
-                <TeamRosterCard
-                  teamName={getBaseTeamName(match.awayTeam)}
-                  teamLogo={match.awayTeamLogo}
-                  players={awayPlayers}
-                  testIdPrefix="away"
-                />
+              <div className="bg-card border-2 rounded-xl shadow-md p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <TeamRosterCard
+                    teamName={getBaseTeamName(match.homeTeam)}
+                    teamLogo={match.homeTeamLogo}
+                    players={homePlayers}
+                    testIdPrefix="home"
+                  />
+                  <TeamRosterCard
+                    teamName={getBaseTeamName(match.awayTeam)}
+                    teamLogo={match.awayTeamLogo}
+                    players={awayPlayers}
+                    testIdPrefix="away"
+                  />
+                </div>
               </div>
             </CollapsibleContent>
           </Collapsible>
@@ -420,13 +423,13 @@ export default function MatchDetail() {
           {/* Timeline - Collapsible */}
           <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
             <CollapsibleTrigger className="w-full" data-testid="toggle-timeline">
-              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+              <div className="flex items-center justify-between w-full p-4 bg-card border-2 rounded-xl shadow-md hover-elevate active-elevate-2">
                 <h2 className="text-xl font-bold">{t("timeline.title")}</h2>
                 <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
               </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
-              <div className="p-4 space-y-6">
+              <div className="bg-card border-2 rounded-xl shadow-md p-6 space-y-6">
                 <MatchTimeline matchId={match.id} />
                 {permissions?.canManageTimeline && <TimelineAdmin matchId={match.id} />}
               </div>
@@ -449,13 +452,13 @@ export default function MatchDetail() {
           ) : (
             <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
               <CollapsibleTrigger className="w-full" data-testid="toggle-vote">
-                <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+                <div className="flex items-center justify-between w-full p-4 bg-card border-2 rounded-xl shadow-md hover-elevate active-elevate-2">
                   <h2 className="text-xl font-bold">{t("vote.title")}</h2>
                   <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
                 </div>
               </CollapsibleTrigger>
               <CollapsibleContent className="mt-2">
-                <div className="p-4 space-y-6">
+                <div className="bg-card border-2 rounded-xl shadow-md p-6 space-y-6">
                   <Button
                     onClick={() => setVoteModalOpen(true)}
                     className="w-full"
@@ -478,19 +481,21 @@ export default function MatchDetail() {
           {/* Prize Cabinet - Collapsible */}
           <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
             <CollapsibleTrigger className="w-full" data-testid="toggle-prize-cabinet">
-              <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
+              <div className="flex items-center justify-between w-full p-4 bg-card border-2 rounded-xl shadow-md hover-elevate active-elevate-2">
                 <h2 className="text-xl font-bold">{t("prize.cabinetTitle")}</h2>
                 <ChevronDown className="h-5 w-5 transition-transform ui-open:rotate-180" />
               </div>
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
-              <PrizeCabinet matchId={match.id} />
+              <div className="bg-card border-2 rounded-xl shadow-md p-6">
+                <PrizeCabinet matchId={match.id} />
+              </div>
             </CollapsibleContent>
           </Collapsible>
 
           {/* Comments - Always Open */}
           <section>
-            <div className="p-4 bg-card border rounded-lg">
+            <div className="bg-card border-2 rounded-xl shadow-md p-6">
               <h2 className="text-xl font-bold mb-4">{t("match.comments")}</h2>
               <CommentSection matchId={match.id} />
             </div>
