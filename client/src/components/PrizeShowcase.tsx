@@ -71,9 +71,9 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
             <FollowButton 
               matchId={matchId} 
               showCount={true}
-              variant="outline"
+              variant="default"
               size="sm"
-              className="text-white border-white/30 hover:bg-white/10"
+              className="bg-[#003566] text-white border-[#003566]"
               data-testid="button-follow-showcase"
             />
           </div>
