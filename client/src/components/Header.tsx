@@ -15,6 +15,7 @@ import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import type { User as UserType } from "@shared/schema";
+import shieldLogo from "@assets/generated_images/Shield_checkmark_outline_transparent_139e8b6f.png";
 
 export default function Header() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -49,7 +50,12 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center h-16 gap-4">
           <Link href="/" data-testid="link-home">
-            <div className="flex items-center hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
+            <div className="flex items-center gap-2 hover-elevate active-elevate-2 rounded-md px-2 py-1 -ml-2">
+              <img 
+                src={shieldLogo} 
+                alt="FanVote Shield" 
+                className="h-8 w-8"
+              />
               <span className="text-2xl font-bold text-white">FANVOTE</span>
             </div>
           </Link>
