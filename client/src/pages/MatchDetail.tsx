@@ -249,8 +249,8 @@ export default function MatchDetail() {
                   <div className="flex items-center gap-8 mb-4">
                     <div className="flex flex-col items-center">
                       {match.homeTeamLogo && (
-                        <div className="h-24 w-24 rounded-full bg-white flex items-center justify-center mb-2 shadow-md">
-                          <img src={match.homeTeamLogo} alt={match.homeTeam} className="h-20 w-20 object-contain" />
+                        <div className="h-32 w-32 rounded-full bg-white flex items-center justify-center mb-2 shadow-md">
+                          <img src={match.homeTeamLogo} alt={match.homeTeam} className="h-28 w-28 object-contain" />
                         </div>
                       )}
                       <h2 className="text-lg font-bold text-center max-w-[100px] leading-tight" data-testid="text-home-team">
@@ -277,8 +277,8 @@ export default function MatchDetail() {
                     
                     <div className="flex flex-col items-center">
                       {match.awayTeamLogo && (
-                        <div className="h-24 w-24 rounded-full bg-white flex items-center justify-center mb-2 shadow-md">
-                          <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-20 w-20 object-contain" />
+                        <div className="h-32 w-32 rounded-full bg-white flex items-center justify-center mb-2 shadow-md">
+                          <img src={match.awayTeamLogo} alt={match.awayTeam} className="h-28 w-28 object-contain" />
                         </div>
                       )}
                       <h2 className="text-lg font-bold text-center max-w-[100px] leading-tight" data-testid="text-away-team">
