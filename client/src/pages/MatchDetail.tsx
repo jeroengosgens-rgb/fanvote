@@ -26,6 +26,7 @@ import PredictionsCard from "@/components/PredictionsCard";
 import PredictionResultsCard from "@/components/PredictionResultsCard";
 import VoteResultsCard from "@/components/VoteResultsCard";
 import { PrizeCabinet } from "@/components/PrizeCabinet";
+import { PrizeShowcase } from "@/components/PrizeShowcase";
 import MatchProgressBar from "@/components/MatchProgressBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Match, Player, Sponsor, Prediction } from "@shared/schema";
@@ -324,6 +325,9 @@ export default function MatchDetail() {
       />
 
       <SponsorBar sponsors={sponsors} />
+
+      {/* Prize Showcase - Only shown if match has real prizes */}
+      <PrizeShowcase matchId={match.id} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
         <div className="mb-6 flex items-center gap-2">

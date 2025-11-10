@@ -110,12 +110,12 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
               <div className="text-center space-y-4">
                 <div>
                   <Trophy className="h-12 w-12 text-primary mx-auto mb-3 drop-shadow-lg" />
-                  <h3 className="text-lg font-bold mb-2">{t("prize.showcaseCTA")}</h3>
-                  <p className="text-sm text-muted-foreground mb-2">
+                  <h3 className="text-lg font-bold mb-2 text-foreground">{t("prize.showcaseCTA")}</h3>
+                  <p className="text-sm text-foreground/80 mb-2">
                     {t("prize.showcaseDescription")}
                   </p>
                   {followerCount > 0 && (
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-foreground/70">
                       {t("prize.joinFans").replace("{count}", followerCount.toString())}
                     </p>
                   )}
@@ -125,7 +125,7 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
                   showCount={true}
                   variant="default"
                   size="default"
-                  className="w-full bg-primary hover:bg-primary/90 text-white font-bold uppercase tracking-wide"
+                  className="w-full bg-primary text-white font-bold uppercase tracking-wide"
                   data-testid="button-follow-showcase"
                 />
               </div>
