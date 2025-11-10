@@ -10,9 +10,10 @@ interface PredictionsCardProps {
   match: Match;
   players: Player[];
   user?: { id: string; role: string } | null;
+  open?: boolean;
 }
 
-export default function PredictionsCard({ match, players, user }: PredictionsCardProps) {
+export default function PredictionsCard({ match, players, user, open }: PredictionsCardProps) {
   const [modalOpen, setModalOpen] = useState(false);
 
   const { data: userPrediction } = useQuery<Prediction | null>({
@@ -60,7 +61,7 @@ export default function PredictionsCard({ match, players, user }: PredictionsCar
 
   return (
     <>
-      <Collapsible data-testid="collapsible-predictions">
+      <Collapsible open={open} data-testid="collapsible-predictions">
         <CollapsibleTrigger className="w-full" data-testid="toggle-predictions">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">

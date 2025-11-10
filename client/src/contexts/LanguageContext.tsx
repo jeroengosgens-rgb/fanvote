@@ -189,6 +189,8 @@ const translations = {
     "match.finalScore": "Final Score",
     "match.fullTime": "Full Time",
     "match.minute": "min",
+    "match.openAll": "OPEN MATCH",
+    "match.closeAll": "CLOSE MATCH",
     
     // Player
     "player.players": "Players",
@@ -532,6 +534,8 @@ const translations = {
     "match.finalScore": "Eindstand",
     "match.fullTime": "Afgelopen",
     "match.minute": "min",
+    "match.openAll": "OPEN WEDSTRIJD",
+    "match.closeAll": "SLUIT WEDSTRIJD",
     "match.newMatch": "Nieuwe Wedstrijd Toevoegen",
     "match.teamName": "Team Naam",
     "match.teamNamePlaceholder": "Bijv. Ajax, Feyenoord",

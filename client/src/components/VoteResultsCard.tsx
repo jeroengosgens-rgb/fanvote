@@ -17,9 +17,10 @@ interface VoteResults {
 
 interface VoteResultsCardProps {
   match: Match;
+  open?: boolean;
 }
 
-export default function VoteResultsCard({ match }: VoteResultsCardProps) {
+export default function VoteResultsCard({ match, open }: VoteResultsCardProps) {
   const { t } = useLanguage();
 
   const { data: results, isLoading } = useQuery<VoteResults>({
@@ -29,7 +30,7 @@ export default function VoteResultsCard({ match }: VoteResultsCardProps) {
 
   if (isLoading) {
     return (
-      <Collapsible defaultOpen data-testid="collapsible-vote-results">
+      <Collapsible open={open} data-testid="collapsible-vote-results">
         <CollapsibleTrigger className="w-full" data-testid="toggle-vote-results">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">

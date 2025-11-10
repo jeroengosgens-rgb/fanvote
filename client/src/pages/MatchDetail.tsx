@@ -36,6 +36,7 @@ export default function MatchDetail() {
   const [, params] = useRoute("/match/:id");
   const matchId = params?.id;
   const [voteModalOpen, setVoteModalOpen] = useState(false);
+  const [allOpen, setAllOpen] = useState(false);
 
   // Helper function to clean team names (remove Senioren-1, U17-1, etc.)
   const getBaseTeamName = (fullTeamName: string) => {
@@ -358,8 +359,19 @@ export default function MatchDetail() {
         )}
 
         <div className="space-y-4">
+          {/* Toggle All Button */}
+          <div className="flex justify-end mb-2">
+            <button
+              onClick={() => setAllOpen(!allOpen)}
+              className="text-sm font-semibold text-primary hover:text-primary/80 uppercase tracking-wide"
+              data-testid="button-toggle-all"
+            >
+              {allOpen ? t("match.closeAll") : t("match.openAll")}
+            </button>
+          </div>
+
           {/* Opstelling (Teams & Players) - Collapsible */}
-          <Collapsible>
+          <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
             <CollapsibleTrigger className="w-full" data-testid="toggle-teams">
               <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
                 <h2 className="text-xl font-bold">{t("match.teamsPlayers")}</h2>
@@ -385,7 +397,7 @@ export default function MatchDetail() {
           </Collapsible>
 
           {/* Timeline - Collapsible */}
-          <Collapsible>
+          <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
             <CollapsibleTrigger className="w-full" data-testid="toggle-timeline">
               <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
                 <h2 className="text-xl font-bold">{t("timeline.title")}</h2>
@@ -405,16 +417,16 @@ export default function MatchDetail() {
 
           {/* Match Predictions - Show results for completed matches */}
           {match.status === 'completed' ? (
-            <PredictionResultsCard match={match} />
+            <PredictionResultsCard match={match} open={allOpen} />
           ) : (
-            <PredictionsCard match={match} players={players} user={user} />
+            <PredictionsCard match={match} players={players} user={user} open={allOpen} />
           )}
 
           {/* Vote Results or Vote Now - Show results for completed matches */}
           {match.status === 'completed' ? (
-            <VoteResultsCard match={match} />
+            <VoteResultsCard match={match} open={allOpen} />
           ) : (
-            <Collapsible>
+            <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
               <CollapsibleTrigger className="w-full" data-testid="toggle-vote">
                 <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
                   <h2 className="text-xl font-bold">{t("vote.title")}</h2>
@@ -443,7 +455,7 @@ export default function MatchDetail() {
           )}
 
           {/* Prize Cabinet - Collapsible */}
-          <Collapsible>
+          <Collapsible open={allOpen} onOpenChange={(open) => !allOpen && setAllOpen(open)}>
             <CollapsibleTrigger className="w-full" data-testid="toggle-prize-cabinet">
               <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
                 <h2 className="text-xl font-bold">{t("prize.cabinetTitle")}</h2>

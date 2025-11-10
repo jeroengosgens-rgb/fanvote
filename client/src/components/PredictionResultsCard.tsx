@@ -29,9 +29,10 @@ interface PredictionResult {
 
 interface PredictionResultsCardProps {
   match: Match;
+  open?: boolean;
 }
 
-export default function PredictionResultsCard({ match }: PredictionResultsCardProps) {
+export default function PredictionResultsCard({ match, open }: PredictionResultsCardProps) {
   const { t } = useLanguage();
 
   const { data: results, isLoading } = useQuery<PredictionResult[]>({
@@ -41,7 +42,7 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
 
   if (isLoading) {
     return (
-      <Collapsible defaultOpen data-testid="collapsible-prediction-results">
+      <Collapsible open={open} data-testid="collapsible-prediction-results">
         <CollapsibleTrigger className="w-full" data-testid="toggle-prediction-results">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">
@@ -61,7 +62,7 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
 
   if (!results || results.length === 0) {
     return (
-      <Collapsible defaultOpen data-testid="collapsible-prediction-results">
+      <Collapsible open={open} data-testid="collapsible-prediction-results">
         <CollapsibleTrigger className="w-full" data-testid="toggle-prediction-results">
           <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
             <div className="flex items-center gap-2">
@@ -87,7 +88,7 @@ export default function PredictionResultsCard({ match }: PredictionResultsCardPr
   };
 
   return (
-    <Collapsible defaultOpen data-testid="collapsible-prediction-results">
+    <Collapsible open={open} data-testid="collapsible-prediction-results">
       <CollapsibleTrigger className="w-full" data-testid="toggle-prediction-results">
         <div className="flex items-center justify-between w-full p-4 bg-card border rounded-lg hover-elevate active-elevate-2">
           <div className="flex items-center gap-2">
