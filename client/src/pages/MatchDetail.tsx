@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/collapsible";
 import { ShareImageButton } from "@/components/ShareImageButton";
 import { FollowButton } from "@/components/FollowButton";
-import { ReactionBar } from "@/components/ReactionBar";
 import { CommentSection } from "@/components/CommentSection";
 import { TeamRosterCard } from "@/components/TeamRosterCard";
 import RankingsLeaderboard from "@/components/RankingsLeaderboard";
@@ -352,11 +351,6 @@ export default function MatchDetail() {
       <PrizeShowcase matchId={match.id} />
 
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
-        {/* Reaction Bar Card */}
-        <div className="mb-6 bg-card border-2 rounded-xl shadow-md p-6">
-          <ReactionBar matchId={match.id} />
-        </div>
-
         {/* Progress Bar - Only show if user is authenticated */}
         {user && (
           <div className="mb-6 bg-card border-2 rounded-xl shadow-md p-6">
