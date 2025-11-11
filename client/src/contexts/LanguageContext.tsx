@@ -69,7 +69,7 @@ const translations = {
     "status.finished": "FINISHED",
     
     // Match Card
-    "match.voteNow": "Go To Match",
+    "match.voteNow": "JOIN THIS MATCH",
     "match.viewWinner": "View Winner",
     "match.rankings": "Rankings",
     "match.openMatch": "Open Match",
@@ -445,7 +445,7 @@ const translations = {
     "status.finished": "AFGELOPEN",
     
     // Match Card
-    "match.voteNow": "Ga Naar Wedstrijd",
+    "match.voteNow": "MEEDOEN",
     "match.viewWinner": "Bekijk Winnaar",
     "match.rankings": "Rankings",
     "match.openMatch": "Open Wedstrijd",
