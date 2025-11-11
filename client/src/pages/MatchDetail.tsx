@@ -316,7 +316,9 @@ export default function MatchDetail() {
                   <div className="flex flex-wrap gap-2 mt-auto">
                     <Button 
                       onClick={() => setVoteModalOpen(true)}
-                      className="flex-1 min-w-[120px]"
+                      size="lg"
+                      variant="default"
+                      className="flex-1 min-w-[120px] bg-[#FF6B35] hover:bg-[#FF6B35]/90 text-white font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap"
                       data-testid={`button-vote-${matchId}`}
                     >
                       {t("match.voteNow")}

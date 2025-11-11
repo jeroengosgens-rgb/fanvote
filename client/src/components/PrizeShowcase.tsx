@@ -82,7 +82,7 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
               <Button 
                 size="lg"
                 variant="default"
-                className="bg-[#003566] text-white font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap"
+                className="bg-[#FF6B35] hover:bg-[#FF6B35]/90 text-white font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap"
                 data-testid="button-follow-showcase"
               >
                 {t("prize.followThisMatch")}
