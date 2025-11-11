@@ -161,61 +161,32 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
           <Target className="h-6 w-6 text-primary" />
           <h2 className="text-2xl font-bold">Goal of the Match</h2>
         </div>
-        <div className="bg-[#00A8E8] text-white rounded-lg p-6 overflow-hidden relative">
-          <div className="flex items-center gap-6">
-            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0 relative z-10">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-                    <Trophy className="h-8 w-8 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
-                      {goal.minute}'
-                    </Badge>
-                    <Badge variant="outline" className="bg-white/20 text-white border-white/40">
-                      {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
-                    </Badge>
-                  </div>
-                  <h3 className="text-xl font-bold mb-1" data-testid="text-goal-scorer">
-                    {goal.playerName}
-                  </h3>
-                  {goal.assistPlayerName && (
-                    <p className="text-sm text-white/80">
-                      Assist: {goal.assistPlayerName}
-                    </p>
-                  )}
+        <div className="bg-[#00A8E8] text-white rounded-lg p-6">
+          <div className="bg-[#003566] rounded-lg p-6 inline-block">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0">
+                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                  <Trophy className="h-8 w-8 text-white" />
                 </div>
               </div>
-            </div>
-            {/* Realistic celebration silhouette */}
-            <div className="flex-1 flex items-end justify-end h-40 relative">
-              <svg viewBox="0 0 500 200" className="w-full h-full" style={{ opacity: 0.4 }}>
-                <defs>
-                  <style>
-                    {`.celebration-silhouette { fill: #003566; }`}
-                  </style>
-                </defs>
-                {/* Person 1 - Goalkeeper jumping with arms raised */}
-                <path className="celebration-silhouette" d="M 80 50 Q 75 45 80 40 Q 85 45 80 50 M 60 55 L 75 60 L 75 100 L 85 100 L 85 60 L 100 55 M 70 105 L 75 150 L 68 150 L 70 105 M 90 105 L 85 150 L 92 150 L 90 105" />
-                
-                {/* Person 2 - Player with one arm up celebrating */}
-                <path className="celebration-silhouette" d="M 150 60 Q 145 55 150 50 Q 155 55 150 60 M 135 65 L 145 70 L 145 110 L 155 110 L 155 70 L 170 60 M 140 115 L 145 160 L 138 160 L 140 115 M 160 115 L 155 160 L 162 160 L 160 115" />
-                
-                {/* Person 3 - Player jumping, both arms high */}
-                <path className="celebration-silhouette" d="M 220 45 Q 215 40 220 35 Q 225 40 220 45 M 200 50 L 215 55 L 215 90 L 225 90 L 225 55 L 240 50 M 210 95 L 215 135 L 208 135 L 210 95 M 230 95 L 225 135 L 232 135 L 230 95" />
-                
-                {/* Person 4 - Running player with arm raised */}
-                <path className="celebration-silhouette" d="M 290 65 Q 285 60 290 55 Q 295 60 290 65 M 275 70 L 285 75 L 285 115 L 295 115 L 295 75 L 305 65 M 280 120 L 285 165 L 278 165 L 280 120 M 300 120 L 295 165 L 302 165 L 300 120" />
-                
-                {/* Person 5 - Celebrating with fist pump */}
-                <path className="celebration-silhouette" d="M 360 70 Q 355 65 360 60 Q 365 65 360 70 M 350 75 L 355 80 L 355 120 L 365 120 L 365 80 L 375 70 M 350 125 L 355 170 L 348 170 L 350 125 M 370 125 L 365 170 L 372 170 L 370 125" />
-                
-                {/* Person 6 - Player with arms spread wide */}
-                <path className="celebration-silhouette" d="M 430 55 Q 425 50 430 45 Q 435 50 430 55 M 410 60 L 425 65 L 425 105 L 435 105 L 435 65 L 450 60 M 420 110 L 425 155 L 418 155 L 420 110 M 440 110 L 435 155 L 442 155 L 440 110" />
-              </svg>
+              <div>
+                <div className="flex items-center gap-2 mb-3">
+                  <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
+                    {goal.minute}'
+                  </Badge>
+                  <Badge variant="outline" className="bg-white/20 text-white border-white/40">
+                    {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                  </Badge>
+                </div>
+                <h3 className="text-xl font-bold mb-1" data-testid="text-goal-scorer">
+                  {goal.playerName}
+                </h3>
+                {goal.assistPlayerName && (
+                  <p className="text-sm text-white/80">
+                    Assist: {goal.assistPlayerName}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -238,62 +209,33 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
       </div>
 
       {!votingOpen && winner ? (
-        <div className="bg-[#00A8E8] text-white rounded-lg p-6 mb-4 overflow-hidden relative">
-          <div className="flex items-center gap-6">
-            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0 relative z-10">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-                    <Trophy className="h-8 w-8 text-white" />
-                  </div>
-                </div>
-                <div>
-                  <p className="text-sm text-white/80 mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
-                  <div className="flex items-center gap-2 mb-3">
-                    <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
-                      {winner.event.minute}'
-                    </Badge>
-                    <Badge variant="outline" className="bg-white/20 text-white border-white/40">
-                      {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
-                    </Badge>
-                  </div>
-                  <h3 className="text-xl font-bold mb-1" data-testid="text-goal-winner-name">
-                    {winner.event.playerName}
-                  </h3>
-                  {winner.event.assistPlayerName && (
-                    <p className="text-sm text-white/80">
-                      Assist: {winner.event.assistPlayerName}
-                    </p>
-                  )}
+        <div className="bg-[#00A8E8] text-white rounded-lg p-6 mb-4">
+          <div className="bg-[#003566] rounded-lg p-6 inline-block">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0">
+                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                  <Trophy className="h-8 w-8 text-white" />
                 </div>
               </div>
-            </div>
-            {/* Realistic celebration silhouette */}
-            <div className="flex-1 flex items-end justify-end h-40 relative">
-              <svg viewBox="0 0 500 200" className="w-full h-full" style={{ opacity: 0.4 }}>
-                <defs>
-                  <style>
-                    {`.celebration-silhouette { fill: #003566; }`}
-                  </style>
-                </defs>
-                {/* Person 1 - Goalkeeper jumping with arms raised */}
-                <path className="celebration-silhouette" d="M 80 50 Q 75 45 80 40 Q 85 45 80 50 M 60 55 L 75 60 L 75 100 L 85 100 L 85 60 L 100 55 M 70 105 L 75 150 L 68 150 L 70 105 M 90 105 L 85 150 L 92 150 L 90 105" />
-                
-                {/* Person 2 - Player with one arm up celebrating */}
-                <path className="celebration-silhouette" d="M 150 60 Q 145 55 150 50 Q 155 55 150 60 M 135 65 L 145 70 L 145 110 L 155 110 L 155 70 L 170 60 M 140 115 L 145 160 L 138 160 L 140 115 M 160 115 L 155 160 L 162 160 L 160 115" />
-                
-                {/* Person 3 - Player jumping, both arms high */}
-                <path className="celebration-silhouette" d="M 220 45 Q 215 40 220 35 Q 225 40 220 45 M 200 50 L 215 55 L 215 90 L 225 90 L 225 55 L 240 50 M 210 95 L 215 135 L 208 135 L 210 95 M 230 95 L 225 135 L 232 135 L 230 95" />
-                
-                {/* Person 4 - Running player with arm raised */}
-                <path className="celebration-silhouette" d="M 290 65 Q 285 60 290 55 Q 295 60 290 65 M 275 70 L 285 75 L 285 115 L 295 115 L 295 75 L 305 65 M 280 120 L 285 165 L 278 165 L 280 120 M 300 120 L 295 165 L 302 165 L 300 120" />
-                
-                {/* Person 5 - Celebrating with fist pump */}
-                <path className="celebration-silhouette" d="M 360 70 Q 355 65 360 60 Q 365 65 360 70 M 350 75 L 355 80 L 355 120 L 365 120 L 365 80 L 375 70 M 350 125 L 355 170 L 348 170 L 350 125 M 370 125 L 365 170 L 372 170 L 370 125" />
-                
-                {/* Person 6 - Player with arms spread wide */}
-                <path className="celebration-silhouette" d="M 430 55 Q 425 50 430 45 Q 435 50 430 55 M 410 60 L 425 65 L 425 105 L 435 105 L 435 65 L 450 60 M 420 110 L 425 155 L 418 155 L 420 110 M 440 110 L 435 155 L 442 155 L 440 110" />
-              </svg>
+              <div>
+                <p className="text-sm text-white/80 mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
+                <div className="flex items-center gap-2 mb-3">
+                  <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
+                    {winner.event.minute}'
+                  </Badge>
+                  <Badge variant="outline" className="bg-white/20 text-white border-white/40">
+                    {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                  </Badge>
+                </div>
+                <h3 className="text-xl font-bold mb-1" data-testid="text-goal-winner-name">
+                  {winner.event.playerName}
+                </h3>
+                {winner.event.assistPlayerName && (
+                  <p className="text-sm text-white/80">
+                    Assist: {winner.event.assistPlayerName}
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         </div>
