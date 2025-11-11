@@ -161,9 +161,9 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
           <Target className="h-6 w-6 text-primary" />
           <h2 className="text-2xl font-bold">Goal of the Match</h2>
         </div>
-        <div className="bg-[#00A8E8] text-white rounded-lg p-6 overflow-hidden">
-          <div className="flex items-center gap-4">
-            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0">
+        <div className="bg-[#00A8E8] text-white rounded-lg p-6 overflow-hidden relative">
+          <div className="flex items-center gap-6">
+            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0 relative z-10">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
                   <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
@@ -190,82 +190,31 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                 </div>
               </div>
             </div>
-            {/* Cheering crowd silhouette */}
-            <div className="flex-1 flex items-end justify-end h-32">
-              <svg viewBox="0 0 400 100" className="w-full h-full" style={{ color: '#003566' }}>
-                <g fill="currentColor" opacity="0.6">
-                  {/* Person 1 - arms up */}
-                  <ellipse cx="30" cy="15" rx="8" ry="10" />
-                  <rect x="26" y="25" width="8" height="35" rx="3" />
-                  <line x1="30" y1="30" x2="20" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="30" y1="30" x2="40" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="24" y="60" width="5" height="40" rx="2" />
-                  <rect x="31" y="60" width="5" height="40" rx="2" />
-                  
-                  {/* Person 2 - arms raised */}
-                  <ellipse cx="70" cy="20" rx="9" ry="11" />
-                  <rect x="65" y="31" width="10" height="30" rx="3" />
-                  <line x1="70" y1="35" x2="58" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="70" y1="35" x2="82" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="63" y="61" width="6" height="39" rx="2" />
-                  <rect x="71" y="61" width="6" height="39" rx="2" />
-                  
-                  {/* Person 3 - one arm up */}
-                  <ellipse cx="115" cy="18" rx="8" ry="10" />
-                  <rect x="111" y="28" width="8" height="32" rx="3" />
-                  <line x1="115" y1="32" x2="125" y2="18" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="115" y1="32" x2="108" y2="45" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="109" y="60" width="5" height="40" rx="2" />
-                  <rect x="116" y="60" width="5" height="40" rx="2" />
-                  
-                  {/* Person 4 - both arms up */}
-                  <ellipse cx="155" cy="22" rx="9" ry="11" />
-                  <rect x="150" y="33" width="10" height="28" rx="3" />
-                  <line x1="155" y1="37" x2="143" y2="23" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="155" y1="37" x2="167" y2="23" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="148" y="61" width="6" height="39" rx="2" />
-                  <rect x="156" y="61" width="6" height="39" rx="2" />
-                  
-                  {/* Person 5 - arms spread */}
-                  <ellipse cx="200" cy="16" rx="8" ry="10" />
-                  <rect x="196" y="26" width="8" height="34" rx="3" />
-                  <line x1="200" y1="30" x2="185" y2="25" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="200" y1="30" x2="215" y2="25" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="194" y="60" width="5" height="40" rx="2" />
-                  <rect x="201" y="60" width="5" height="40" rx="2" />
-                  
-                  {/* Person 6 - celebrating */}
-                  <ellipse cx="245" cy="19" rx="9" ry="11" />
-                  <rect x="240" y="30" width="10" height="31" rx="3" />
-                  <line x1="245" y1="34" x2="233" y2="19" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="245" y1="34" x2="257" y2="19" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="238" y="61" width="6" height="39" rx="2" />
-                  <rect x="246" y="61" width="6" height="39" rx="2" />
-                  
-                  {/* Person 7 - jumping */}
-                  <ellipse cx="290" cy="12" rx="8" ry="10" />
-                  <rect x="286" y="22" width="8" height="33" rx="3" />
-                  <line x1="290" y1="26" x2="278" y2="12" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="290" y1="26" x2="302" y2="12" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="284" y="55" width="5" height="45" rx="2" />
-                  <rect x="291" y="55" width="5" height="45" rx="2" />
-                  
-                  {/* Person 8 - arms high */}
-                  <ellipse cx="335" cy="17" rx="9" ry="11" />
-                  <rect x="330" y="28" width="10" height="30" rx="3" />
-                  <line x1="335" y1="32" x2="323" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="335" y1="32" x2="347" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="328" y="58" width="6" height="42" rx="2" />
-                  <rect x="336" y="58" width="6" height="42" rx="2" />
-                  
-                  {/* Person 9 - celebrating */}
-                  <ellipse cx="375" cy="20" rx="8" ry="10" />
-                  <rect x="371" y="30" width="8" height="32" rx="3" />
-                  <line x1="375" y1="34" x2="363" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="375" y1="34" x2="387" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="369" y="62" width="5" height="38" rx="2" />
-                  <rect x="376" y="62" width="5" height="38" rx="2" />
-                </g>
+            {/* Realistic celebration silhouette */}
+            <div className="flex-1 flex items-end justify-end h-40 relative">
+              <svg viewBox="0 0 500 200" className="w-full h-full" style={{ opacity: 0.4 }}>
+                <defs>
+                  <style>
+                    {`.celebration-silhouette { fill: #003566; }`}
+                  </style>
+                </defs>
+                {/* Person 1 - Goalkeeper jumping with arms raised */}
+                <path className="celebration-silhouette" d="M 80 50 Q 75 45 80 40 Q 85 45 80 50 M 60 55 L 75 60 L 75 100 L 85 100 L 85 60 L 100 55 M 70 105 L 75 150 L 68 150 L 70 105 M 90 105 L 85 150 L 92 150 L 90 105" />
+                
+                {/* Person 2 - Player with one arm up celebrating */}
+                <path className="celebration-silhouette" d="M 150 60 Q 145 55 150 50 Q 155 55 150 60 M 135 65 L 145 70 L 145 110 L 155 110 L 155 70 L 170 60 M 140 115 L 145 160 L 138 160 L 140 115 M 160 115 L 155 160 L 162 160 L 160 115" />
+                
+                {/* Person 3 - Player jumping, both arms high */}
+                <path className="celebration-silhouette" d="M 220 45 Q 215 40 220 35 Q 225 40 220 45 M 200 50 L 215 55 L 215 90 L 225 90 L 225 55 L 240 50 M 210 95 L 215 135 L 208 135 L 210 95 M 230 95 L 225 135 L 232 135 L 230 95" />
+                
+                {/* Person 4 - Running player with arm raised */}
+                <path className="celebration-silhouette" d="M 290 65 Q 285 60 290 55 Q 295 60 290 65 M 275 70 L 285 75 L 285 115 L 295 115 L 295 75 L 305 65 M 280 120 L 285 165 L 278 165 L 280 120 M 300 120 L 295 165 L 302 165 L 300 120" />
+                
+                {/* Person 5 - Celebrating with fist pump */}
+                <path className="celebration-silhouette" d="M 360 70 Q 355 65 360 60 Q 365 65 360 70 M 350 75 L 355 80 L 355 120 L 365 120 L 365 80 L 375 70 M 350 125 L 355 170 L 348 170 L 350 125 M 370 125 L 365 170 L 372 170 L 370 125" />
+                
+                {/* Person 6 - Player with arms spread wide */}
+                <path className="celebration-silhouette" d="M 430 55 Q 425 50 430 45 Q 435 50 430 55 M 410 60 L 425 65 L 425 105 L 435 105 L 435 65 L 450 60 M 420 110 L 425 155 L 418 155 L 420 110 M 440 110 L 435 155 L 442 155 L 440 110" />
               </svg>
             </div>
           </div>
@@ -289,9 +238,9 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
       </div>
 
       {!votingOpen && winner ? (
-        <div className="bg-[#00A8E8] text-white rounded-lg p-6 mb-4 overflow-hidden">
-          <div className="flex items-center gap-4">
-            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0">
+        <div className="bg-[#00A8E8] text-white rounded-lg p-6 mb-4 overflow-hidden relative">
+          <div className="flex items-center gap-6">
+            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0 relative z-10">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
                   <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
@@ -319,82 +268,31 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                 </div>
               </div>
             </div>
-            {/* Cheering crowd silhouette */}
-            <div className="flex-1 flex items-end justify-end h-32">
-              <svg viewBox="0 0 400 100" className="w-full h-full" style={{ color: '#003566' }}>
-                <g fill="currentColor" opacity="0.6">
-                  {/* Person 1 - arms up */}
-                  <ellipse cx="30" cy="15" rx="8" ry="10" />
-                  <rect x="26" y="25" width="8" height="35" rx="3" />
-                  <line x1="30" y1="30" x2="20" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="30" y1="30" x2="40" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="24" y="60" width="5" height="40" rx="2" />
-                  <rect x="31" y="60" width="5" height="40" rx="2" />
-                  
-                  {/* Person 2 - arms raised */}
-                  <ellipse cx="70" cy="20" rx="9" ry="11" />
-                  <rect x="65" y="31" width="10" height="30" rx="3" />
-                  <line x1="70" y1="35" x2="58" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="70" y1="35" x2="82" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="63" y="61" width="6" height="39" rx="2" />
-                  <rect x="71" y="61" width="6" height="39" rx="2" />
-                  
-                  {/* Person 3 - one arm up */}
-                  <ellipse cx="115" cy="18" rx="8" ry="10" />
-                  <rect x="111" y="28" width="8" height="32" rx="3" />
-                  <line x1="115" y1="32" x2="125" y2="18" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="115" y1="32" x2="108" y2="45" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="109" y="60" width="5" height="40" rx="2" />
-                  <rect x="116" y="60" width="5" height="40" rx="2" />
-                  
-                  {/* Person 4 - both arms up */}
-                  <ellipse cx="155" cy="22" rx="9" ry="11" />
-                  <rect x="150" y="33" width="10" height="28" rx="3" />
-                  <line x1="155" y1="37" x2="143" y2="23" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="155" y1="37" x2="167" y2="23" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="148" y="61" width="6" height="39" rx="2" />
-                  <rect x="156" y="61" width="6" height="39" rx="2" />
-                  
-                  {/* Person 5 - arms spread */}
-                  <ellipse cx="200" cy="16" rx="8" ry="10" />
-                  <rect x="196" y="26" width="8" height="34" rx="3" />
-                  <line x1="200" y1="30" x2="185" y2="25" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="200" y1="30" x2="215" y2="25" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="194" y="60" width="5" height="40" rx="2" />
-                  <rect x="201" y="60" width="5" height="40" rx="2" />
-                  
-                  {/* Person 6 - celebrating */}
-                  <ellipse cx="245" cy="19" rx="9" ry="11" />
-                  <rect x="240" y="30" width="10" height="31" rx="3" />
-                  <line x1="245" y1="34" x2="233" y2="19" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="245" y1="34" x2="257" y2="19" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="238" y="61" width="6" height="39" rx="2" />
-                  <rect x="246" y="61" width="6" height="39" rx="2" />
-                  
-                  {/* Person 7 - jumping */}
-                  <ellipse cx="290" cy="12" rx="8" ry="10" />
-                  <rect x="286" y="22" width="8" height="33" rx="3" />
-                  <line x1="290" y1="26" x2="278" y2="12" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="290" y1="26" x2="302" y2="12" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="284" y="55" width="5" height="45" rx="2" />
-                  <rect x="291" y="55" width="5" height="45" rx="2" />
-                  
-                  {/* Person 8 - arms high */}
-                  <ellipse cx="335" cy="17" rx="9" ry="11" />
-                  <rect x="330" y="28" width="10" height="30" rx="3" />
-                  <line x1="335" y1="32" x2="323" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="335" y1="32" x2="347" y2="15" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="328" y="58" width="6" height="42" rx="2" />
-                  <rect x="336" y="58" width="6" height="42" rx="2" />
-                  
-                  {/* Person 9 - celebrating */}
-                  <ellipse cx="375" cy="20" rx="8" ry="10" />
-                  <rect x="371" y="30" width="8" height="32" rx="3" />
-                  <line x1="375" y1="34" x2="363" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <line x1="375" y1="34" x2="387" y2="20" strokeWidth="4" stroke="currentColor" strokeLinecap="round" />
-                  <rect x="369" y="62" width="5" height="38" rx="2" />
-                  <rect x="376" y="62" width="5" height="38" rx="2" />
-                </g>
+            {/* Realistic celebration silhouette */}
+            <div className="flex-1 flex items-end justify-end h-40 relative">
+              <svg viewBox="0 0 500 200" className="w-full h-full" style={{ opacity: 0.4 }}>
+                <defs>
+                  <style>
+                    {`.celebration-silhouette { fill: #003566; }`}
+                  </style>
+                </defs>
+                {/* Person 1 - Goalkeeper jumping with arms raised */}
+                <path className="celebration-silhouette" d="M 80 50 Q 75 45 80 40 Q 85 45 80 50 M 60 55 L 75 60 L 75 100 L 85 100 L 85 60 L 100 55 M 70 105 L 75 150 L 68 150 L 70 105 M 90 105 L 85 150 L 92 150 L 90 105" />
+                
+                {/* Person 2 - Player with one arm up celebrating */}
+                <path className="celebration-silhouette" d="M 150 60 Q 145 55 150 50 Q 155 55 150 60 M 135 65 L 145 70 L 145 110 L 155 110 L 155 70 L 170 60 M 140 115 L 145 160 L 138 160 L 140 115 M 160 115 L 155 160 L 162 160 L 160 115" />
+                
+                {/* Person 3 - Player jumping, both arms high */}
+                <path className="celebration-silhouette" d="M 220 45 Q 215 40 220 35 Q 225 40 220 45 M 200 50 L 215 55 L 215 90 L 225 90 L 225 55 L 240 50 M 210 95 L 215 135 L 208 135 L 210 95 M 230 95 L 225 135 L 232 135 L 230 95" />
+                
+                {/* Person 4 - Running player with arm raised */}
+                <path className="celebration-silhouette" d="M 290 65 Q 285 60 290 55 Q 295 60 290 65 M 275 70 L 285 75 L 285 115 L 295 115 L 295 75 L 305 65 M 280 120 L 285 165 L 278 165 L 280 120 M 300 120 L 295 165 L 302 165 L 300 120" />
+                
+                {/* Person 5 - Celebrating with fist pump */}
+                <path className="celebration-silhouette" d="M 360 70 Q 355 65 360 60 Q 365 65 360 70 M 350 75 L 355 80 L 355 120 L 365 120 L 365 80 L 375 70 M 350 125 L 355 170 L 348 170 L 350 125 M 370 125 L 365 170 L 372 170 L 370 125" />
+                
+                {/* Person 6 - Player with arms spread wide */}
+                <path className="celebration-silhouette" d="M 430 55 Q 425 50 430 45 Q 435 50 430 55 M 410 60 L 425 65 L 425 105 L 435 105 L 435 65 L 450 60 M 420 110 L 425 155 L 418 155 L 420 110 M 440 110 L 435 155 L 442 155 L 440 110" />
               </svg>
             </div>
           </div>
