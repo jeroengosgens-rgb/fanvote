@@ -108,33 +108,83 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
       </h2>
       <Card className="p-4">
         <div className="space-y-2">
-          {sortedEvents.map((event, index) => (
-            <div
-              key={event.id}
-              className="flex items-start gap-3"
-              data-testid={`timeline-event-${event.id}`}
-            >
-              <div className="flex items-center justify-center min-w-11">
-                {event.minute !== null && (
-                  <Badge variant="outline" className="font-mono text-xs px-2">
-                    {event.minute}'
-                  </Badge>
-                )}
-              </div>
+          {sortedEvents.map((event, index) => {
+            // Special rendering for goals
+            if (event.type === "goal") {
+              return (
+                <div
+                  key={event.id}
+                  className="flex items-start gap-3"
+                  data-testid={`timeline-event-${event.id}`}
+                >
+                  <div className="flex items-center justify-center min-w-11">
+                    {/* Empty space for alignment */}
+                  </div>
+                  <div className="flex-1 rounded-lg overflow-hidden border-2 border-white">
+                    {/* Top section: Light blue with GOOOAAAALLL!!! */}
+                    <div className="bg-[#00A8E8] text-white text-center py-4">
+                      <div className="flex items-center justify-center gap-2 mb-1">
+                        <Target className="h-6 w-6" />
+                      </div>
+                      <div className="text-2xl font-bold tracking-wider">
+                        GOOOAAAALLL!!!
+                      </div>
+                      {event.minute !== null && (
+                        <div className="text-lg mt-1">
+                          {event.minute}'
+                        </div>
+                      )}
+                    </div>
+                    {/* Bottom section: Marine blue with player info */}
+                    <div className="bg-[#003566] text-white text-center py-3 px-4">
+                      {event.playerName && (
+                        <div className="text-lg">
+                          {event.playerName}
+                          {event.assistPlayerName && event.assistPlayerName !== "__none__" && (
+                            <span className="text-sm ml-2">({event.assistPlayerName})</span>
+                          )}
+                        </div>
+                      )}
+                      {event.team && (
+                        <div className="text-sm opacity-80 mt-1">
+                          {t(`timeline.${event.team}`)}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            }
+            
+            // Regular rendering for other events
+            return (
               <div
-                className={`flex items-start gap-2.5 px-3 py-2 rounded-md border flex-1 ${getEventColor(
-                  event.type
-                )}`}
+                key={event.id}
+                className="flex items-start gap-3"
+                data-testid={`timeline-event-${event.id}`}
               >
-                <div className="mt-0.5">
-                  {getEventIcon(event.type)}
+                <div className="flex items-center justify-center min-w-11">
+                  {event.minute !== null && (
+                    <Badge variant="outline" className="font-mono text-xs px-2">
+                      {event.minute}'
+                    </Badge>
+                  )}
                 </div>
-                <div className="flex-1" data-testid={`text-event-label-${event.id}`}>
-                  {getEventLabel(event)}
+                <div
+                  className={`flex items-start gap-2.5 px-3 py-2 rounded-md border flex-1 ${getEventColor(
+                    event.type
+                  )}`}
+                >
+                  <div className="mt-0.5">
+                    {getEventIcon(event.type)}
+                  </div>
+                  <div className="flex-1" data-testid={`text-event-label-${event.id}`}>
+                    {getEventLabel(event)}
+                  </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Card>
     </section>
