@@ -161,32 +161,43 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
           <Target className="h-6 w-6 text-primary" />
           <h2 className="text-2xl font-bold">Goal of the Match</h2>
         </div>
-        <div className="bg-[#00A8E8] text-white rounded-lg p-6">
-          <div className="bg-[#003566] rounded-lg p-6 inline-block">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-                  <Trophy className="h-8 w-8 text-white" />
+        <div className="bg-[#00A8E8] text-white rounded-lg p-6 overflow-hidden relative">
+          <div className="flex items-center gap-4">
+            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0 relative z-10">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                    <Trophy className="h-8 w-8 text-white" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
+                      {goal.minute}'
+                    </Badge>
+                    <Badge variant="outline" className="bg-white/20 text-white border-white/40">
+                      {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                    </Badge>
+                  </div>
+                  <h3 className="text-xl font-bold mb-1" data-testid="text-goal-scorer">
+                    {goal.playerName}
+                  </h3>
+                  {goal.assistPlayerName && (
+                    <p className="text-sm text-white/80">
+                      Assist: {goal.assistPlayerName}
+                    </p>
+                  )}
                 </div>
               </div>
-              <div>
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
-                    {goal.minute}'
-                  </Badge>
-                  <Badge variant="outline" className="bg-white/20 text-white border-white/40">
-                    {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
-                  </Badge>
-                </div>
-                <h3 className="text-xl font-bold mb-1" data-testid="text-goal-scorer">
-                  {goal.playerName}
-                </h3>
-                {goal.assistPlayerName && (
-                  <p className="text-sm text-white/80">
-                    Assist: {goal.assistPlayerName}
-                  </p>
-                )}
-              </div>
+            </div>
+            {/* Stadium silhouette */}
+            <div className="flex-1 flex items-end justify-end h-32">
+              <svg viewBox="0 0 400 150" className="w-full h-full" style={{ opacity: 0.25 }}>
+                <path 
+                  d="M 20 120 L 20 80 Q 20 70 30 70 L 50 70 L 50 60 Q 50 50 60 50 L 80 50 L 80 40 Q 80 30 90 30 L 110 30 L 110 20 Q 110 10 120 10 L 280 10 Q 290 10 290 20 L 290 30 L 310 30 Q 320 30 320 40 L 320 50 L 340 50 Q 350 50 350 60 L 350 70 L 370 70 Q 380 70 380 80 L 380 120 L 370 120 L 370 75 L 350 75 L 350 65 L 330 65 L 330 55 L 310 55 L 310 45 L 290 45 L 290 35 L 270 35 L 270 25 L 130 25 L 130 35 L 110 35 L 110 45 L 90 45 L 90 55 L 70 55 L 70 65 L 50 65 L 50 75 L 30 75 L 30 120 Z"
+                  fill="#003566"
+                />
+              </svg>
             </div>
           </div>
         </div>
@@ -209,33 +220,44 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
       </div>
 
       {!votingOpen && winner ? (
-        <div className="bg-[#00A8E8] text-white rounded-lg p-6 mb-4">
-          <div className="bg-[#003566] rounded-lg p-6 inline-block">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0">
-                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
-                  <Trophy className="h-8 w-8 text-white" />
+        <div className="bg-[#00A8E8] text-white rounded-lg p-6 mb-4 overflow-hidden relative">
+          <div className="flex items-center gap-4">
+            <div className="bg-[#003566] rounded-lg p-6 flex-shrink-0 relative z-10">
+              <div className="flex items-start gap-4">
+                <div className="flex-shrink-0">
+                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
+                    <Trophy className="h-8 w-8 text-white" />
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm text-white/80 mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
+                  <div className="flex items-center gap-2 mb-3">
+                    <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
+                      {winner.event.minute}'
+                    </Badge>
+                    <Badge variant="outline" className="bg-white/20 text-white border-white/40">
+                      {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
+                    </Badge>
+                  </div>
+                  <h3 className="text-xl font-bold mb-1" data-testid="text-goal-winner-name">
+                    {winner.event.playerName}
+                  </h3>
+                  {winner.event.assistPlayerName && (
+                    <p className="text-sm text-white/80">
+                      Assist: {winner.event.assistPlayerName}
+                    </p>
+                  )}
                 </div>
               </div>
-              <div>
-                <p className="text-sm text-white/80 mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
-                <div className="flex items-center gap-2 mb-3">
-                  <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
-                    {winner.event.minute}'
-                  </Badge>
-                  <Badge variant="outline" className="bg-white/20 text-white border-white/40">
-                    {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
-                  </Badge>
-                </div>
-                <h3 className="text-xl font-bold mb-1" data-testid="text-goal-winner-name">
-                  {winner.event.playerName}
-                </h3>
-                {winner.event.assistPlayerName && (
-                  <p className="text-sm text-white/80">
-                    Assist: {winner.event.assistPlayerName}
-                  </p>
-                )}
-              </div>
+            </div>
+            {/* Stadium silhouette */}
+            <div className="flex-1 flex items-end justify-end h-32">
+              <svg viewBox="0 0 400 150" className="w-full h-full" style={{ opacity: 0.25 }}>
+                <path 
+                  d="M 20 120 L 20 80 Q 20 70 30 70 L 50 70 L 50 60 Q 50 50 60 50 L 80 50 L 80 40 Q 80 30 90 30 L 110 30 L 110 20 Q 110 10 120 10 L 280 10 Q 290 10 290 20 L 290 30 L 310 30 Q 320 30 320 40 L 320 50 L 340 50 Q 350 50 350 60 L 350 70 L 370 70 Q 380 70 380 80 L 380 120 L 370 120 L 370 75 L 350 75 L 350 65 L 330 65 L 330 55 L 310 55 L 310 45 L 290 45 L 290 35 L 270 35 L 270 25 L 130 25 L 130 35 L 110 35 L 110 45 L 90 45 L 90 55 L 70 55 L 70 65 L 50 65 L 50 75 L 30 75 L 30 120 Z"
+                  fill="#003566"
+                />
+              </svg>
             </div>
           </div>
         </div>
