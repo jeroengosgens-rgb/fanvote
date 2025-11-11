@@ -191,12 +191,55 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
               </div>
             </div>
             {/* Stadium silhouette */}
-            <div className="flex-1 flex items-end justify-end h-32">
-              <svg viewBox="0 0 400 150" className="w-full h-full" style={{ opacity: 0.25 }}>
-                <path 
-                  d="M 20 120 L 20 80 Q 20 70 30 70 L 50 70 L 50 60 Q 50 50 60 50 L 80 50 L 80 40 Q 80 30 90 30 L 110 30 L 110 20 Q 110 10 120 10 L 280 10 Q 290 10 290 20 L 290 30 L 310 30 Q 320 30 320 40 L 320 50 L 340 50 Q 350 50 350 60 L 350 70 L 370 70 Q 380 70 380 80 L 380 120 L 370 120 L 370 75 L 350 75 L 350 65 L 330 65 L 330 55 L 310 55 L 310 45 L 290 45 L 290 35 L 270 35 L 270 25 L 130 25 L 130 35 L 110 35 L 110 45 L 90 45 L 90 55 L 70 55 L 70 65 L 50 65 L 50 75 L 30 75 L 30 120 Z"
-                  fill="#003566"
-                />
+            <div className="flex-1 flex items-end justify-end h-40">
+              <svg viewBox="0 0 700 250" className="w-full h-full" preserveAspectRatio="xMaxYMax meet" style={{ opacity: 0.2 }}>
+                <g fill="#003566">
+                  {/* Curved roof top */}
+                  <ellipse cx="350" cy="100" rx="320" ry="50" />
+                  
+                  {/* Left flag pole */}
+                  <rect x="60" y="50" width="6" height="70" />
+                  <path d="M 66 50 L 100 58 L 66 66 Z" />
+                  
+                  {/* Right flag pole */}
+                  <rect x="634" y="50" width="6" height="70" />
+                  <path d="M 634 50 L 600 58 L 634 66 Z" />
+                  
+                  {/* Main stadium bowl - curved shape */}
+                  <path d="M 20 220 Q 20 180 60 160 L 120 140 L 140 135 L 170 130 Q 180 128 200 128 L 500 128 Q 520 128 530 130 L 560 135 L 580 140 L 640 160 Q 680 180 680 220 L 680 250 L 20 250 Z" />
+                  
+                  {/* Seating sections - horizontal lines left side */}
+                  <line x1="70" y1="165" x2="135" y2="145" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="175" x2="135" y2="155" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="185" x2="135" y2="165" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="195" x2="135" y2="175" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="205" x2="135" y2="185" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="215" x2="135" y2="195" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  
+                  {/* Seating sections - center */}
+                  <line x1="200" y1="140" x2="500" y2="140" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="150" x2="500" y2="150" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="160" x2="500" y2="160" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="170" x2="500" y2="170" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="180" x2="500" y2="180" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="190" x2="500" y2="190" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="200" x2="500" y2="200" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  
+                  {/* Seating sections - right side */}
+                  <line x1="565" y1="145" x2="630" y2="165" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="155" x2="630" y2="175" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="165" x2="630" y2="185" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="175" x2="630" y2="195" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="185" x2="630" y2="205" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="195" x2="630" y2="215" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  
+                  {/* Vertical section dividers */}
+                  <rect x="240" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="300" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="350" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="400" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="460" y="138" width="4" height="75" opacity="0.3" />
+                </g>
               </svg>
             </div>
           </div>
@@ -251,12 +294,55 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
               </div>
             </div>
             {/* Stadium silhouette */}
-            <div className="flex-1 flex items-end justify-end h-32">
-              <svg viewBox="0 0 400 150" className="w-full h-full" style={{ opacity: 0.25 }}>
-                <path 
-                  d="M 20 120 L 20 80 Q 20 70 30 70 L 50 70 L 50 60 Q 50 50 60 50 L 80 50 L 80 40 Q 80 30 90 30 L 110 30 L 110 20 Q 110 10 120 10 L 280 10 Q 290 10 290 20 L 290 30 L 310 30 Q 320 30 320 40 L 320 50 L 340 50 Q 350 50 350 60 L 350 70 L 370 70 Q 380 70 380 80 L 380 120 L 370 120 L 370 75 L 350 75 L 350 65 L 330 65 L 330 55 L 310 55 L 310 45 L 290 45 L 290 35 L 270 35 L 270 25 L 130 25 L 130 35 L 110 35 L 110 45 L 90 45 L 90 55 L 70 55 L 70 65 L 50 65 L 50 75 L 30 75 L 30 120 Z"
-                  fill="#003566"
-                />
+            <div className="flex-1 flex items-end justify-end h-40">
+              <svg viewBox="0 0 700 250" className="w-full h-full" preserveAspectRatio="xMaxYMax meet" style={{ opacity: 0.2 }}>
+                <g fill="#003566">
+                  {/* Curved roof top */}
+                  <ellipse cx="350" cy="100" rx="320" ry="50" />
+                  
+                  {/* Left flag pole */}
+                  <rect x="60" y="50" width="6" height="70" />
+                  <path d="M 66 50 L 100 58 L 66 66 Z" />
+                  
+                  {/* Right flag pole */}
+                  <rect x="634" y="50" width="6" height="70" />
+                  <path d="M 634 50 L 600 58 L 634 66 Z" />
+                  
+                  {/* Main stadium bowl - curved shape */}
+                  <path d="M 20 220 Q 20 180 60 160 L 120 140 L 140 135 L 170 130 Q 180 128 200 128 L 500 128 Q 520 128 530 130 L 560 135 L 580 140 L 640 160 Q 680 180 680 220 L 680 250 L 20 250 Z" />
+                  
+                  {/* Seating sections - horizontal lines left side */}
+                  <line x1="70" y1="165" x2="135" y2="145" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="175" x2="135" y2="155" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="185" x2="135" y2="165" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="195" x2="135" y2="175" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="205" x2="135" y2="185" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="70" y1="215" x2="135" y2="195" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  
+                  {/* Seating sections - center */}
+                  <line x1="200" y1="140" x2="500" y2="140" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="150" x2="500" y2="150" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="160" x2="500" y2="160" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="170" x2="500" y2="170" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="180" x2="500" y2="180" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="190" x2="500" y2="190" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="200" y1="200" x2="500" y2="200" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  
+                  {/* Seating sections - right side */}
+                  <line x1="565" y1="145" x2="630" y2="165" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="155" x2="630" y2="175" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="165" x2="630" y2="185" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="175" x2="630" y2="195" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="185" x2="630" y2="205" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  <line x1="565" y1="195" x2="630" y2="215" stroke="#003566" strokeWidth="3" opacity="0.4" />
+                  
+                  {/* Vertical section dividers */}
+                  <rect x="240" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="300" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="350" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="400" y="138" width="4" height="75" opacity="0.3" />
+                  <rect x="460" y="138" width="4" height="75" opacity="0.3" />
+                </g>
               </svg>
             </div>
           </div>
