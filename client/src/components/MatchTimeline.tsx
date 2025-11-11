@@ -54,12 +54,12 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
         <span>
           {baseLabel}
           {event.playerIn && (
-            <span className="text-emerald-600 dark:text-emerald-400 ml-2">
+            <span className="text-emerald-400 ml-2">
               ▲ {event.playerIn}
             </span>
           )}
           {event.playerOut && (
-            <span className="text-red-600 dark:text-red-400 ml-2">
+            <span className="text-red-400 ml-2">
               ▼ {event.playerOut}
             </span>
           )}
@@ -80,28 +80,8 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
   };
 
   const getEventColor = (type: string) => {
-    switch (type) {
-      case "goal":
-        return "bg-[#00A8E8]/10 border-[#00A8E8]/30 text-[#00A8E8] dark:text-[#00A8E8]";
-      case "substitution":
-        return "bg-purple-500/10 border-purple-500/30 text-purple-700 dark:text-purple-400";
-      case "yellow_card":
-        return "bg-yellow-500/15 border-yellow-500/40 text-yellow-700 dark:text-yellow-400";
-      case "red_card":
-        return "bg-red-500/15 border-red-500/40 text-red-700 dark:text-red-400";
-      case "open_event":
-        return "bg-[#003566]/10 border-[#003566]/30 text-[#003566] dark:text-[#00A8E8]";
-      case "halftime":
-        return "bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-400";
-      case "start_first_half":
-      case "start_second_half":
-        return "bg-[#00A8E8]/10 border-[#00A8E8]/30 text-[#00A8E8] dark:text-[#00A8E8]";
-      case "end_first_half":
-      case "end_match":
-        return "bg-[#003566]/10 border-[#003566]/30 text-[#003566] dark:text-[#003566]";
-      default:
-        return "bg-muted border-border text-muted-foreground";
-    }
+    // All events have dark grey background with white border
+    return "bg-gray-800 border-2 border-white text-white";
   };
 
   if (isLoading) {
@@ -149,7 +129,7 @@ export function MatchTimeline({ matchId }: MatchTimelineProps) {
                 <div className="mt-0.5">
                   {getEventIcon(event.type)}
                 </div>
-                <div className="font-medium flex-1" data-testid={`text-event-label-${event.id}`}>
+                <div className="flex-1" data-testid={`text-event-label-${event.id}`}>
                   {getEventLabel(event)}
                 </div>
               </div>
