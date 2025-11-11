@@ -27,14 +27,15 @@ export default function SponsorBar({ sponsors }: SponsorBarProps) {
             Sponsored by
           </span>
         </div>
-        <div className="flex items-center gap-4 overflow-x-auto scrollbar-hide pb-2">
+        <div className="flex items-center gap-6 overflow-x-auto scrollbar-hide pb-2">
           {sponsors.map((sponsor) => (
             <a
               key={sponsor.id}
               href={sponsor.link || "#"}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-shrink-0 w-48 h-24 bg-card border-2 border-border rounded-lg p-4 hover-elevate active-elevate-2 transition-all flex items-center justify-center"
+              className="flex-shrink-0 w-64 h-32 bg-card border-2 border-border rounded-xl p-4 hover-elevate active-elevate-2 transition-all flex items-center justify-center"
+              style={{boxShadow: '0 6px 20px rgba(0, 53, 102, 0.25)'}}
               data-testid={`link-sponsor-${sponsor.id}`}
             >
               {isValidImage(sponsor.logo) && !failedImages.has(sponsor.id) ? (
