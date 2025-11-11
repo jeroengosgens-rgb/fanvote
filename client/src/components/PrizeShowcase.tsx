@@ -68,24 +68,26 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
   };
 
   return (
-    <div className="bg-gradient-to-r from-[#001d3d] via-[#003566] to-[#005a9c] border-b border-primary/30">
+    <div className="border-b border-primary/30 bg-background">
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-8">
-        <div className="space-y-6">
-          {/* Header with title and CTA */}
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-6">
-            <div className="flex items-center gap-3">
-              <Trophy className="h-7 w-7 text-yellow-400" />
-              <h2 className="text-3xl font-bold text-white">{t("prize.showcaseTitle")}</h2>
+        <div className="bg-white dark:bg-gray-50 border-2 border-[#003566]/20 rounded-xl p-8" style={{boxShadow: '0 10px 30px rgba(0, 53, 102, 0.4)'}}>
+          <div className="space-y-6">
+            {/* Header with title and CTA */}
+            <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 lg:gap-6">
+              <div className="flex items-center gap-3">
+                <Trophy className="h-7 w-7 text-yellow-500" />
+                <h2 className="text-3xl font-bold text-[#003566]">{t("prize.showcaseTitle")}</h2>
+              </div>
+              {/* Follow Button - Large and Prominent, aligned right */}
+              <Button 
+                size="lg"
+                variant="default"
+                className="bg-[#003566] text-white font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap"
+                data-testid="button-follow-showcase"
+              >
+                {t("prize.followThisMatch")}
+              </Button>
             </div>
-            {/* Follow Button - Large and Prominent, aligned right */}
-            <Button 
-              size="lg"
-              className="bg-white text-[#003566] border-2 border-[#003566]/30 font-bold uppercase tracking-wider text-base px-8 py-6 whitespace-nowrap shadow-[0_4px_12px_rgba(0,0,0,0.3)] hover:shadow-[0_6px_16px_rgba(0,0,0,0.4)]"
-              data-testid="button-follow-showcase"
-            >
-              {t("prize.followThisMatch")}
-            </Button>
-          </div>
 
           {/* Prize Display - Extra Large and prominent */}
           <div className={`grid ${getGridCols()} gap-5`}>
@@ -113,6 +115,7 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
                 </div>
               </Card>
             ))}
+          </div>
           </div>
         </div>
       </div>
