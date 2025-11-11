@@ -161,19 +161,19 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
           <Target className="h-6 w-6 text-primary" />
           <h2 className="text-2xl font-bold">Goal of the Match</h2>
         </div>
-        <div className="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 rounded-lg p-6">
-          <div className="flex items-start gap-4">
+        <div className="rounded-lg overflow-hidden border-2 border-white">
+          <div className="flex items-start gap-4 bg-[#00A8E8] text-white p-6">
             <div className="flex-shrink-0">
-              <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
                 <Trophy className="h-8 w-8 text-white" />
               </div>
             </div>
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
-                <Badge variant="default" className="bg-amber-500 hover:bg-amber-600">
+                <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
                   {goal.minute}'
                 </Badge>
-                <Badge variant="outline">
+                <Badge variant="outline" className="bg-white/20 text-white border-white/40">
                   {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
                 </Badge>
               </div>
@@ -181,7 +181,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                 {goal.playerName}
               </h3>
               {goal.assistPlayerName && (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-white/80">
                   Assist: {goal.assistPlayerName}
                 </p>
               )}
@@ -207,20 +207,20 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
       </div>
 
       {!votingOpen && winner ? (
-        <div className="bg-gradient-to-r from-amber-500/10 to-yellow-500/10 border border-amber-500/20 rounded-lg p-6 mb-4">
-          <div className="flex items-start gap-4">
+        <div className="rounded-lg overflow-hidden border-2 border-white mb-4">
+          <div className="flex items-start gap-4 bg-[#00A8E8] text-white p-6">
             <div className="flex-shrink-0">
-              <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-full flex items-center justify-center">
+              <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
                 <Trophy className="h-8 w-8 text-white" />
               </div>
             </div>
             <div className="flex-1">
-              <p className="text-sm text-muted-foreground mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
+              <p className="text-sm text-white/80 mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
               <div className="flex items-center gap-2 mb-2">
-                <Badge variant="default" className="bg-amber-500 hover:bg-amber-600">
+                <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
                   {winner.event.minute}'
                 </Badge>
-                <Badge variant="outline">
+                <Badge variant="outline" className="bg-white/20 text-white border-white/40">
                   {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
                 </Badge>
               </div>
@@ -228,7 +228,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                 {winner.event.playerName}
               </h3>
               {winner.event.assistPlayerName && (
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-white/80">
                   Assist: {winner.event.assistPlayerName}
                 </p>
               )}
