@@ -37,21 +37,7 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
     if (position === 1) return <Trophy className="h-12 w-12 text-yellow-400 drop-shadow-[0_0_8px_rgba(234,179,8,0.6)]" />;
     if (position === 2) return <Award className="h-12 w-12 text-gray-300 drop-shadow-[0_0_8px_rgba(209,213,219,0.6)]" />;
     if (position === 3) return <Award className="h-12 w-12 text-amber-700 drop-shadow-[0_0_8px_rgba(180,83,9,0.6)]" />;
-    return <Gift className="h-10 w-10 text-primary drop-shadow-lg" />;
-  };
-
-  const getPositionGradient = (position: number) => {
-    if (position === 1) return "from-yellow-400/40 via-amber-400/30 to-yellow-500/40";
-    if (position === 2) return "from-gray-300/40 via-slate-300/30 to-gray-400/40";
-    if (position === 3) return "from-amber-700/40 via-orange-700/30 to-amber-800/40";
-    return "from-primary/20 via-primary/15 to-primary/20";
-  };
-
-  const getPositionBorder = (position: number) => {
-    if (position === 1) return "border-yellow-400/70";
-    if (position === 2) return "border-gray-300/70";
-    if (position === 3) return "border-amber-700/70";
-    return "border-primary/40";
+    return <Gift className="h-10 w-10 text-white drop-shadow-lg" />;
   };
 
   const followerCount = followData?.count || 0;
@@ -94,20 +80,20 @@ export function PrizeShowcase({ matchId }: PrizeShowcaseProps) {
             {realPrizes.map((prize) => (
               <Card
                 key={prize.id}
-                className={`relative overflow-hidden bg-gradient-to-br ${getPositionGradient(prize.position)} backdrop-blur-sm border-2 ${getPositionBorder(prize.position)} hover-elevate`}
+                className="relative overflow-hidden bg-[#003566] border-2 border-[#003566]/50 hover-elevate"
                 data-testid={`prize-showcase-${prize.position}`}
               >
                 <div className="p-6">
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 mt-1 relative">
                       {/* Position number badge */}
-                      <div className="absolute -top-2 -left-2 bg-[#003566] text-white rounded-full w-8 h-8 flex items-center justify-center font-bold text-lg z-10 shadow-lg">
+                      <div className="absolute -top-2 -left-2 bg-white text-[#003566] rounded-full w-8 h-8 flex items-center justify-center font-bold text-lg z-10 shadow-lg">
                         {prize.position}
                       </div>
                       {getPositionIcon(prize.position)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-2xl leading-tight break-words line-clamp-3">
+                      <h3 className="font-bold text-2xl leading-tight break-words line-clamp-3 text-white">
                         {prize.title}
                       </h3>
                     </div>
