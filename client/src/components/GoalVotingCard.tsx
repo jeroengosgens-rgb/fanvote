@@ -162,6 +162,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
           <h2 className="text-2xl font-bold">Goal of the Match</h2>
         </div>
         <div className="rounded-lg overflow-hidden border-2 border-white">
+          {/* Top section: Light blue */}
           <div className="flex items-start gap-4 bg-[#00A8E8] text-white p-6">
             <div className="flex-shrink-0">
               <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
@@ -169,7 +170,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
               </div>
             </div>
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2">
                 <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
                   {goal.minute}'
                 </Badge>
@@ -177,6 +178,11 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                   {goal.team === 'home' ? t('timeline.home') : t('timeline.away')}
                 </Badge>
               </div>
+            </div>
+          </div>
+          {/* Bottom section: Marine blue with rounded corners */}
+          <div className="bg-[#00A8E8] px-6 pb-6">
+            <div className="bg-[#003566] text-white rounded-lg p-4">
               <h3 className="text-xl font-bold mb-1" data-testid="text-goal-scorer">
                 {goal.playerName}
               </h3>
@@ -208,6 +214,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
 
       {!votingOpen && winner ? (
         <div className="rounded-lg overflow-hidden border-2 border-white mb-4">
+          {/* Top section: Light blue */}
           <div className="flex items-start gap-4 bg-[#00A8E8] text-white p-6">
             <div className="flex-shrink-0">
               <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center">
@@ -216,7 +223,7 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
             </div>
             <div className="flex-1">
               <p className="text-sm text-white/80 mb-2">Winner with {winner.votes} {winner.votes === 1 ? 'vote' : 'votes'}</p>
-              <div className="flex items-center gap-2 mb-2">
+              <div className="flex items-center gap-2">
                 <Badge variant="default" className="bg-white/20 text-white hover:bg-white/30 border-white/40">
                   {winner.event.minute}'
                 </Badge>
@@ -224,6 +231,11 @@ export default function GoalVotingCard({ matchId, matchDateTime, compact = false
                   {winner.event.team === 'home' ? t('timeline.home') : t('timeline.away')}
                 </Badge>
               </div>
+            </div>
+          </div>
+          {/* Bottom section: Marine blue with rounded corners */}
+          <div className="bg-[#00A8E8] px-6 pb-6">
+            <div className="bg-[#003566] text-white rounded-lg p-4">
               <h3 className="text-xl font-bold mb-1" data-testid="text-goal-winner-name">
                 {winner.event.playerName}
               </h3>
